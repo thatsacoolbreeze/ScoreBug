@@ -18,12 +18,14 @@ from PySide6.QtWidgets import QWidget
 from ..leagues import LEAGUES
 from ..model import Game, ScoreEvent, Snapshot, State
 from ..settings import Settings
-from ..slate import order_games, select_games
+from ..slate import PIN_MOST, order_games, pin_games, select_games
 from . import paint, theme
 
 FLIP_SECONDS = 0.35
 ALERT_SECONDS = 4.0
 ALERT_PATIENCE = 20.0       # how long a scoring alert waits for its page
+CLOSE_SECONDS = 8.0
+CLOSE_PATIENCE = 90.0       # a close finish is worth a full turn of the bar
 STALE_AFTER = timedelta(minutes=3)
 SCROLL_SPEEDS = (30, 60, 90, 120, 150)   # design units per second for speed 1 to 5
 # Each repaint of a full-width window costs the same however little changed, so
@@ -41,6 +43,8 @@ def delayed_leagues(snapshot: Snapshot, now: datetime | None = None) -> frozense
 
 def score_taken_back(event: ScoreEvent, game: Game) -> bool:
     """True if the score has since dropped below what the alert announced."""
+    if not event.side:
+        return False
     now = getattr(game, f"{event.side}_score")
     then = getattr(event.game, f"{event.side}_score")
     return then is not None and (now is None or now < then)
@@ -88,6 +92,7 @@ class BarModel:
         self.snapshot: Snapshot | None = None
         self.games: dict[str, Game] = {}
         self.order: dict[str, list[str]] = {}
+        self.pinned: list[str] = []     # games that never leave the front of the bar
         self.pages: list[Page] = []
         self.page = 0
         self.belt: list[Item] = []      # the pieces on and around the screen
@@ -121,6 +126,32 @@ class BarModel:
     def u(self, value: float) -> float:
         return value * self.settings.scale
 
+    @property
+    def mine(self) -> list[str]:
+        """Favourite teams and followed games, as slate.py takes them."""
+        return self.settings.favourites + self.settings.followed
+
+    @property
+    def pin_width(self) -> float:
+        """Room taken by the pinned games. Pages and scrolling start after it."""
+        if not self.pinned:
+            return 0.0
+        return round(self.u(paint.PIN_W)) + len(self.pinned) * round(self.u(paint.CELL_W))
+
+    @property
+    def view_width(self) -> float:
+        return self.width - self.pin_width
+
+    def _pin_room(self) -> int:
+        """Always leave two games' room for everything else."""
+        fit = (self.width - self.u(paint.PIN_W + paint.TAB_W)) // self.u(paint.CELL_W)
+        return min(PIN_MOST, max(0, int(fit) - 2))
+
+    def _choose_pins(self) -> None:
+        games = [g for g in self.games.values() if g.league in self.settings.leagues]
+        self.pinned = pin_games(games, self.settings.favourites, self.settings.followed,
+                                self._pin_room(), self.pinned)
+
     def current(self) -> Page | None:
         return self.pages[self.page] if self.pages else None
 
@@ -130,7 +161,10 @@ class BarModel:
             if dpr != self.dpr and self.logos:
                 self.logos.clear_scaled()
             self.width, self.dpr = width, dpr
-            self.layout()
+            if self.snapshot is not None:
+                self.apply(Snapshot(self.snapshot.games, self.snapshot.leagues))  # room for pins
+            else:
+                self.layout()
 
     def apply(self, snapshot: Snapshot) -> None:
         """Take new data without moving the reader's place."""
@@ -142,17 +176,19 @@ class BarModel:
         self._ghosts = {k: g for k, g in {**self._ghosts, **old}.items()
                         if k in on_belt and k not in self.games}
         self.delayed = delayed_leagues(snapshot)
+        self._choose_pins()
         for league in self.settings.leagues:
-            games = [g for g in snapshot.games if g.league == league]
-            shown = [k for k in self.order.get(league, []) if k in self.games]
-            picked = select_games(league, games, self.settings.favourites, keep=shown)
+            games = [g for g in snapshot.games if g.league == league and g.key not in self.pinned]
+            shown = [k for k in self.order.get(league, [])
+                     if k in self.games and k not in self.pinned]
+            picked = select_games(league, games, self.mine, keep=shown)
             keys = [g.key for g in picked]
             # games already there stay in their places; newcomers join at the end
             chosen = set(keys)
             kept = [k for k in shown if k in chosen]
             self.order[league] = kept + [k for k in keys if k not in set(kept)]
-        if self.settings.score_alerts:
-            for event in snapshot.events:
+        for event in snapshot.events:
+            if self.settings.score_alerts or not event.side:
                 self.alerts[event.game.key] = [event, None, self.clock()]
         for key, (event, _, _) in list(self.alerts.items()):
             if key in self.games and score_taken_back(event, self.games[key]):
@@ -169,10 +205,12 @@ class BarModel:
     def apply_settings(self) -> None:
         """After the user changes settings: re-choose, re-order, re-lay out."""
         self.order.clear()
+        self.pinned = []
         self._cache.clear()
         self.belt, self.offset, self._ghosts = [], 0.0, {}
-        if not self.settings.score_alerts:
-            self.alerts.clear()
+        s = self.settings
+        self.alerts = {k: a for k, a in self.alerts.items()
+                       if (s.score_alerts if a[0].side else s.close_alerts)}
         if self.logos:
             self.logos.clear_scaled()
         snapshot, self.snapshot = self.snapshot, None
@@ -190,7 +228,7 @@ class BarModel:
     def resort(self, league: str) -> None:
         """Bring one league back into spec order; only done as it comes on screen."""
         keys = [k for k in self.order.get(league, []) if k in self.games]
-        ordered = order_games([self.games[k] for k in keys], self.settings.favourites)
+        ordered = order_games([self.games[k] for k in keys], self.mine)
         self.order[league] = [g.key for g in ordered]
 
     def out_of_order(self) -> bool:
@@ -200,7 +238,7 @@ class BarModel:
             return False
         keys = [k for k in self.order.get(page.league, []) if k in self.games]
         games = [self.games[k] for k in keys]
-        return [g.key for g in order_games(games, self.settings.favourites)] != keys
+        return [g.key for g in order_games(games, self.mine)] != keys
 
     def message(self) -> tuple[str, bool]:
         return empty_message(self.snapshot, self.settings.leagues, self.settings.day)
@@ -225,7 +263,7 @@ class BarModel:
 
     def _layout_pages(self, hold: bool = False) -> None:
         before = self.current()
-        avail = max(self.width - self.u(paint.TAB_W), self.u(paint.CELL_W))
+        avail = max(self.view_width - self.u(paint.TAB_W), self.u(paint.CELL_W))
         fit = max(1, int(avail // self.u(paint.CELL_W)))
         pages: list[Page] = []
         held = None
@@ -292,7 +330,7 @@ class BarModel:
         if not self.belt:
             kind, league, key = self._sequence()[0]
             self.belt = [Item(kind, league, key, self.offset, self._item_width(kind))]
-        while self.belt[-1].x + self.belt[-1].w < self.offset + self.width:
+        while self.belt[-1].x + self.belt[-1].w < self.offset + self.view_width:
             kind, league, key = self._neighbour(1)
             x = self.belt[-1].x + self.belt[-1].w
             self.belt.append(Item(kind, league, key, x, self._item_width(kind)))
@@ -322,6 +360,17 @@ class BarModel:
         else:
             self.page = target
 
+    def go_to(self, key: str) -> None:
+        """Turn to the page with this game."""
+        page = next((p for p in self.pages if key in p.keys), None)
+        here = self.current()
+        if page is None or here is None:
+            return
+        if page.league != here.league:
+            self.resort(page.league)
+            self._layout_pages()
+        self.page = next(i for i, p in enumerate(self.pages) if key in p.keys)
+
     def scroll(self, distance: float) -> None:
         if self.belt_width:
             self.offset += distance
@@ -336,8 +385,8 @@ class BarModel:
     def visible_keys(self) -> set[str]:
         if not self.scrolling:
             page = self.current()
-            return set(page.keys) if page else set()
-        return {item.key for item, x in self._belt_positions() if item.kind == "cell"}
+            return set(self.pinned) | (set(page.keys) if page else set())
+        return set(self.pinned) | {item.key for item, x in self._belt_positions() if item.kind == "cell"}
 
     def tick_alerts(self) -> bool:
         """Start, and retire, the score alerts. True if anything changed."""
@@ -345,15 +394,27 @@ class BarModel:
             return False
         now, visible, changed = self.clock(), self.visible_keys(), False
         for key, entry in list(self.alerts.items()):
-            _, until, born = entry
+            event, until, born = entry
+            close = not event.side
+            patience = CLOSE_PATIENCE if close else ALERT_PATIENCE
             if key not in self.games or (until is not None and now >= until) \
-                    or (until is None and now - born > ALERT_PATIENCE):
+                    or (until is None and now - born > patience) \
+                    or (close and self.games[key].state is not State.LIVE):
                 del self.alerts[key]
                 changed = True
             elif until is None and key in visible:
-                entry[1] = now + ALERT_SECONDS
+                entry[1] = now + (CLOSE_SECONDS if close else ALERT_SECONDS)
                 changed = True
         return changed
+
+    def close_waiting(self) -> str:
+        """A close game on another page, once nothing on this one is being announced."""
+        visible = self.visible_keys()
+        if any(until is not None and key in visible for key, (_, until, _) in self.alerts.items()):
+            return ""
+        paged = {k for p in self.pages for k in p.keys}
+        return next((key for key, (event, until, _) in self.alerts.items()
+                     if until is None and not event.side and key in paged - visible), "")
 
     def alert_for(self, key: str) -> ScoreEvent | None:
         entry = self.alerts.get(key)
@@ -392,15 +453,26 @@ class BarModel:
         return round(x * self.dpr) / self.dpr
 
     def cell_rects(self) -> list[tuple[str, QRectF]]:
-        """Where each game is, for drawing and for clicks."""
+        """Where each game is, for drawing and for clicks. Pinned games come first."""
         h = self.height
+        pins = self.pin_rects()
         if self.scrolling:
-            return [(i.key, QRectF(x, 0, i.w, h)) for i, x in self._belt_positions()
-                    if i.kind == "cell"]
-        page = self.current()
+            view = QRectF(self.pin_width, 0, self.view_width, h)
+            return pins + [(i.key, QRectF(x, 0, i.w, h) & view)
+                           for i, x in self._belt_positions() if i.kind == "cell"]
+        return pins + self._page_rects()
+
+    def pin_rects(self) -> list[tuple[str, QRectF]]:
+        cell = round(self.u(paint.CELL_W))
+        start = round(self.u(paint.PIN_W))
+        return [(key, QRectF(start + i * cell, 0, cell, self.height))
+                for i, key in enumerate(self.pinned)]
+
+    def _page_rects(self) -> list[tuple[str, QRectF]]:
+        h, page = self.height, self.current()
         if page is None:
             return []
-        start = self.u(paint.TAB_W)
+        start = self.pin_width + self.u(paint.TAB_W)
         edges = [round(start + i * page.cell_w) for i in range(len(page.keys) + 1)]
         return [(key, QRectF(edges[i], 0, edges[i + 1] - edges[i], h))
                 for i, key in enumerate(page.keys)]
@@ -409,8 +481,8 @@ class BarModel:
         """Every piece of the stream that is on screen, with where it is drawn."""
         self._fill()
         for item in self.belt:
-            x = item.x - self.offset
-            if x + item.w > 0 and x < self.width:
+            x = self.pin_width + item.x - self.offset
+            if x + item.w > self.pin_width and x < self.width:
                 yield item, x
 
     def _day_note(self) -> str:
@@ -449,6 +521,12 @@ class BarModel:
         ctx = self.ctx()
         full = QRectF(0, 0, self.width, self.height)
         paint.paint_bar_background(p, full, ctx, self.settings.edge)
+        self.render_pins(p)
+        left = self.pin_width
+        if not self.pages and self.pinned:      # every game there is has been pinned
+            paint.paint_filler(p, QRectF(left, 0, self.width - left, self.height),
+                               self._filler_text()[0], ctx)
+            return
         if not self.pages:
             tab = self.u(paint.TAB_W)
             keys = [k for k in self.settings.leagues if k in LEAGUES]
@@ -459,25 +537,36 @@ class BarModel:
             paint.paint_message(p, QRectF(tab, 0, self.width - tab, self.height), text, ctx, fault)
             return
         if self.scrolling:
+            p.save()
+            if left:
+                p.setClipRect(QRectF(left, 0, self.view_width, self.height))
             for item, x in self._belt_positions():
                 x = self._snap(x)
                 if item.kind == "tab":
                     self._paint_tab(p, x, item.league)
                 else:
                     p.drawPixmap(QPointF(x, 0), self._cell(item.key, round(item.w)))
+            p.restore()
             return
         page = self.current()
-        end = self.u(paint.TAB_W)
-        for key, rect in self.cell_rects():
+        end = left + self.u(paint.TAB_W)
+        for key, rect in self._page_rects():
             p.drawPixmap(rect.topLeft(), self._cell(key, int(rect.width())))
             end = rect.right()
-        self._paint_tab(p, 0, page.league)
+        self._paint_tab(p, left, page.league)
         text, warn = self._filler_text()
         space = QRectF(end, 0, self.width - end, self.height)
         if warn:
             paint.paint_message(p, space, text, ctx, True)
         else:
             paint.paint_filler(p, space, text, ctx)
+
+    def render_pins(self, p: QPainter) -> None:
+        if not self.pinned:
+            return
+        paint.paint_pin_strip(p, QRectF(0, 0, round(self.u(paint.PIN_W)), self.height), self.ctx())
+        for key, rect in self.pin_rects():
+            p.drawPixmap(rect.topLeft(), self._cell(key, int(rect.width())))
 
     def page_pixmap(self) -> QPixmap:
         pix = self._blank(self.width, self.height)
@@ -587,8 +676,12 @@ class BarWidget(QWidget):
             self.update()
         if not self.model.alerts:
             self._alert_timer.stop()
+        elif self._moving() and not self.model.scrolling and self._flip_from is None \
+                and (key := self.model.close_waiting()):
+            self.flip(1, key)
 
-    def flip(self, step: int) -> None:
+    def flip(self, step: int, key: str = "") -> None:
+        """Turn the page, or go straight to the one with ``key`` on it."""
         model = self.model
         if model.scrolling:
             model.scroll(step * model.u(paint.CELL_W))
@@ -598,7 +691,7 @@ class BarWidget(QWidget):
             return
         self._page_timer.stop()
         self._flip_from = model.page_pixmap()
-        model.next_page(step)
+        model.go_to(key) if key else model.next_page(step)
         model.tick_alerts()
         self._flip_to = model.page_pixmap()
         self._flip_dir = 1 if step >= 0 else -1
@@ -668,8 +761,12 @@ class BarWidget(QWidget):
             shift = round(eased * self.height() * model.dpr) / model.dpr
             ctx = model.ctx()
             paint.paint_bar_background(p, QRectF(self.rect()), ctx, model.settings.edge)
+            p.save()
+            p.setClipRect(QRectF(model.pin_width, 0, model.view_width, self.height()))
             p.drawPixmap(QPointF(0, -self._flip_dir * shift), self._flip_from)
             p.drawPixmap(QPointF(0, self._flip_dir * (self.height() - shift)), self._flip_to)
+            p.restore()
+            model.render_pins(p)
         else:
             model.render(p)
         if self._hover:
@@ -682,8 +779,6 @@ class BarWidget(QWidget):
         return next((n for n, r in rects.items() if r.contains(pos)), "")
 
     def key_at(self, pos: QPointF) -> str:
-        if pos.x() < self.model.u(paint.TAB_W) and not self.model.scrolling:
-            return ""
         return next((k for k, r in self.model.cell_rects() if r.contains(pos)), "")
 
     def enterEvent(self, event) -> None:

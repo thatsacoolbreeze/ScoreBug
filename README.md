@@ -28,7 +28,8 @@ To try it with made-up live games:
 - **Leagues:** NFL, NHL, NBA, MLB, college football and men's college basketball.
 - **Live detail:** down and distance, possession, timeouts, red zone, bases, count and outs, power play.
 - **Score alerts:** the game lights up in the team's colour for a touchdown, goal or run.
-- **Favourite teams** come first.
+- **Close games:** the bar turns to any game that is close near the end and lights it up in gold.
+- **Your games stay in view:** games of your favourite teams, and any single game you follow, are pinned at the front of the bar beside a gold star. Their score bug opens by itself when they start.
 - **Honest about old data:** if the feed stops, the last scores stay and are marked as delayed.
 
 ## Controls
@@ -38,6 +39,7 @@ To try it with made-up live games:
 | Click a game | Open or close its score bug |
 | Move the mouse over the bar | Hold the page and show the buttons |
 | Scroll the wheel over the bar | Change page |
+| Right-click a game | Follow it, or stop following it |
 | Right-click the bar, the score bug or the tray icon | Settings, Pause, Day, Screen, Refresh now, Hide, Quit |
 
 Settings and saved scores are kept in `%LOCALAPPDATA%\ScoreBug`.

@@ -18,6 +18,7 @@ from .leagues import DEFAULT_LEAGUES, LEAGUES
 
 FILE_NAME = "settings.json"
 BAD_FILE_NAME = "settings.bad.json"
+MAX_FOLLOWED = 20
 _MAX_BYTES = 256 * 1024
 
 
@@ -25,6 +26,7 @@ _MAX_BYTES = 256 * 1024
 class Settings:
     leagues: list[str] = field(default_factory=lambda: list(DEFAULT_LEAGUES))
     favourites: list[str] = field(default_factory=list)  # "NFL:BUF"
+    followed: list[str] = field(default_factory=list)    # single games, "NFL:401547"
     motion: str = "pages"          # "pages" | "scroll"
     edge: str = "bottom"           # "bottom" | "top"
     monitor: str = ""              # screen name, "" = primary
@@ -34,6 +36,8 @@ class Settings:
     show_odds: bool = False
     score_alerts: bool = True
     use_24h: bool = False
+    close_alerts: bool = True      # say when a game is close near the end
+    auto_open: bool = True         # open the score bug when one of my games starts
     reserve_space: bool = True     # keep maximized windows clear of the bar
     day: str = "today"             # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None = None
@@ -87,6 +91,14 @@ def _favourites(value: Any) -> list[str] | None:
     return list(out)[:200]
 
 
+def _followed(value: Any) -> list[str] | None:
+    if not isinstance(value, list):
+        return None
+    keys = [v for v in value if isinstance(v, str) and v.partition(":")[0] in LEAGUES
+            and re.fullmatch(r"[0-9A-Za-z]{1,20}", v.partition(":")[2])]
+    return list(dict.fromkeys(keys))[-MAX_FOLLOWED:]     # old games fall off the front
+
+
 def validate(raw: dict) -> Settings:
     """Settings from untrusted values; unknown keys are ignored."""
     out = Settings()
@@ -94,6 +106,8 @@ def validate(raw: dict) -> Settings:
         out.leagues = leagues
     if (favourites := _favourites(raw.get("favourites"))) is not None:
         out.favourites = favourites
+    if (followed := _followed(raw.get("followed"))) is not None:
+        out.followed = followed
     for name, choices in (("motion", ("pages", "scroll")), ("edge", ("bottom", "top"))):
         if raw.get(name) in choices:
             setattr(out, name, raw[name])
@@ -104,7 +118,8 @@ def validate(raw: dict) -> Settings:
     for name, low, high in (("page_seconds", 4, 30), ("scroll_speed", 1, 5)):
         if (number := _number(raw.get(name))) is not None:
             setattr(out, name, int(min(high, max(low, round(number)))))
-    for name in ("show_odds", "score_alerts", "use_24h", "reserve_space"):
+    for name in ("show_odds", "score_alerts", "use_24h", "reserve_space",
+                 "close_alerts", "auto_open"):
         if isinstance(raw.get(name), bool):
             setattr(out, name, raw[name])
     pos = raw.get("bug_pos")

@@ -1,19 +1,22 @@
 """Which games go on the bar and in what order (design spec section 5). No Qt."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Iterable, Sequence
 
 from .model import Game, State
 
 COLLEGE = ("NCAAF", "NCAAM")
 COLLEGE_CAP = 24
+PIN_MOST = 3
+PIN_BEFORE, PIN_AFTER = timedelta(hours=18), timedelta(hours=12)    # around the start
 _FAR = datetime.max.replace(tzinfo=timezone.utc)
 
 
 def is_favourite(game: Game, favourites: Iterable[str]) -> bool:
+    """One of its teams is a favourite, or the game itself is in the list by key."""
     wanted = set(favourites)
-    return f"{game.league}:{game.away.abbr}" in wanted or f"{game.league}:{game.home.abbr}" in wanted
+    return game.key in wanted or f"{game.league}:{game.away.abbr}" in wanted or f"{game.league}:{game.home.abbr}" in wanted
 
 
 def _order_key(game: Game, favourites: set[str]):
@@ -31,6 +34,33 @@ def order_games(games: Iterable[Game], favourites: Iterable[str]) -> list[Game]:
     """Live favourites, live, favourites, starting soon, finals."""
     favs = set(favourites)
     return sorted(games, key=lambda g: _order_key(g, favs))
+
+
+def pin_games(games: Iterable[Game], favourites: Iterable[str], followed: Iterable[str],
+              room: int, held: Sequence[str] = (), now: datetime | None = None) -> list[str]:
+    """Keys of the games that stay on screen at the front of the bar, at most ``room``.
+
+    Followed games come before favourite teams, and live before the rest. Those in
+    ``held`` keep their places, so nothing swaps about while it is being read.
+    """
+    moment, favs, mine = now or datetime.now(timezone.utc), set(favourites), set(followed)
+
+    def belongs(game: Game) -> bool:
+        if not is_favourite(game, favs | mine):
+            return False
+        if game.state is State.LIVE:
+            return True
+        if game.state is State.PRE and game.key in mine:
+            return True
+        return game.start is not None and game.state is not State.OFF \
+            and moment - PIN_AFTER <= game.start <= moment + PIN_BEFORE
+
+    state = {State.LIVE: 0, State.PRE: 1, State.FINAL: 2}
+    ranked = sorted((g for g in games if belongs(g)),
+                    key=lambda g: (state[g.state], g.key not in mine, g.start or _FAR, g.id))
+    keys = [g.key for g in ranked[:max(0, room)]]
+    kept = [k for k in held if k in keys]
+    return kept + [k for k in keys if k not in kept]
 
 
 def _interest(game: Game, favourites: set[str], keep: set[str], now: datetime):

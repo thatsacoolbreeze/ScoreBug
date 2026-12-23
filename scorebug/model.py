@@ -98,9 +98,9 @@ class LeagueStatus:
 
 @dataclass(frozen=True)
 class ScoreEvent:
-    """A score that went up between two updates of the same live game."""
+    """A score that went up between two updates of the same live game, or a close finish."""
     game: Game
-    side: str                       # "away" or "home"
+    side: str                       # "away" or "home"; "" for a close game
     points: int
     label: str                      # "TOUCHDOWN", "GOAL", "HOME RUN", "" when unsure
 

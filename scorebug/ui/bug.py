@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QWidget
 
 from ..model import Game, ScoreEvent, Snapshot, State
 from . import paint
-from .bar import ALERT_SECONDS, STALE_AFTER, score_taken_back
+from .bar import ALERT_SECONDS, CLOSE_SECONDS, STALE_AFTER, score_taken_back
 
 
 def clamp_position(pos: QPoint, width: int, height: int, areas: list[QRect]) -> QPoint:
@@ -101,11 +101,11 @@ class BugWidget(QWidget):
         elif self._fresh() and not self._gone:
             self._gone = True
             self._gone_timer.start()
-        if alerts:
-            for event in snapshot.events:
-                if event.game.key == key:
-                    self.alert = event
-                    self._alert_timer.start(int(ALERT_SECONDS * 1000))
+        for event in snapshot.events:
+            if event.game.key == key and (alerts or not event.side):
+                self.alert = event
+                self._alert_timer.start(
+                    int((ALERT_SECONDS if event.side else CLOSE_SECONDS) * 1000))
         if self.alert and score_taken_back(self.alert, self.game):
             self.alert = None
         self.check_age()

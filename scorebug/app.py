@@ -14,13 +14,15 @@ import time
 import traceback
 from datetime import date, timedelta
 
-from PySide6.QtCore import QLockFile, QObject, QPoint, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QLockFile, QObject, QPoint, QPointF, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 
 from . import settings as settings_io
-from .model import Snapshot
+from .closegames import CloseWatch
+from .model import Game, Snapshot, State
+from .slate import is_favourite
 from .ui import paint, theme
 from .ui.appbar import ReservedStrip
 from .ui.bar import BarModel, BarWidget, keep_on_top
@@ -129,6 +131,8 @@ class Controller(QObject):
         self._bug_was_open = False
         self.dialog: SettingsDialog | None = None
         self._snapshot: Snapshot | None = None
+        self._close = CloseWatch()
+        self._started: set[str] = set()     # my games whose start has been dealt with
         self._today = date.today()
         self._stopped = False
 
@@ -144,8 +148,8 @@ class Controller(QObject):
         self.snapshot_ready.connect(self.on_snapshot, Qt.ConnectionType.QueuedConnection)
         self.logo_ready.connect(self.on_logo, Qt.ConnectionType.QueuedConnection)
         self.bar.game_clicked.connect(self.toggle_bug)
-        self.bar.menu_requested.connect(self.show_menu)
-        self.bug.menu_requested.connect(self.show_menu)
+        self.bar.menu_requested.connect(self._bar_menu)
+        self.bug.menu_requested.connect(lambda at: self.show_menu(at, self.bug.key))
         self.bar.settings_requested.connect(self.open_settings)
         self.bar.hide_requested.connect(lambda: self.set_hidden(True))
         self.bug.closed.connect(self._bug_closed)
@@ -154,6 +158,7 @@ class Controller(QObject):
         self.menu.pause_toggled.connect(lambda: self.set_paused(not self.paused))
         self.menu.day_chosen.connect(self.set_day)
         self.menu.screen_chosen.connect(self.set_monitor)
+        self.menu.follow_toggled.connect(self.toggle_follow)
         self.menu.refresh_requested.connect(self.refresh_now)
         self.menu.visibility_toggled.connect(lambda: self.set_hidden(not self.hidden))
         self.menu.quit_requested.connect(self.quit)
@@ -228,11 +233,32 @@ class Controller(QObject):
 
     # -------------------------------------------------------------- data
     def on_snapshot(self, snapshot: Snapshot) -> None:
+        close = self._close.check(snapshot)     # kept up to date even while switched off
+        if close and self.settings.close_alerts:
+            snapshot = dataclasses.replace(snapshot, events=snapshot.events + close)
         self._snapshot = snapshot
         self.bar.apply_snapshot(snapshot)
         self.bug.apply_snapshot(snapshot, self.settings.score_alerts)
         if self.dialog:
             self.dialog.add_teams(snapshot.games)
+        self._open_started(snapshot)
+
+    def _open_started(self, snapshot: Snapshot) -> None:
+        """Open the score bug by itself, once, when one of my games is under way."""
+        if self.hidden or not self.settings.auto_open:
+            return
+        cached = {s.league for s in snapshot.leagues if s.from_cache}
+        mine = set(self.settings.favourites) | set(self.settings.followed)
+        fresh = [g for g in snapshot.games
+                 if g.state is State.LIVE and g.league not in cached
+                 and g.league in self.settings.leagues
+                 and g.key not in self._started and is_favourite(g, mine)]
+        if not fresh:
+            return
+        self._started.update(g.key for g in fresh)
+        shown = self.bug.game if self.bug.isVisible() else None
+        if shown is None or shown.state is not State.LIVE:  # never take a live game away
+            self._open_bug(min(fresh, key=lambda g: g.key not in self.settings.followed))
 
     def on_logo(self, url: str) -> None:
         self.model.logo_ready(url)
@@ -360,7 +386,13 @@ class Controller(QObject):
         self.paused = paused
         self.bar.set_paused(paused)
 
-    def show_menu(self, point: QPoint) -> None:
+    def _bar_menu(self, point: QPoint) -> None:
+        self.show_menu(point, self.bar.key_at(QPointF(self.bar.mapFromGlobal(point))))
+
+    def show_menu(self, point: QPoint, key: str = "") -> None:
+        game = self.model.games.get(key)
+        self.menu.target = (key, f"{game.away.abbr} at {game.home.abbr}",
+                            key in self.settings.followed) if game else None
         self.menu.popup(point)
 
     def _bug_ctx(self) -> paint.Ctx:
@@ -374,11 +406,14 @@ class Controller(QObject):
         game = self.model.games.get(key)
         if game is None:
             return
+        self._open_bug(game)
+
+    def _open_bug(self, game: Game) -> None:
         self.bug.show_game(game)
         if self._snapshot:
             self.bug.apply_snapshot(Snapshot(self._snapshot.games, self._snapshot.leagues))
         keep_on_top(self.bug)
-        self.bar.set_selected(key)
+        self.bar.set_selected(game.key)
 
     def _bug_closed(self) -> None:
         self._bug_was_open = False
@@ -436,6 +471,25 @@ class Controller(QObject):
             self.apply_settings(dataclasses.replace(self.settings, day=day))
             if self.dialog:
                 self.dialog.rebase(self.settings)
+
+    def toggle_follow(self, key: str) -> None:
+        """Follow one game, or stop. The rest of the bar stays where it is."""
+        followed = [k for k in self.settings.followed if k != key]
+        adding = len(followed) == len(self.settings.followed)
+        if adding:
+            followed = (followed + [key])[-settings_io.MAX_FOLLOWED:]
+        self.settings = dataclasses.replace(self.settings, followed=followed)
+        self.model.settings = self.settings
+        self._save()
+        if self.dialog:
+            self.dialog.rebase(self.settings)
+        self.bar.refresh_view()                 # ends a page turn before the pins move
+        if self._snapshot:
+            self.bar.apply_snapshot(Snapshot(self._snapshot.games, self._snapshot.leagues))
+        game = self.model.games.get(key)
+        if adding and self.settings.auto_open and game and game.state is State.LIVE:
+            self._started.add(key)
+            self._open_bug(game)
 
     def _screen_menu(self) -> tuple[list[tuple[str, str]], str]:
         current = self._screens()[0].name() if self.screen_override else self.settings.monitor

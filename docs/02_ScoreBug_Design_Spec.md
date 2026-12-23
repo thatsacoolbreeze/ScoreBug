@@ -34,6 +34,7 @@ scorebug/
   logos.py      download and disk cache of team logos
   settings.py   load, check and save settings
   slate.py      order of games, and the limit of 24 for college leagues
+  closegames.py which games are close near the end
   demo.py       made-up live games for testing and screenshots
   ui/           theme, painting, bar, score bug, settings window, tray, reserved strip (appbar.py)
   app.py        puts it together
@@ -65,6 +66,7 @@ class LogoStore:
 @dataclass
 class Settings:
     leagues: list[str]; favourites: list[str]        # favourites are "NFL:BUF"
+    followed: list[str]    # single games by key, "NFL:401547"; the last 20 are kept
     motion: str            # "pages" | "scroll"
     edge: str              # "bottom" | "top"
     monitor: str           # screen name, "" = primary
@@ -72,6 +74,7 @@ class Settings:
     page_seconds: int      # 4 to 30
     scroll_speed: int      # 1 to 5
     show_odds: bool; score_alerts: bool; use_24h: bool
+    close_alerts: bool; auto_open: bool
     reserve_space: bool    # keep maximized windows clear of the bar
     day: str               # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None
@@ -136,7 +139,18 @@ Team colours are adjusted only as far as needed for the text on them to reach a 
 ## 5. Behaviour
 
 - Order: live favourites, live, favourites, starting soon, finals. Games stay grouped by league.
-- Right-click the bar, the bug or the tray icon for the menu: Settings, Pause, Day, Screen, Refresh now, Hide, Quit.
+- **My games** are those of a favourite team, and single games followed from the right-click menu. Up to three are pinned at the front of the bar after a gold star, on every page and while scrolling, and are not repeated in their league. Fewer are pinned on a narrow bar, so that two other games always fit. Live ones come first, then followed ones. A favourite's game is pinned from 18 hours before its start; any game leaves 12 hours after its start unless it is still live. The rest come first in their league.
+- The score bug opens by itself, once, when one of my games is under way. It never replaces a live game that is already open, and does nothing while the bar is hidden.
+- **Close finishes:** each game is announced once, and once more if it goes to overtime. The cell turns gold for 8 s. In page mode the bar turns to that game, unless it is paused or under the mouse. Old or cached scores never trigger it.
+
+| Sport | Close means |
+|---|---|
+| Football | Within 8 points in the last 5 minutes |
+| Basketball | Within 5 points in the last 3 minutes |
+| Hockey | Within 1 goal in the last 5 minutes |
+| Baseball | Within 1 run from the ninth inning |
+
+- Right-click the bar, the bug or the tray icon for the menu: Follow (on a game), Settings, Pause, Day, Screen, Refresh now, Hide, Quit.
 - Screen moves the bar to any connected screen at once, and the choice is remembered. It is the same setting as Monitor in the settings window.
 - The bar reserves its strip with Windows (an "app bar", as the taskbar is), so maximized windows stop at it. The strip is given back when the bar is hidden, closed or crashes, and is asked for again if Explorer restarts. The setting "Keep maximized windows clear of the bar" turns it off.
 - The overlay never takes keyboard focus from the program in use.

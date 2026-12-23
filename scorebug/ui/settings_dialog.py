@@ -174,7 +174,8 @@ class SettingsDialog(QDialog):
         self.teams.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.teams.itemChanged.connect(self._team_toggled)
         column.addWidget(self.teams)
-        hint = QLabel("Favourites come first. Teams appear as their games load.")
+        hint = QLabel("Favourites stay at the front of the bar. Teams appear as their games load. "
+                      "To follow one game, right-click it on the bar.")
         hint.setObjectName("hint")
         hint.setWordWrap(True)
         column.addWidget(hint)
@@ -209,9 +210,12 @@ class SettingsDialog(QDialog):
         column.addSpacing(6)
         self.show_odds = QCheckBox("Show betting odds")
         self.score_alerts = QCheckBox("Flash score alerts")
+        self.close_alerts = QCheckBox("Alert when a game is close late")
+        self.auto_open = QCheckBox("Open my games when they start")
         self.use_24h = QCheckBox("24-hour clock")
         self.reserve_space = QCheckBox("Keep maximized windows clear of the bar")
         for box_, value in ((self.show_odds, s.show_odds), (self.score_alerts, s.score_alerts),
+                            (self.close_alerts, s.close_alerts), (self.auto_open, s.auto_open),
                             (self.use_24h, s.use_24h), (self.reserve_space, s.reserve_space)):
             box_.setChecked(value)
             column.addWidget(box_)
@@ -305,6 +309,7 @@ class SettingsDialog(QDialog):
             monitor=self.monitor.currentData(), scale=self.scale.currentData(),
             page_seconds=self.page_seconds.currentData(), scroll_speed=self.scroll_speed.value(),
             show_odds=self.show_odds.isChecked(), score_alerts=self.score_alerts.isChecked(),
+            close_alerts=self.close_alerts.isChecked(), auto_open=self.auto_open.isChecked(),
             use_24h=self.use_24h.isChecked(), reserve_space=self.reserve_space.isChecked())
         checked = validate(vars(new))
         checked.day = self.day.currentData()
@@ -312,13 +317,14 @@ class SettingsDialog(QDialog):
         return checked
 
     def rebase(self, settings: Settings) -> None:
-        """Settings changed elsewhere (bug dragged, day or screen picked from the menu)."""
+        """Settings changed elsewhere (bug dragged, day, screen or game picked from the menu)."""
         if settings.monitor != self._base.monitor:
             self.monitor.clear()
             for label, name in screen_choices(settings.monitor):
                 self.monitor.addItem(label, name)
             self.monitor.setCurrentIndex(self.monitor.findData(settings.monitor))
-        self._base = replace(self._base, bug_pos=settings.bug_pos, monitor=settings.monitor)
+        self._base = replace(self._base, bug_pos=settings.bug_pos, monitor=settings.monitor,
+                             followed=list(settings.followed))
         self.day.setCurrentIndex(self.day.findData(settings.day))
 
     def apply(self) -> None:

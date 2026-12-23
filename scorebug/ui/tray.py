@@ -42,12 +42,13 @@ def app_icon() -> QIcon:
 
 
 class OverlayMenu(QMenu):
-    """Settings, Pause, Day, Screen, Refresh now, Hide, Quit (spec section 5)."""
+    """Follow this game, Settings, Pause, Day, Screen, Refresh now, Hide, Quit (spec section 5)."""
 
     settings_requested = Signal()
     pause_toggled = Signal()
     day_chosen = Signal(str)
     screen_chosen = Signal(str)
+    follow_toggled = Signal(str)
     refresh_requested = Signal()
     visibility_toggled = Signal()
     quit_requested = Signal()
@@ -62,6 +63,12 @@ class OverlayMenu(QMenu):
         self._state = state
         self._screens = screens
         self.setStyleSheet(MENU_STYLE)
+        self.target: tuple[str, str, bool] | None = None    # (key, name, followed) under the mouse
+        self._follow_key = ""
+        self.follow = self.addAction("Follow")
+        self.follow.setCheckable(True)
+        self.follow.setVisible(False)
+        self.follow.triggered.connect(lambda: self.follow_toggled.emit(self._follow_key))
         self.addAction("Settings…").triggered.connect(self.settings_requested)
         self.addSeparator()
         self.pause = self.addAction("Pause")
@@ -88,6 +95,12 @@ class OverlayMenu(QMenu):
 
     def sync(self) -> None:
         paused, day, hidden = self._state()
+        target, self.target = self.target, None     # the tray opens this menu with no game
+        self.follow.setVisible(target is not None)
+        if target:
+            self._follow_key, name, followed = target
+            self.follow.setText(f"Follow {name}")
+            self.follow.setChecked(followed)
         self.pause.setText("Resume" if paused else "Pause")
         self.hide_show.setText("Show" if hidden else "Hide")
         self.days[day if day in self.days else "today"].setChecked(True)

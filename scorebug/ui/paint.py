@@ -23,6 +23,7 @@ BAR_H = 56
 CELL_W = 226
 CELL_MAX_CONTENT = 250
 TAB_W = 82
+PIN_W = 22                         # the gold strip with a star, before pinned games
 SLANT = 12
 BUG_W = 500
 BUG_PANEL = (BUG_W - 120) / 2      # each team's side of the bug
@@ -605,6 +606,9 @@ def paint_alert(p: QPainter, rect: QRectF, event: ScoreEvent, ctx: Ctx,
                 game: Game | None = None) -> None:
     """The cell filled with the scoring team's colour for a few seconds."""
     game, u = game or event.game, ctx.u
+    if not event.side:
+        _paint_close(p, rect, event, ctx, game)
+        return
     scorer = game.away if event.side == "away" else game.home
     # a navy or black team would hardly show on the dark strip: use its other colour
     own = scorer.color
@@ -630,6 +634,37 @@ def paint_alert(p: QPainter, rect: QRectF, event: ScoreEvent, ctx: Ctx,
     line = f"{game.away.abbr} {game.away_score}   {game.home.abbr} {game.home_score}"
     draw_text(p, box(tx, rect.top() + u(42), tw, u(18)), line, ctx.font("semibold", 17, 0.4),
               fg, ctx)
+    p.restore()
+
+
+def _paint_close(p: QPainter, rect: QRectF, event: ScoreEvent, ctx: Ctx, game: Game) -> None:
+    """A close finish belongs to neither team, so the cell turns gold."""
+    u = ctx.u
+    p.save()
+    p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+    p.fillRect(rect, qc(theme.GOLD))
+    x, w = rect.left() + u(8), rect.width() - u(16)
+    draw_text(p, box(x, rect.top() + u(17), w, u(22)), event.label,
+              ctx.font("bold", 23, 1.0), theme.INK, ctx, "center")
+    line = f"{game.away.abbr} {game.away_score}  {game.home.abbr} {game.home_score}  " \
+           f"{status_words(game)}"
+    draw_text(p, box(x, rect.top() + u(40), w, u(20)), line, ctx.font("bold", 19, 0.2),
+              theme.INK, ctx, "center")
+    p.restore()
+
+
+def paint_pin_strip(p: QPainter, rect: QRectF, ctx: Ctx) -> None:
+    """Marks the games that stay at the front of the bar: a star on gold."""
+    p.save()
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.fillRect(rect, qc(theme.GOLD))
+    c, star = rect.center(), QPainterPath()
+    for i in range(10):
+        r = ctx.u(7.5 if i % 2 == 0 else 3.2)
+        point = QPointF(c.x() + r * math.sin(i * math.pi / 5), c.y() - r * math.cos(i * math.pi / 5))
+        star.moveTo(point) if i == 0 else star.lineTo(point)
+    star.closeSubpath()
+    p.fillPath(star, qc(theme.INK))
     p.restore()
 
 

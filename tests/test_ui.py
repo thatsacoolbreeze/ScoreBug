@@ -303,7 +303,8 @@ def test_settings_dialog_round_trip(app, snap):
     from scorebug.ui.settings_dialog import SettingsDialog
     start = Settings(leagues=["NHL", "NFL"], favourites=["NFL:BUF", "NBA:XYZ"], motion="scroll",
                      edge="top", scale=1.3, page_seconds=11, scroll_speed=4, show_odds=True,
-                     score_alerts=False, use_24h=True, reserve_space=False, day="tomorrow", bug_pos=[5, 6])
+                     score_alerts=False, use_24h=True, reserve_space=False,
+                     close_alerts=False, auto_open=False, followed=["NFL:1001"], day="tomorrow", bug_pos=[5, 6])
     dialog = SettingsDialog(start, snap.games)
     assert dialog.values() == start
     dialog.search.setText("nhl:tor")

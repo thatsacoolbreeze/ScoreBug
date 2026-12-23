@@ -7,6 +7,7 @@
 - Version 2.0.0 is on `main`. Jake saw it running, liked the look and approved the merge on 23 December 2026. Version 1 is in `legacy\`.
 - Checked with live ESPN data on 23 December 2026, when no game was in progress.
 - Maximized windows now stop at the bar, and the right-click menu can move it to any screen (decisions D-011 and D-012). Jake approved the merge into `main` on 23 December 2026. Checked on two of Jake's screens, at 100% and 125% scaling: moving screens, top and bottom, hide, quit and a forced close.
+- Close-game alerts, pinned games, following one game and opening the score bug at the start are built on the branch `claude/focus-games`, not merged. They are tested with made-up games only.
 - An independent review found 19 faults. See `05_Independent_Review_2026-12-23.md`.
 
 ## To do next, in order
@@ -22,6 +23,8 @@
 |---|---|---|
 | Start with Windows | One less thing to do | Small |
 | One installer file, with no Python needed | Easier to share | Medium |
+| International events from ESPN: Olympic hockey, World Cup of Hockey, World Baseball Classic, FIBA, soccer | ESPN has these feeds, but none is in season for hockey. Soccer needs its own clock. | Small for each |
+| World Juniors, from a second source | ESPN's hockey list does not include them. The score engine can take a second source per league, but no free and dependable one has been found. | Medium, plus a data provider |
 | More leagues (WNBA, MLS, CFL) | One entry each, plus soccer's clock | Small |
 
 ## Not tested
