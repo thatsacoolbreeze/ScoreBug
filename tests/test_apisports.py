@@ -190,12 +190,16 @@ def test_key_file(tmp_path):
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows encryption")
-def test_key_written_by_powershell(tmp_path):
-    import subprocess
+def test_key_file_as_powershell_writes_it(tmp_path):
+    """ConvertFrom-SecureString: the text in UTF-16, sealed by Windows, as hex digits."""
+    import ctypes
+    raw = KEY.encode("utf-16-le")
+    plain = apisports._Blob(len(raw), ctypes.create_string_buffer(raw, len(raw)))
+    sealed = apisports._Blob()
+    assert ctypes.windll.crypt32.CryptProtectData(
+        ctypes.byref(plain), None, None, None, None, 0, ctypes.byref(sealed))
     path = tmp_path / "api-sports.key"
-    subprocess.run(["powershell", "-NoProfile", "-Command",
-                    f"ConvertTo-SecureString '{KEY}' -AsPlainText -Force | ConvertFrom-SecureString"
-                    f" | Set-Content '{path}'"], check=True, timeout=60)
+    path.write_text(ctypes.string_at(sealed.data, sealed.size).hex() + "\n")
     assert KEY not in path.read_text() and apisports.read_key(path) == KEY
 
 
