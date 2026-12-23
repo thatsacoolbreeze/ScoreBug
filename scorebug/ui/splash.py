@@ -15,10 +15,10 @@ from .bar import keep_on_top
 
 log = logging.getLogger(__name__)
 
-SCREEN_SECONDS, BUG_SECONDS = 5.0, 3.0
+SCREEN_SECONDS, BUG_SECONDS = 10.0, 3.0
 SWEEP = 0.45                    # seconds for the colours to cross, in and out
 FRAME_MS = 16
-WAITING = 3                     # splashes that may queue up
+WAITING = 2                     # splashes that may queue up
 HORN = theme.FONT_DIR.parent / "horn.wav"
 HORN_FOR = ("GOAL", "TOUCHDOWN", "HOME RUN")
 
