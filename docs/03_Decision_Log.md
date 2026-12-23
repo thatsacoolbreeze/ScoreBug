@@ -5,7 +5,7 @@ One entry for each decision that shapes the product: what was decided, what else
 | No. | Date | Decision | Options considered | Why | Decided by | Status |
 |---|---|---|---|---|---|---|
 | D-010 | 23 Dec 2026 | Project code **SB** for documents and drawings | Ask first | The standard asks for a two-letter code, and SB is the obvious one. Nothing outside the project uses it yet. | Claude | Jake to confirm |
-| D-009 | 23 Dec 2026 | Work on a branch, `claude/scorebug-2`; `main` keeps version 1 until Jake approves | Push straight to `main` | Jake can compare the two and nothing old is lost | Claude | Active |
+| D-009 | 23 Dec 2026 | Work on a branch, `claude/scorebug-2`; `main` keeps version 1 until Jake approves | Push straight to `main` | Jake can compare the two and nothing old is lost | Claude; merge approved by Jake | Done: merged 23 Dec 2026 |
 | D-008 | 23 Dec 2026 | Portfolio screenshots use demo games and letter badges, not team logos | Real games with real logos | The repository is public and the logos belong to the teams. The app itself downloads them from ESPN on the user's own PC. | Claude | Active |
 | D-007 | 23 Dec 2026 | Style it like a broadcast, with its own name, colours and tab. No ESPN logo or wordmark. | Copy ESPN's graphics exactly | It gives the look Jake asked for without passing off ESPN's trade marks as ours | Claude | Active |
 | D-006 | 23 Dec 2026 | Keep the last good scores and mark them as delayed when a feed fails | Blank the bar; show old scores with no mark | Blank is useless, and old scores with no mark are misleading | Claude | Active |

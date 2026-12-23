@@ -4,16 +4,16 @@
 
 ## Where things stand
 
-- Version 2.0.0 is built on branch `claude/scorebug-2`. `main` still holds version 1.
+- Version 2.0.0 is on `main`. Jake saw it running, liked the look and approved the merge on 23 December 2026. Version 1 is in `legacy\`.
 - Checked with live ESPN data on 23 December 2026, when no game was in progress.
 - An independent review found 19 faults. See `05_Independent_Review_2026-12-23.md`.
 
 ## To do next, in order
 
-1. **Jake:** try it with `ScoreBug.cmd`, and with `ScoreBug.cmd --demo` for live states.
-2. **During a real live game:** check the clock, power play, down and distance, and score alerts against the broadcast. These have only been tested with made-up data, and ESPN's power-play field is a guess.
-3. **Jake approves:** merge the branch into `main`.
-4. Confirm the project code SB (decision D-010).
+1. **During a real live game (Jake, hockey, evening of 23 December):** check the clock, power play, down and distance, and score alerts against the broadcast. These have only been tested with made-up data, and ESPN's power-play field is a guess.
+2. Fix what that check finds, with a test for each fault.
+3. Confirm the project code SB (decision D-010).
+4. Issue the documents and drawings again with the live results. They still say Jake has not tried version 2, and their approval is pending.
 
 ## Ideas, not started
 
