@@ -10,7 +10,7 @@
 
 ## To do next, in order
 
-1. **During a real live game (Jake, hockey, evening of 23 December):** check the clock, power play, down and distance, and score alerts against the broadcast. These have only been tested with made-up data, and ESPN's power-play field is a guess.
+1. **During a real live game:** the NHL is off until Saturday 26 December, so start with college football and the NBA on 23 December, then hockey on the 26th. Check the clock, power play, down and distance, and score alerts against the broadcast. These have only been tested with made-up data, and ESPN's power-play field is a guess.
 2. Fix what that check finds, with a test for each fault.
 3. Confirm the project code SB (decision D-010).
 4. Issue the documents and drawings again with the live results. They still say Jake has not tried version 2, and their approval is pending.

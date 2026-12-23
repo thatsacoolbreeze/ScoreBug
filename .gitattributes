@@ -5,3 +5,4 @@
 *.ttf binary
 *.pdf binary
 *.docx binary
+legacy/** -text
