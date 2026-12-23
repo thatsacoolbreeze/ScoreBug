@@ -25,10 +25,11 @@ from .closegames import CloseWatch
 from .leagues import LEAGUES
 from .lookup import Lookup
 from .model import Game, ScoreEvent, Snapshot, State
+from .scorers import EVERY, ScorerWatch
 from .slate import is_favourite
 from .ui import paint, splash, theme
 from .ui.appbar import ReservedStrip
-from .ui.bar import BarModel, BarWidget, keep_on_top
+from .ui.bar import BarModel, BarWidget, keep_on_top, score_taken_back
 from .ui.bug import BugWidget
 from .ui.myteams import TeamsWindow
 from .ui.settings_dialog import SettingsDialog, screen_choices
@@ -153,6 +154,10 @@ class Controller(QObject):
                                                          self.settings.edge == "top"))
         self.team_fetch = self.detail_fetch = None      # set by build(); None asks nobody
         self._lookup = Lookup(self.answered.emit)
+        self._scorers = ScorerWatch(self._show_score)
+        self._scorer_timer = QTimer(self)
+        self._scorer_timer.setInterval(int(EVERY * 1000))
+        self._scorer_timer.timeout.connect(self._ask_scorers)
         self._cards: dict[str, teams.TeamCard] = {}
         self._asked: dict[object, tuple[float, object]] = {}    # when, and the game's state then
         self.menu = OverlayMenu(lambda: (self.paused, self.settings.day, self.hidden),
@@ -235,7 +240,7 @@ class Controller(QObject):
         if self._stopped:
             return
         self._stopped = True
-        for timer in (self._topmost, self._housekeeping, self._placer):
+        for timer in (self._scorer_timer, self._topmost, self._housekeeping, self._placer):
             timer.stop()
         for step in (self.feed.stop, getattr(self.logo_store, "close", None),
                      self._lookup.close, self.splash.stop, splash.silence, self.teams.hide,
@@ -263,6 +268,9 @@ class Controller(QObject):
         if self.dialog:
             self.dialog.add_teams(snapshot.games)
         self._open_started(snapshot)
+        now = {g.key: g for g in snapshot.games}
+        for waiting in (self._scorers, self.splash):    # a goal that was called back
+            waiting.drop(lambda e: e.game.key in now and score_taken_back(e, now[e.game.key]))
         if self.settings.splash and not self.hidden:
             for event in snapshot.events:
                 self._celebrate(event)
@@ -271,14 +279,34 @@ class Controller(QObject):
 
     # -------------------------------------------------------------- scoring animation
     def _celebrate(self, event: ScoreEvent) -> None:
-        """Across the bug's screen for my games; on the bug itself for the others."""
+        """On the bug at once; then, for my games, across its screen with who scored."""
         if not splash.deserves_splash(event):
             return
+        self.bug.play_splash(event)
         if is_favourite(event.game, self.model.mine):
-            self.splash.play(event, self._bug_screen(), self.settings.horn
-                             and event.label in splash.HORN_FOR and self._mine_scored(event))
-        else:
-            self.bug.play_splash(event)
+            if self.detail_fetch is None or not details.available(event.game):
+                self._show_score(event)
+                return
+            self._scorers.hold(event)
+            self._scorer_timer.start()
+            self._ask_scorers()
+
+    def _show_score(self, event: ScoreEvent, line: str = "") -> None:
+        self.splash.play(event, self._bug_screen(), self.settings.horn
+                         and event.label in splash.HORN_FOR and self._mine_scored(event), line)
+
+    def _ask_scorers(self) -> None:
+        """Every few seconds while a score waits to hear who scored."""
+        self._scorers.tick()
+        for game in self._scorers.games():
+            self._lookup.ask(("details", game.key), lambda g=game: self.detail_fetch(g))
+        if not self._scorers.held:
+            self._scorer_timer.stop()
+
+    def _forget_scores(self) -> None:
+        self._scorers.held.clear()
+        self._scorer_timer.stop()
+        self.splash.stop()
 
     def _mine_scored(self, event: ScoreEvent) -> bool:
         team = splash.scorer(event)
@@ -305,10 +333,16 @@ class Controller(QObject):
         sport = LEAGUES[league].sport
         label = {"football": "TOUCHDOWN", "baseball": "HOME RUN", "basketball": "THREE"}.get(
             sport, "GOAL")
+        card = self._cards.get(f"{league}:{getattr(game, side).abbr.upper()}")
+        if card and card.team:                  # a schedule leaves out the team's colours
+            game = dataclasses.replace(game, **{side: card.team})
         shown = dataclasses.replace(game, away_score=3 if side == "away" else 2,
                                     home_score=3 if side == "home" else 2, status="PREVIEW")
         self.splash.stop()
-        self.splash.play(ScoreEvent(shown, side, 1, label), self._bug_screen(), horn)
+        line = {"football": "A. Sample 12 yd pass from B. Sample",
+                "baseball": "A. Sample homered to left (401 feet)", "basketball": "A. Sample"}.get(
+                    sport, "A. Sample   •   ASSISTS  B. Sample, C. Sample")
+        self.splash.play(ScoreEvent(shown, side, 1, label), self._bug_screen(), horn, line)
 
     # -------------------------------------------------------------- my teams and details
     def toggle_teams(self) -> None:
@@ -379,6 +413,8 @@ class Controller(QObject):
 
     def _on_answer(self, key, value) -> None:
         if isinstance(key, tuple):
+            if value is not None:
+                self._scorers.learn(key[1], value)
             if value is not None and self.bug.key == key[1]:
                 self.bug.set_details(value)
             return
@@ -522,7 +558,7 @@ class Controller(QObject):
             self.bar.hide()
             self.bug.hide()
             self.teams.hide()
-            self.splash.stop()
+            self._forget_scores()
             splash.silence()
         else:
             self.hidden = False
@@ -624,7 +660,7 @@ class Controller(QObject):
         self.model.apply_settings()
         self.place()
         if not new.splash:
-            self.splash.stop()
+            self._forget_scores()
         if self.teams.isVisible():
             self._ask_teams()
             self._show_cards()

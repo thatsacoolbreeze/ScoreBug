@@ -30,7 +30,7 @@ To try it with made-up live games:
 - **Score alerts:** the game lights up in the team's colour for a touchdown, goal or run.
 - **Close games:** the bar turns to any game that is close near the end and lights it up in gold.
 - **Your games stay in view:** games of your favourite teams, and any single game you follow, are pinned at the front of the bar beside a gold star. Their score bug opens by itself when they start.
-- **Scoring animation:** a goal, touchdown, field goal or run in one of your games crosses the screen in the team's colours for ten seconds, with a horn when your team scores a goal, touchdown or home run. It never takes a click. Other games show it on the score bug only.
+- **Scoring animation:** a goal, touchdown, field goal or run in one of your games flashes on the score bug at once. When ESPN says who scored, it crosses the screen in the team's colours for ten seconds, with a horn when your team scores a goal, touchdown or home run. It never takes a click. Other games show it on the score bug only.
 - **My teams:** a card with each favourite's last result, next game, start time and channel.
 - **Players and scorers:** open the drawer under the score bug.
 - **Honest about old data:** if the feed stops, the last scores stay and are marked as delayed.

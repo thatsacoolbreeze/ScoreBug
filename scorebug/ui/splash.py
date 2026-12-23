@@ -57,8 +57,8 @@ class Splash:
     """One animation, drawn once into two pictures that are then only moved about."""
 
     def __init__(self, event: ScoreEvent, width: float, height: float, ctx: paint.Ctx,
-                 seconds: float):
-        self.event, self.seconds = event, seconds
+                 seconds: float, line: str = ""):
+        self.event, self.seconds, self.line = event, seconds, line
         self.w, self.h = width, height
         team = scorer(event)
         own = team.color
@@ -110,9 +110,11 @@ class Splash:
             score += f"   •   {status}"
         fonts = theme.font("bold", h * 0.17, h * 0.012), theme.font("bold", h * 0.45, h * 0.02), \
             theme.font("semibold", h * 0.19, h * 0.006)
-        texts = name, self.event.label, score
+        # who scored takes the place of the score, which joins the team's name
+        texts = (f"{name}   •   {score}", self.event.label, self.line) if self.line \
+            else (name, self.event.label, score)
         logo, gap = h * 0.74, h * 0.16
-        room = min(w - logo - gap - h * 0.5, h * 5.2)
+        room = min(w - logo - gap - h * 0.5, h * (6.6 if self.line else 5.2))
         wide = min(room, max(paint.text_width(t, f) for t, f in zip(texts, fonts)))
         x = (w - logo - gap - wide) / 2
         paint.draw_logo(p, paint.box(x, h / 2, logo, logo), team, self.bg, ctx)
@@ -182,7 +184,7 @@ class SplashWindow(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setWindowTitle("ScoreBug score")
         self._ctx_source = ctx_source
-        self._queue: list[tuple[ScoreEvent, object, bool]] = []
+        self._queue: list[tuple[ScoreEvent, object, bool, str]] = []
         self.splash: Splash | None = None
         self._began = 0.0
         self._timer = QTimer(self)
@@ -190,8 +192,8 @@ class SplashWindow(QWidget):
         self._timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._timer.timeout.connect(self._tick)
 
-    def play(self, event: ScoreEvent, screen, horn: bool = False) -> None:
-        self._queue = (self._queue + [(event, screen, horn)])[-WAITING:]
+    def play(self, event: ScoreEvent, screen, horn: bool = False, line: str = "") -> None:
+        self._queue = (self._queue + [(event, screen, horn, line)])[-WAITING:]
         if self.splash is None:
             self._next()
 
@@ -199,7 +201,7 @@ class SplashWindow(QWidget):
         if not self._queue:
             self.stop()
             return
-        event, screen, horn = self._queue.pop(0)
+        event, screen, horn, line = self._queue.pop(0)
         area = screen.geometry()
         height = round(min(300, max(150, area.height() * 0.2)))
         self.setScreen(screen)
@@ -207,7 +209,7 @@ class SplashWindow(QWidget):
                                area.width(), height))
         ctx = self._ctx_source()
         ctx.dpr = screen.devicePixelRatio()
-        self.splash = Splash(event, self.width(), self.height(), ctx, SCREEN_SECONDS)
+        self.splash = Splash(event, self.width(), self.height(), ctx, SCREEN_SECONDS, line)
         self._began = time.monotonic()
         self.show()
         keep_on_top(self)
@@ -219,6 +221,13 @@ class SplashWindow(QWidget):
         if time.monotonic() - self._began >= SCREEN_SECONDS:
             self._next()
         self.update()
+
+    def drop(self, gone) -> None:
+        """Take away a score that was called back, shown or still in the queue."""
+        self._queue = [q for q in self._queue if not gone(q[0])]
+        if self.splash and gone(self.splash.event):
+            silence()
+            self._next()
 
     def stop(self) -> None:
         self._timer.stop()

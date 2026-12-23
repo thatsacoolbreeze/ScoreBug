@@ -19,6 +19,7 @@ from scorebug import details, teams
 from scorebug.demo import DemoFeed, demo_card, demo_details
 from scorebug.lookup import Lookup
 from scorebug.model import LeagueStatus, ScoreEvent, Snapshot, State, Team
+from scorebug.scorers import FOR_ASSISTS, LONGEST, ScorerWatch, find_play
 from scorebug.settings import Settings, validate
 from scorebug.teams import TeamCard
 from scorebug.ui import myteams, paint, splash
@@ -341,9 +342,13 @@ def test_overlay_never_takes_input_and_goes_away(controller, quiet, monkeypatch)
 @pytest.mark.parametrize("size", [(500, 96, 3), (1366, 154, 5), (3840, 300, 5)])
 def test_every_moment_can_be_drawn_and_words_fit(size):
     w, h, seconds = size
-    for g in [g for g in SNAP.games if g.league in ("NFL", "MLB") and g.home_score is not None]:
+    lines = "", "W. Longsurname-Smith Jr. 38 Yd pass from M. Anotherlongname", \
+        "A. Toropchenko   •   ASSISTS  A. Vasilevskiy, A. Kaskimaki"
+    for g, line in [(g, line) for g in SNAP.games for line in lines
+                    if g.league in ("NFL", "MLB") and g.home_score is not None]:
         ctx = paint.Ctx(checks=[])
-        s = splash.Splash(scored(g, "home", "TOUCHDOWN"), w, h, ctx, seconds)
+        s = splash.Splash(scored(g, "home", "TOUCHDOWN"), w, h, ctx, seconds,
+                          line if seconds > 3 else "")
         assert not [c.text for c in ctx.checks if c.elided]
     image = QImage(w, h, QImage.Format.Format_ARGB32_Premultiplied)
 
@@ -361,6 +366,83 @@ def test_horn_is_a_short_quiet_sound_file():
         assert 1 < f.getnframes() / f.getframerate() < 3
         data = memoryview(f.readframes(f.getnframes())).cast("h")
     assert 3000 < max(data) < 14000 and data[0] == 0
+
+
+# ------------------------------------------------------------- waiting for the scorer
+def posted(*plays):
+    return details.Details(scoring=tuple(details.ScoringPlay(*p) for p in plays))
+
+
+def test_the_right_play_is_found():
+    g = game("NFL", score=(3, 13))
+    touchdown = ScoreEvent(g, "home", 6, "TOUCHDOWN")
+    older = ("home", "Q1 5:00", "old", "3-7")
+    assert find_play(touchdown, posted(older)) is None
+    assert find_play(touchdown, posted(("away", "Q2 1:00", "x", "3-13"))) is None
+    for total in ("3-13", "3-14", "3-15"):          # with or without the kick
+        assert find_play(touchdown, posted(("home", "Q2 1:00", "new", total), older)).text == "new"
+    goal = ScoreEvent(game(score=(2, 3)), "home", 1, "GOAL")
+    assert find_play(goal, posted(("home", "P3 1:00", "later", "2-4"))) is None
+
+
+def test_waits_for_assists_but_never_for_ever():
+    now, shown = [0.0], []
+    watch = ScorerWatch(lambda e, line: shown.append(line), clock=lambda: now[0])
+    g = game(score=(2, 3))
+    goal = ScoreEvent(g, "home", 1, "GOAL")
+    watch.hold(goal)
+    watch.learn(g.key, posted(("home", "P3 1:00", "A", "2-3")))
+    now[0] = FOR_ASSISTS - 1
+    watch.tick()
+    assert not shown
+    watch.learn(g.key, posted(("home", "P3 1:00", "A (B, C)", "2-3")))
+    assert shown == ["A   •   ASSISTS  B, C"] and not watch.held
+    watch.hold(goal)
+    watch.learn(g.key, posted(("home", "P3 1:00", "A", "2-3")))
+    now[0] += FOR_ASSISTS
+    watch.tick()
+    assert shown[1:] == ["A"]                       # nobody assisted
+    watch.hold(goal)
+    now[0] += LONGEST
+    watch.tick()
+    assert shown[2:] == [""]                        # nothing heard: shown all the same
+
+
+def test_a_score_is_held_until_its_details_arrive(controller, quiet):
+    g = game(score=(2, 3))
+    c = controller(favourites=[key(g)], auto_open=False)
+    asked = []
+    c.detail_fetch = lambda wanted: asked.append(wanted.key)
+    c._lookup.ask = lambda k, work: (work(), True)[1]
+    c.on_snapshot(snap(g, events=[scored(g)]))
+    c.toggle_bug(g.key)
+    assert c.bug.splash is None
+    c.on_snapshot(snap(g, events=[scored(g)]))
+    assert c.bug.splash is not None                 # the flash comes at once
+    c._scorers.held.pop()
+    asked = asked[:1]
+    assert asked == [g.key] and c.splash.splash is None and c._scorer_timer.isActive()
+    c._on_answer(("details", g.key), posted(("home", "P3 1:00", "A (B)", "2-3")))
+    assert c.splash.splash.line == "A   •   ASSISTS  B" and quiet == [1]
+    c._ask_scorers()
+    assert not c._scorer_timer.isActive() and len(asked) == 1
+
+
+def test_a_goal_called_back_is_never_shown(controller, quiet):
+    g = game(score=(2, 3))
+    c = controller(favourites=[key(g)], auto_open=False)
+    c.detail_fetch = lambda wanted: None
+    c._lookup.ask = lambda k, work: True
+    c.on_snapshot(snap(g, events=[scored(g)]))
+    back = replace(g, home_score=2)
+    c.on_snapshot(snap(back))
+    assert not c._scorers.held and not quiet
+    c._show_score(scored(g), "A")                   # and one on screen goes away
+    c.on_snapshot(snap(back))
+    assert c.splash.splash is None
+    c.on_snapshot(snap(g, events=[scored(g)]))
+    c.apply_settings(replace(c.settings, splash=False))
+    assert not c._scorers.held
 
 
 # ------------------------------------------------------------- the rest

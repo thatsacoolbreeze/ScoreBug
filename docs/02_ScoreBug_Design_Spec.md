@@ -39,6 +39,7 @@ scorebug/
   teams.py      the My teams card: last result and next game
   details.py    best players and scorers for the drawer
   lookup.py     asks for those two in the background
+  scorers.py    holds a score back until ESPN names the scorer
   closegames.py which games are close near the end
   demo.py       made-up live games for testing and screenshots
   ui/           theme, painting, bar, score bug, settings window, tray, reserved strip (appbar.py)
@@ -180,8 +181,9 @@ About 20 requests are kept for the next afternoon. These are design figures from
 
 ### Scoring animation, My teams, players
 
-- **Scoring animation** (`ui/splash.py`): a named score in one of my games crosses the screen the score bug is on, or the bar's screen while the bug is closed, for 10 seconds. Either team's score counts. In other games it plays on the open score bug only, for 3 seconds. Extra points and baskets have no animation. The window lets every click through and never takes the focus. At most two wait their turn.
-- **Horn:** only when a favourite team scores a goal, touchdown or home run. The sound is made by `tools/make_horn.py` from plain tones, so no recording is used. Both have a switch in Settings, and **Show me** plays a preview.
+- **Scoring animation** (`ui/splash.py`): a named score plays at once on its own score bug, if that is open, for 3 seconds. In one of my games it then crosses the screen the score bug is on, or the bar's screen while the bug is closed, for 10 seconds, with who scored and how. Either team's score counts. Other games stop at the score bug. Extra points and baskets have no animation. The window lets every click through and never takes the focus. At most two wait their turn.
+- **Waiting for the scorer** (`scorers.py`): the game summary is asked for every 5 seconds until the scoring play is in it. A goal posted without assists waits 20 seconds more for them. After 60 seconds the animation plays without the details. A score called back while it waits is dropped, and one on screen is taken away. World Juniors goals do not wait, because that source has no scorers.
+- **Horn:** with the full-screen animation, only when a favourite team scores a goal, touchdown or home run. The sound is made by `tools/make_horn.py` from plain tones, so no recording is used. Both have a switch in Settings, and **Show me** plays a preview.
 - **My teams** (`teams.py`, `ui/myteams.py`): opened from the gold star or the menu. Two to four ESPN requests for each team, only when it is opened and at most every 15 minutes. Games on the bar replace older schedule data. Out of season it looks back to last season's final game. World Juniors teams show only games already on the bar.
 - **Players and scorers** (`details.py`): ESPN's game summary, about 50 KB, asked for only while the drawer is open: every 45 seconds, and at once after a score except in basketball. Up to three players for each team and the last six scoring plays. Not available for the World Juniors.
 
