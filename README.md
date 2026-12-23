@@ -24,7 +24,7 @@ To try it with made-up live games:
 - **Bottom line:** a thin strip just above the taskbar that pages through today's games, league by league. It can scroll instead, or sit at the top.
 - **Keeps out of the way:** maximized windows stop at the bar, as they do at the taskbar. Settings can turn this off.
 - **Any screen:** pick one from the right-click menu.
-- **Score bug:** click a game for a floating panel with the clock, the situation and the score by period. Drag it anywhere.
+- **Score bug:** click a game for a floating panel with the clock, the situation and the score by period. Drag it anywhere. Up to four can be open side by side, in a row or two by two.
 - **Leagues:** NFL, NHL, NBA, MLB, college football and men's college basketball. Also the World Juniors, with a free key (see below).
 - **Live detail:** down and distance, possession, timeouts, red zone, bases, count and outs, power play.
 - **Score alerts:** the game lights up in the team's colour for a touchdown, goal or run.
@@ -45,7 +45,7 @@ To try it with made-up live games:
 | Right-click a game | Follow it, or stop following it |
 | Click the gold star, or right-click > My teams | See your teams' last and next games |
 | Click the arrow on the score bug | See the periods, players and scorers |
-| Right-click the bar, the score bug or the tray icon | My teams, Settings, Pause, Day, Screen, Refresh now, Hide, Quit |
+| Right-click the bar, the score bug or the tray icon | My teams, Settings, Pause, Day, Screen, Score bugs, Refresh now, Hide, Quit |
 
 Settings and saved scores are kept in `%LOCALAPPDATA%\ScoreBug`.
 

@@ -14,18 +14,20 @@ from . import paint, splash
 from .bar import ALERT_SECONDS, CLOSE_SECONDS, score_taken_back, stale_after
 
 
-def clamp_position(pos: QPoint, width: int, height: int, areas: list[QRect]) -> QPoint:
-    """Move a window the least distance needed to sit wholly inside one screen.
-
-    ``areas`` are the free areas of the screens, the fallback screen first.
-    """
+def best_area(pos: QPoint, width: int, height: int, areas: list[QRect]) -> QRect:
+    """The free area that a window covers most of. The fallback screen comes first."""
     frame = QRect(pos, pos + QPoint(width - 1, height - 1))
 
     def overlap(area: QRect) -> int:
         shared = area.intersected(frame)
         return shared.width() * shared.height() if not shared.isEmpty() else 0
 
-    area = max(areas, key=overlap)          # ties, including none, take the first
+    return max(areas, key=overlap)          # ties, including none, take the first
+
+
+def clamp_position(pos: QPoint, width: int, height: int, areas: list[QRect]) -> QPoint:
+    """Move a window the least distance needed to sit wholly inside one screen."""
+    area = best_area(pos, width, height, areas)
     x = max(area.left(), min(pos.x(), area.left() + area.width() - width))
     y = max(area.top(), min(pos.y(), area.top() + area.height() - height))
     return QPoint(x, y)
@@ -34,6 +36,7 @@ def clamp_position(pos: QPoint, width: int, height: int, areas: list[QRect]) -> 
 class BugWidget(QWidget):
     closed = Signal()
     moved_by_user = Signal(QPoint)
+    dragged = Signal(QPoint)            # each step of a drag, for the bugs beside it
     menu_requested = Signal(QPoint)
     drawer_opened = Signal()
 
@@ -49,6 +52,8 @@ class BugWidget(QWidget):
         self.setWindowTitle("ScoreBug game")
         self._ctx_source = ctx_source
         self._areas_source = areas_source
+        self.fit = 1.0                          # below 1 when four must share a row
+        self.on_place = None                    # set by a BugGroup, which does the placing
         self.anchor = position                  # where the user wants it
         self.game: Game | None = None
         self.delayed: frozenset = frozenset()
@@ -81,6 +86,7 @@ class BugWidget(QWidget):
 
     def ctx(self) -> paint.Ctx:
         ctx = self._ctx_source()
+        ctx.s *= self.fit
         ctx.dpr = self.devicePixelRatioF()
         ctx.delayed = self.delayed
         return ctx
@@ -187,10 +193,16 @@ class BugWidget(QWidget):
         self.place()
         self.update()
 
+    def wanted_size(self) -> tuple[int, int]:
+        return paint.bug_size(self.game, self.ctx(), self.drawer, self.details)
+
     def place(self) -> None:
         if not self.game:
             return
-        width, height = paint.bug_size(self.game, self.ctx(), self.drawer, self.details)
+        if self.on_place:
+            self.on_place()
+            return
+        width, height = self.wanted_size()
         areas = self._areas_source()
         if self.anchor is None:                 # first time: upper right, out of the way
             area = areas[0]
@@ -252,13 +264,18 @@ class BugWidget(QWidget):
         delta = event.globalPosition().toPoint() - self._press
         if self._dragged or delta.manhattanLength() > 4:
             self._dragged = True
+            step = self._origin + delta - self.pos()
             self.move(self._origin + delta)
+            self.dragged.emit(step)
 
     def mouseReleaseEvent(self, event) -> None:
         if event.button() != Qt.MouseButton.LeftButton or self._press is None:
             return
         self._press = None
         if self._dragged:
+            if self.on_place:
+                self.moved_by_user.emit(self.pos())
+                return
             self.anchor = self.pos()
             self.place()                        # pull back if dropped off a screen
             self.anchor = self.pos()

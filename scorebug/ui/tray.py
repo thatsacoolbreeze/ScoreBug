@@ -42,7 +42,7 @@ def app_icon() -> QIcon:
 
 
 class OverlayMenu(QMenu):
-    """Follow this game, My teams, Settings, Pause, Day, Screen, Refresh now, Hide, Quit (spec section 5)."""
+    """Follow this game, My teams, Settings, Pause, Day, Screen, Score bugs, Refresh now, Hide, Quit (spec section 5)."""
 
     settings_requested = Signal()
     teams_requested = Signal()
@@ -52,12 +52,14 @@ class OverlayMenu(QMenu):
     follow_toggled = Signal(str)
     refresh_requested = Signal()
     visibility_toggled = Signal()
+    layout_chosen = Signal(str)
+    close_bugs_requested = Signal()
     quit_requested = Signal()
 
     def __init__(self, state, screens, parent=None):
         """Both are read as the menu opens.
 
-        ``state()`` returns (paused, day, hidden); ``screens()`` returns the
+        ``state()`` returns (paused, day, hidden, layout of the score bugs); ``screens()`` returns the
         (label, name) choices and the name of the one in use.
         """
         super().__init__(parent)
@@ -88,6 +90,18 @@ class OverlayMenu(QMenu):
         self.screen_menu = self.addMenu("Screen")
         self.screen_menu.setStyleSheet(MENU_STYLE)
         self._screen_group = QActionGroup(self)
+        self.bug_menu = self.addMenu("Score bugs")
+        self.bug_menu.setStyleSheet(MENU_STYLE)
+        shapes = QActionGroup(self)
+        self.shapes: dict[str, QAction] = {}
+        for key, text in (("row", "One row"), ("block", "Two by two")):
+            action = self.bug_menu.addAction(text)
+            action.setCheckable(True)
+            shapes.addAction(action)
+            action.triggered.connect(lambda _=False, k=key: self.layout_chosen.emit(k))
+            self.shapes[key] = action
+        self.bug_menu.addSeparator()
+        self.bug_menu.addAction("Close all").triggered.connect(self.close_bugs_requested)
         self.addAction("Refresh now").triggered.connect(self.refresh_requested)
         self.addSeparator()
         self.hide_show = self.addAction("Hide")
@@ -96,7 +110,8 @@ class OverlayMenu(QMenu):
         self.aboutToShow.connect(self.sync)
 
     def sync(self) -> None:
-        paused, day, hidden = self._state()
+        paused, day, hidden, layout = self._state()
+        self.shapes[layout].setChecked(True)
         target, self.target = self.target, None     # the tray opens this menu with no game
         self.follow.setVisible(target is not None)
         if target:

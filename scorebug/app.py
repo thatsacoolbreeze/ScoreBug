@@ -30,7 +30,7 @@ from .slate import is_favourite
 from .ui import paint, splash, theme
 from .ui.appbar import ReservedStrip
 from .ui.bar import BarModel, BarWidget, keep_on_top, score_taken_back
-from .ui.bug import BugWidget
+from .ui.bugs import BugGroup
 from .ui.myteams import TeamsWindow
 from .ui.settings_dialog import SettingsDialog, screen_choices
 from .ui.splash import SplashWindow
@@ -136,7 +136,6 @@ class Controller(QObject):
         self.persist = True             # the demo never rewrites the user's settings
         self.hidden = False
         self.paused = False
-        self._bug_was_open = False
         self.dialog: SettingsDialog | None = None
         self._snapshot: Snapshot | None = None
         self._close = CloseWatch()
@@ -147,7 +146,7 @@ class Controller(QObject):
         self.model = BarModel(settings, self.logos)
         self.bar = BarWidget(self.model)
         position = QPoint(*settings.bug_pos) if settings.bug_pos else None
-        self.bug = BugWidget(self._bug_ctx, self._areas, position)
+        self.bugs = BugGroup(self._bug_ctx, self._areas, position, settings.bug_layout)
         self.strip = ReservedStrip.for_platform(QGuiApplication.platformName())
         self.splash = SplashWindow(self._bug_ctx)
         self.teams = TeamsWindow(self._bug_ctx, lambda: (self._areas()[0],
@@ -160,7 +159,8 @@ class Controller(QObject):
         self._scorer_timer.timeout.connect(self._ask_scorers)
         self._cards: dict[str, teams.TeamCard] = {}
         self._asked: dict[object, tuple[float, object]] = {}    # when, and the game's state then
-        self.menu = OverlayMenu(lambda: (self.paused, self.settings.day, self.hidden),
+        self.menu = OverlayMenu(lambda: (self.paused, self.settings.day, self.hidden,
+                                         self.settings.bug_layout),
                                 self._screen_menu)
         self.tray = Tray(self.menu, self) if tray else None
 
@@ -171,13 +171,15 @@ class Controller(QObject):
         self.bar.teams_requested.connect(self.toggle_teams)
         self.menu.teams_requested.connect(self.toggle_teams)
         self.teams.game_clicked.connect(self._open_key)
-        self.bug.drawer_opened.connect(self._want_details)
+        self.bugs.drawer_opened.connect(self._want_details)
         self.bar.menu_requested.connect(self._bar_menu)
-        self.bug.menu_requested.connect(lambda at: self.show_menu(at, self.bug.key))
+        self.bugs.menu_requested.connect(self.show_menu)
         self.bar.settings_requested.connect(self.open_settings)
         self.bar.hide_requested.connect(lambda: self.set_hidden(True))
-        self.bug.closed.connect(self._bug_closed)
-        self.bug.moved_by_user.connect(self._bug_moved)
+        self.bugs.changed.connect(lambda: self.bar.set_selected(self.bugs.keys()))
+        self.menu.layout_chosen.connect(self.set_bug_layout)
+        self.menu.close_bugs_requested.connect(self.bugs.close_all)
+        self.bugs.moved_by_user.connect(self._bug_moved)
         self.menu.settings_requested.connect(self.open_settings)
         self.menu.pause_toggled.connect(lambda: self.set_paused(not self.paused))
         self.menu.day_chosen.connect(self.set_day)
@@ -246,7 +248,8 @@ class Controller(QObject):
                      self._lookup.close, self.splash.stop, splash.silence, self.teams.hide,
                      self._server.close if self._server else None,
                      self.tray.hide if self.tray else None,
-                     self.strip.release, self.bar.hide, self.bug.hide):
+                     self.strip.release, self.bar.hide,
+                     lambda: self.bugs.set_visible(False)):
             if step:
                 try:
                     step()
@@ -264,7 +267,7 @@ class Controller(QObject):
             snapshot = dataclasses.replace(snapshot, events=snapshot.events + close)
         self._snapshot = snapshot
         self.bar.apply_snapshot(snapshot)
-        self.bug.apply_snapshot(snapshot, self.settings.score_alerts)
+        self.bugs.apply_snapshot(snapshot, self.settings.score_alerts)
         if self.dialog:
             self.dialog.add_teams(snapshot.games)
         self._open_started(snapshot)
@@ -282,7 +285,7 @@ class Controller(QObject):
         """On the bug at once; then, for my games, across its screen with who scored."""
         if not splash.deserves_splash(event):
             return
-        self.bug.play_splash(event)
+        self.bugs.play_splash(event)
         if is_favourite(event.game, self.model.mine):
             if self.detail_fetch is None or not details.available(event.game):
                 self._show_score(event)
@@ -313,9 +316,9 @@ class Controller(QObject):
         return f"{event.game.league}:{team.abbr.upper()}" in self.settings.favourites
 
     def _bug_screen(self):
-        """The screen the score bug is on, or the bar's while the bug is closed."""
-        if self.bug.isVisible():
-            found = QGuiApplication.screenAt(self.bug.geometry().center())
+        """The screen the score bugs are on, or the bar's while none is open."""
+        if self.bugs.latest.isVisible():
+            found = QGuiApplication.screenAt(self.bugs.latest.geometry().center())
             if found:
                 return found
         return self._screens()[0]
@@ -397,11 +400,13 @@ class Controller(QObject):
 
     def _want_details(self) -> None:
         """Players and scorers, only while someone is looking at the drawer."""
-        game = self.bug.game
-        if self.detail_fetch is None or game is None or not self.bug.isVisible() \
-                or not self.bug.drawer or not details.available(game) \
-                or game.state not in (State.LIVE, State.FINAL):
-            return
+        for bug in self.bugs:
+            if self.detail_fetch and bug.isVisible() and bug.drawer \
+                    and details.available(bug.game) \
+                    and bug.game.state in (State.LIVE, State.FINAL):
+                self._want_game_details(bug.game)
+
+    def _want_game_details(self, game: Game) -> None:
         key = ("details", game.key)
         every = DETAILS_EVERY if game.state is State.LIVE else TEAM_EVERY
         mark = game.state, game.away_score, game.home_score
@@ -415,8 +420,8 @@ class Controller(QObject):
         if isinstance(key, tuple):
             if value is not None:
                 self._scorers.learn(key[1], value)
-            if value is not None and self.bug.key == key[1]:
-                self.bug.set_details(value)
+                if bug := self.bugs.find(key[1]):
+                    bug.set_details(value)
             return
         if value is not None:
             self._cards[key] = value
@@ -437,14 +442,14 @@ class Controller(QObject):
         if not fresh:
             return
         self._started.update(g.key for g in fresh)
-        shown = self.bug.game if self.bug.isVisible() else None
-        if shown is None or shown.state is not State.LIVE:  # never take a live game away
-            self._open_bug(min(fresh, key=lambda g: g.key not in self.settings.followed))
+        for game in sorted(fresh, key=lambda g: g.key not in self.settings.followed):
+            if self.bugs.find(game.key) is None and self.bugs.room_for_live():
+                self._open_bug(game)                # never take a live game away
 
     def on_logo(self, url: str) -> None:
         self.model.logo_ready(url)
         self.bar.update()
-        self.bug.update()
+        self.bugs.update()
         self.teams.update()
 
     def refresh_now(self) -> None:
@@ -456,13 +461,13 @@ class Controller(QObject):
             self.place()
         if self.model.refresh_delayed():
             self.bar.update()
-        self.bug.check_age()
+        self.bugs.check_age()
         if date.today() != self._today:
             self._today = date.today()
             if self.settings.day != "today":
                 self.feed.configure(day=day_value(self.settings.day))
             self.bar.update()
-            self.bug.refresh()
+            self.bugs.refresh()
 
     # -------------------------------------------------------------- windows
     def _screens(self) -> list:
@@ -514,8 +519,8 @@ class Controller(QObject):
             self.strip.release()
             area = screen.availableGeometry()
         self.bar.place(area)
-        if self.bug.isVisible():
-            self.bug.refresh(force=True)
+        if not self.hidden:
+            self.bugs.refresh(force=True)
         if self.teams.isVisible():
             self.teams.place()
 
@@ -545,7 +550,8 @@ class Controller(QObject):
     def _stay_on_top(self) -> None:
         if QApplication.activePopupWidget() is None:    # never cover an open menu
             keep_on_top(self.bar)
-            keep_on_top(self.bug)
+            for bug in self.bugs:
+                keep_on_top(bug)
             keep_on_top(self.teams)
 
     def set_hidden(self, hidden: bool) -> None:
@@ -553,10 +559,9 @@ class Controller(QObject):
             if self.hidden or not (self.tray and QSystemTrayIcon.isSystemTrayAvailable()):
                 return                          # without a tray nothing could bring it back
             self.hidden = True
-            self._bug_was_open = self.bug.isVisible()
             self.strip.release()
             self.bar.hide()
-            self.bug.hide()
+            self.bugs.set_visible(False)
             self.teams.hide()
             self._forget_scores()
             splash.silence()
@@ -564,10 +569,8 @@ class Controller(QObject):
             self.hidden = False
             self.bar.show()
             self.place()
-            if self._bug_was_open:
-                self.bug.refresh(force=True)    # size and place may be out of date
-                self.bug.show()
-                self._bug_was_open = False
+            self.bugs.refresh(force=True)       # sizes and places may be out of date
+            self.bugs.set_visible(True)
             self._stay_on_top()
 
     def set_paused(self, paused: bool) -> None:
@@ -587,9 +590,8 @@ class Controller(QObject):
         return self.model.ctx()
 
     def toggle_bug(self, key: str) -> None:
-        if self.bug.isVisible() and self.bug.key == key:
-            self.bug.hide()
-            self.bar.set_selected("")
+        if bug := self.bugs.find(key):
+            self.bugs.close(bug)
             return
         game = self.model.games.get(key)
         if game is None:
@@ -601,16 +603,24 @@ class Controller(QObject):
             self._open_bug(game)
 
     def _open_bug(self, game: Game) -> None:
-        self.bug.show_game(game)
+        bug = self.bugs.open(game)
         self._want_details()
         if self._snapshot:
-            self.bug.apply_snapshot(Snapshot(self._snapshot.games, self._snapshot.leagues))
-        keep_on_top(self.bug)
-        self.bar.set_selected(game.key)
+            bug.apply_snapshot(Snapshot(self._snapshot.games, self._snapshot.leagues))
+        keep_on_top(bug)
 
-    def _bug_closed(self) -> None:
-        self._bug_was_open = False
-        self.bar.set_selected("")
+    @property
+    def bug(self):
+        """The score bug opened last."""
+        return self.bugs.latest
+
+    def set_bug_layout(self, layout: str) -> None:
+        self.settings = dataclasses.replace(self.settings, bug_layout=layout)
+        self.model.settings = self.settings
+        self.bugs.set_layout(layout)
+        self._save()
+        if self.dialog:
+            self.dialog.rebase(self.settings)
 
     def _bug_moved(self, pos: QPoint) -> None:
         self.settings.bug_pos = [pos.x(), pos.y()]
@@ -653,10 +663,7 @@ class Controller(QObject):
         self._save()
         if old.leagues != new.leagues or old.day != new.day:
             self.feed.configure(leagues=list(new.leagues), day=day_value(new.day))
-        gone = self.bug.game is not None and self.bug.game.league not in new.leagues
-        if old.day != new.day or gone:
-            self.bug.dismiss()
-            self._bug_closed()
+        self.bugs.drop_leagues(() if old.day != new.day else new.leagues)
         self.model.apply_settings()
         self.place()
         if not new.splash:
@@ -664,7 +671,7 @@ class Controller(QObject):
         if self.teams.isVisible():
             self._ask_teams()
             self._show_cards()
-        self.bug.refresh(force=True)
+        self.bugs.refresh(force=True)
 
     def _set_focus(self) -> None:
         """Tell the source with few requests which games matter most."""

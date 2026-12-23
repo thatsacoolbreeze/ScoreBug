@@ -38,6 +38,7 @@ class Settings:
     use_24h: bool = False
     close_alerts: bool = True      # say when a game is close near the end
     auto_open: bool = True         # open the score bug when one of my games starts
+    bug_layout: str = "row"        # "row" | "block", for several score bugs
     splash: bool = True            # scoring animation in my teams' games, and on the bug
     horn: bool = True              # with a horn when one of my teams scores
     reserve_space: bool = True     # keep maximized windows clear of the bar
@@ -110,7 +111,8 @@ def validate(raw: dict) -> Settings:
         out.favourites = favourites
     if (followed := _followed(raw.get("followed"))) is not None:
         out.followed = followed
-    for name, choices in (("motion", ("pages", "scroll")), ("edge", ("bottom", "top"))):
+    for name, choices in (("motion", ("pages", "scroll")), ("edge", ("bottom", "top")),
+                          ("bug_layout", ("row", "block"))):
         if raw.get(name) in choices:
             setattr(out, name, raw[name])
     if isinstance(raw.get("monitor"), str):

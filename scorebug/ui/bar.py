@@ -104,7 +104,7 @@ class BarModel:
         self.offset = 0.0
         self.delayed: frozenset = frozenset()
         self.alerts: dict[str, list] = {}       # key -> [event, shown_until | None, born]
-        self.selected = ""
+        self.selected: frozenset = frozenset()  # games whose score bug is open
         self.logo_generation = 0
         self.today: date | None = None
         self._date = date.today()
@@ -429,7 +429,7 @@ class BarModel:
         alert = self.alert_for(key)
         s = self.settings
         signature = (game, alert, game.league in self.delayed, width, self.height, self.dpr,
-                     s.use_24h, s.show_odds, key == self.selected, self.logo_generation,
+                     s.use_24h, s.show_odds, key in self.selected, self.logo_generation,
                      self._date)
         cached = self._cache.get(key)
         if cached and cached[0] == signature:
@@ -440,7 +440,7 @@ class BarModel:
         if alert:
             paint.paint_alert(p, rect, alert, self.ctx(), game)
         else:
-            paint.paint_cell(p, rect, game, self.ctx(), key == self.selected)
+            paint.paint_cell(p, rect, game, self.ctx(), key in self.selected)
         p.end()
         self.renders += 1
         self._cache[key] = (signature, pix)
@@ -637,9 +637,9 @@ class BarWidget(QWidget):
         self._sync_timers()
         self.update()
 
-    def set_selected(self, key: str) -> None:
-        if key != self.model.selected:
-            self.model.selected = key
+    def set_selected(self, keys: frozenset) -> None:
+        if keys != self.model.selected:
+            self.model.selected = keys
             self.update()
 
     def set_paused(self, paused: bool) -> None:

@@ -172,12 +172,16 @@ About 20 requests are kept for the next afternoon. These are design figures from
 | Hockey | Within 1 goal in the last 5 minutes |
 | Baseball | Within 1 run from the ninth inning |
 
-- Right-click the bar, the bug or the tray icon for the menu: Follow (on a game), My teams, Settings, Pause, Day, Screen, Refresh now, Hide, Quit.
+- Right-click the bar, the bug or the tray icon for the menu: Follow (on a game), My teams, Settings, Pause, Day, Screen, Score bugs, Refresh now, Hide, Quit.
 - Screen moves the bar to any connected screen at once, and the choice is remembered. It is the same setting as Monitor in the settings window.
 - The bar reserves its strip with Windows (an "app bar", as the taskbar is), so maximized windows stop at it. The strip is given back when the bar is hidden, closed or crashes, and is asked for again if Explorer restarts. The setting "Keep maximized windows clear of the bar" turns it off.
 - The overlay never takes keyboard focus from the program in use.
 - No games: "No NFL, NHL games today", not an empty strip.
 - One copy at a time. Starting it again shows the running one.
+
+### Several score bugs
+
+Clicking a game opens its score bug beside those already open, up to four (`ui/bugs.py`). A fifth takes the place of a finished game, or else of the oldest one. They line up in one row or two by two, chosen in the right-click menu, which can also close them all. Dragging one moves them all, and the place is remembered. If a row is wider than the screen, every score bug in it is made just small enough to fit: 94% for four at normal size on a 1920-pixel screen. My games open by themselves only while there is room, or a finished game to replace.
 
 ### Scoring animation, My teams, players
 

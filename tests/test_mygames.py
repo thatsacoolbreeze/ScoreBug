@@ -240,19 +240,20 @@ def test_score_bug_opens_when_my_team_starts(make):
     c.on_snapshot(snapshot(live, from_cache=True))
     assert not c.bug.isVisible()
     c.on_snapshot(snapshot(live))
-    assert c.bug.isVisible() and c.bug.key == live.key == c.model.selected
+    assert c.bug.isVisible() and c.model.selected == {live.key}
     c.toggle_bug(live.key)                      # closed by the user: stays closed
     c.on_snapshot(snapshot(replace(live, clock="1:59")))
     assert not c.bug.isVisible()
 
 
 def test_it_never_replaces_a_live_game_being_watched(make):
-    live, other = game(), replace(game(), id="77")
+    live, *others = game(), *(replace(game(), id=str(70 + i)) for i in range(4))
     c = make(followed=[live.key], auto_open=True)
-    c.on_snapshot(snapshot(replace(live, state=State.PRE), other))
-    c.toggle_bug(other.key)
-    c.on_snapshot(snapshot(live, other))
-    assert c.bug.key == other.key
+    c.on_snapshot(snapshot(replace(live, state=State.PRE), *others))
+    for other in others:
+        c.toggle_bug(other.key)
+    c.on_snapshot(snapshot(live, *others))
+    assert c.bugs.keys() == {g.key for g in others}
 
 
 @pytest.mark.parametrize("how", ["hidden", "off", "stranger"])

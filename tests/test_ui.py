@@ -338,9 +338,9 @@ def test_one_settings_window_and_apply_takes_effect(controller, snap, tmp_path):
 def test_clicking_a_game_opens_and_closes_its_bug(controller, snap):
     controller.on_snapshot(snap)
     controller.toggle_bug("NFL:1001")
-    assert controller.bug.isVisible() and controller.model.selected == "NFL:1001"
+    assert controller.bug.isVisible() and controller.model.selected == {"NFL:1001"}
     controller.toggle_bug("NFL:1001")
-    assert not controller.bug.isVisible() and controller.model.selected == ""
+    assert not controller.bug.isVisible() and not controller.model.selected
 
 
 def test_second_start_reaches_the_first(app, controller):

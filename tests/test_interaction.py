@@ -141,8 +141,11 @@ def test_click_opens_the_bug_then_closes_it(make):
     assert c.bug.isVisible() and c.bug.key == "NFL:1002"
     click(c.bar, cell_centre(c, "NFL:1001"))
     assert c.bug.isVisible() and c.bug.key == "NFL:1001"
+    assert c.model.selected == {"NFL:1001", "NFL:1002"}         # side by side
     click(c.bar, cell_centre(c, "NFL:1001"))
-    assert not c.bug.isVisible() and c.model.selected == ""
+    assert c.bug.key == "NFL:1002" and c.model.selected == {"NFL:1002"}
+    click(c.bar, cell_centre(c, "NFL:1002"))
+    assert not c.bug.isVisible() and not c.model.selected
 
 
 def test_bug_drawer_and_close_button(make):
@@ -155,7 +158,7 @@ def test_bug_drawer_and_close_button(make):
     assert not c.bug.drawer
     enter(c.bug)
     click(c.bug, rects["close"].center().toPoint())
-    assert not c.bug.isVisible() and c.model.selected == ""
+    assert not c.bug.isVisible() and not c.model.selected
 
 
 def drag(c, delta: QPoint, during=None):
@@ -303,7 +306,7 @@ def test_removing_a_league_closes_its_bug(make):
     c = make()
     c.toggle_bug("NFL:1001")
     c.apply_settings(replace(c.settings, leagues=["NHL"]))
-    assert not c.bug.isVisible() and c.bug.game is None and c.model.selected == ""
+    assert not c.bug.isVisible() and c.bug.game is None and not c.model.selected
 
 
 @pytest.mark.parametrize("wanted", ["\u00b2", "9" * 5000, "0", "nonsense"])
