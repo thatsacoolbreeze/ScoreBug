@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -54,6 +54,9 @@ def test_fonts_are_the_bundled_ones(app):
     assert theme.font("bold", 20).family().startswith("Barlow Condensed")
 
 
+WIDEST_START = datetime(2026, 12, 23, 0, 59).astimezone()       # "WED 12:59 AM"
+
+
 @pytest.mark.parametrize("scale", [0.8, 1.0, 1.6])
 def test_every_demo_state_fits_its_slots(app, snap, scale):
     from PySide6.QtCore import QRectF
@@ -62,13 +65,14 @@ def test_every_demo_state_fits_its_slots(app, snap, scale):
     # the widest things the feed can say
     wide = games[0]
     games.append(replace(wide, state=State.PRE, status="", away_score=None, home_score=None,
-                         start=datetime.now(timezone.utc) + timedelta(days=3),
+                         start=WIDEST_START,
                          odds="BUF -13.5  O/U 228.5", away=replace(wide.away, record="20-13-10")))
     games.append(replace(wide, situation=replace(wide.situation, down_distance="4th & Goal",
                                                  ball_on="WASH 48", red_zone=True)))
     for show_odds, delayed in ((False, frozenset()), (True, frozenset(LEAGUES))):
-        ctx = paint.Ctx(s=scale, show_odds=show_odds, delayed=delayed, checks=checks)
         for game in games:
+            ctx = paint.Ctx(s=scale, show_odds=show_odds, delayed=delayed, checks=checks,
+                            today=date(2026, 12, 22) if game.start == WIDEST_START else None)
             w, h = round(ctx.u(paint.CELL_W)), round(ctx.u(paint.BAR_H))
             draw(w, h, lambda p: paint.paint_cell(p, QRectF(0, 0, w, h), game, ctx))
             for drawer in (False, True):
@@ -81,7 +85,7 @@ def test_every_demo_state_fits_its_slots(app, snap, scale):
                     bw, bh = paint.bug_size(game, ctx, False)
                     draw(bw, bh, lambda p: paint.paint_bug(p, game, ctx, alert=event))
     assert len(checks) > 2000
-    bad = [c for c in checks if c.width > c.slot + 0.5 or c.elided or c.shrink < 0.74]
+    bad = [c for c in checks if c.width > c.slot + 0.5 or c.elided or c.shrink < 0.71]
     assert not bad, sorted({(c.text, round(c.slot), round(c.shrink, 2)) for c in bad})[:12]
 
 

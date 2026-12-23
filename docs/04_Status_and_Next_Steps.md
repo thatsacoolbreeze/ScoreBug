@@ -24,7 +24,7 @@
 | Start with Windows | One less thing to do | Small |
 | One installer file, with no Python needed | Easier to share | Medium |
 | International events from ESPN: Olympic hockey, World Cup of Hockey, World Baseball Classic, FIBA, soccer | ESPN has these feeds, but none is in season for hockey. Soccer needs its own clock. | Small for each |
-| World Juniors, from a second source | ESPN's hockey list does not include them. The score engine can take a second source per league, but no free and dependable one has been found. | Medium, plus a data provider |
+| World Juniors, from a second source | ESPN does not carry them, and TSN's score feed is closed to other programs (checked 23 December 2026). It needs a data provider with a key: free plans allow about 100 requests a day, so an update every 2 minutes or so during one game. | Medium, plus an account |
 | More leagues (WNBA, MLS, CFL) | One entry each, plus soccer's clock | Small |
 
 ## Not tested
