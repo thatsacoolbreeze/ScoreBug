@@ -6,7 +6,7 @@
 
 - Version 2.0.0 is on `main`. Jake saw it running, liked the look and approved the merge on 23 December 2026. Version 1 is in `legacy\`.
 - Checked with live ESPN data on 23 December 2026, when no game was in progress.
-- Maximized windows now stop at the bar, and the right-click menu can move it to any screen (decisions D-011 and D-012). This is on the branch `claude/reserve-space`, waiting for Jake to approve the merge. Checked on two of Jake's screens, at 100% and 125% scaling: moving screens, top and bottom, hide, quit and a forced close.
+- Maximized windows now stop at the bar, and the right-click menu can move it to any screen (decisions D-011 and D-012). Jake approved the merge into `main` on 23 December 2026. Checked on two of Jake's screens, at 100% and 125% scaling: moving screens, top and bottom, hide, quit and a forced close.
 - An independent review found 19 faults. See `05_Independent_Review_2026-12-23.md`.
 
 ## To do next, in order
