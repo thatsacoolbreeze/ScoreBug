@@ -38,6 +38,8 @@ class Settings:
     use_24h: bool = False
     close_alerts: bool = True      # say when a game is close near the end
     auto_open: bool = True         # open the score bug when one of my games starts
+    splash: bool = True            # scoring animation in my teams' games, and on the bug
+    horn: bool = True              # with a horn when one of my teams scores
     reserve_space: bool = True     # keep maximized windows clear of the bar
     day: str = "today"             # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None = None
@@ -119,7 +121,7 @@ def validate(raw: dict) -> Settings:
         if (number := _number(raw.get(name))) is not None:
             setattr(out, name, int(min(high, max(low, round(number)))))
     for name in ("show_odds", "score_alerts", "use_24h", "reserve_space",
-                 "close_alerts", "auto_open"):
+                 "close_alerts", "auto_open", "splash", "horn"):
         if isinstance(raw.get(name), bool):
             setattr(out, name, raw[name])
     pos = raw.get("bug_pos")

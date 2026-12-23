@@ -93,7 +93,8 @@ def allowed_logo_url(url: Any) -> bool:
 
 def _logo(team: dict) -> str:
     logos = _list(team.get("logos"))
-    first = _dict(logos[0]).get("href") if logos else None
+    dark = next((_dict(g).get("href") for g in logos if "dark" in _list(_dict(g).get("rel"))), None)
+    first = dark or (_dict(logos[0]).get("href") if logos else None)
     for url in (team.get("logoDark"), team.get("logo"), first):
         if allowed_logo_url(url):
             return url
@@ -129,6 +130,11 @@ def _team(competitor: dict, league: League) -> Team:
         record=_record(competitor),
         rank=rank,
     )
+
+
+def team_from(raw: dict, league: League) -> Team:
+    """A team described by itself, as in a schedule, outside any game."""
+    return _team({"team": raw}, league)
 
 
 def _line(competitor: dict) -> tuple[str, ...]:
@@ -308,6 +314,9 @@ def _broadcast(competition: dict) -> str:
         for name in _list(entry.get("names")):
             if text := _text(name, 30):
                 return text
+    for entry in entries:               # the shape used in team schedules
+        if text := _text(_dict(entry.get("media")).get("shortName"), 30):
+            return text
     return ""
 
 

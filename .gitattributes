@@ -6,3 +6,4 @@
 *.pdf binary
 *.docx binary
 legacy/** -text
+*.wav binary

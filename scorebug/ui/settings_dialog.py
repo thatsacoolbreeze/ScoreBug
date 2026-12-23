@@ -95,6 +95,7 @@ def screen_choices(chosen: str) -> list[tuple[str, str]]:
 
 class SettingsDialog(QDialog):
     applied = Signal(object)        # a new Settings
+    preview_requested = Signal(bool)    # show the scoring animation, with the horn or not
 
     def __init__(self, settings: Settings, games: Iterable[Game] = (), parent=None):
         super().__init__(parent)
@@ -215,15 +216,31 @@ class SettingsDialog(QDialog):
         column.addSpacing(6)
         self.show_odds = QCheckBox("Show betting odds")
         self.score_alerts = QCheckBox("Flash score alerts")
+        self.splash = QCheckBox("Scoring animation")
+        self.horn = QCheckBox("Horn when my team scores")
         self.close_alerts = QCheckBox("Alert when a game is close late")
         self.auto_open = QCheckBox("Open my games when they start")
         self.use_24h = QCheckBox("24-hour clock")
         self.reserve_space = QCheckBox("Keep maximized windows clear of the bar")
         for box_, value in ((self.show_odds, s.show_odds), (self.score_alerts, s.score_alerts),
+                            (self.splash, s.splash), (self.horn, s.horn),
                             (self.close_alerts, s.close_alerts), (self.auto_open, s.auto_open),
                             (self.use_24h, s.use_24h), (self.reserve_space, s.reserve_space)):
             box_.setChecked(value)
-            column.addWidget(box_)
+            if box_ is self.splash:
+                row = QHBoxLayout()
+                row.addWidget(box_)
+                row.addStretch()
+                self.preview = QPushButton("Show me")
+                self.preview.setAutoDefault(False)
+                self.preview.clicked.connect(
+                    lambda: self.preview_requested.emit(self.horn.isChecked()))
+                row.addWidget(self.preview)
+                column.addLayout(row)
+            else:
+                column.addWidget(box_)
+        self.horn.setEnabled(s.splash)
+        self.splash.toggled.connect(self.horn.setEnabled)
         column.addStretch()
         self.motion.currentIndexChanged.connect(self._motion_changed)
         self._motion_changed()
@@ -314,6 +331,7 @@ class SettingsDialog(QDialog):
             monitor=self.monitor.currentData(), scale=self.scale.currentData(),
             page_seconds=self.page_seconds.currentData(), scroll_speed=self.scroll_speed.value(),
             show_odds=self.show_odds.isChecked(), score_alerts=self.score_alerts.isChecked(),
+            splash=self.splash.isChecked(), horn=self.horn.isChecked(),
             close_alerts=self.close_alerts.isChecked(), auto_open=self.auto_open.isChecked(),
             use_24h=self.use_24h.isChecked(), reserve_space=self.reserve_space.isChecked())
         checked = validate(vars(new))

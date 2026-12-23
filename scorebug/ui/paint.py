@@ -14,6 +14,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QImage, QLinearGradient,
                            QPainter, QPainterPath, QPen)
 
+from ..details import Details
 from ..leagues import LEAGUES
 from ..model import Game, ScoreEvent, State, Team
 from . import theme
@@ -779,7 +780,18 @@ def _drawer_texts(game: Game, ctx: Ctx) -> tuple[str, str]:
     return "   •   ".join(f for f in facts if f), story
 
 
-def _drawer_height(game: Game, ctx: Ctx) -> float:
+def _players(details: Details | None) -> int:
+    return max(len(details.away), len(details.home)) if details else 0
+
+
+def _details_height(details: Details | None) -> float:
+    if not details:
+        return 0.0
+    rows, plays = _players(details), len(details.scoring)
+    return (26 + 20 * rows if rows else 0) + (26 + 20 * plays if plays else 0) + 2
+
+
+def _drawer_height(game: Game, ctx: Ctx, details: Details | None = None) -> float:
     facts, story = _drawer_texts(game, ctx)
     h = 8.0
     if game.away_line or game.home_line:
@@ -788,11 +800,11 @@ def _drawer_height(game: Game, ctx: Ctx) -> float:
         h += 18
     if story:
         h += 18 * len(wrap_lines(story, ctx.font("medium", 16), ctx.u(BUG_W - 28), 2)) + 2
-    return max(h + 6, 34)
+    return max(h + 6, 34) + _details_height(details)
 
 
-def bug_size(game: Game, ctx: Ctx, drawer: bool) -> tuple[int, int]:
-    h = BUG_H + (_drawer_height(game, ctx) if drawer else 0)
+def bug_size(game: Game, ctx: Ctx, drawer: bool, details: Details | None = None) -> tuple[int, int]:
+    h = BUG_H + (_drawer_height(game, ctx, details) if drawer else 0)
     return round(ctx.u(BUG_W)), round(ctx.u(h))
 
 
@@ -803,10 +815,10 @@ def bug_hit_rects(ctx: Ctx) -> dict[str, QRectF]:
 
 
 def paint_bug(p: QPainter, game: Game, ctx: Ctx, drawer: bool = False, hover: bool = False,
-              alert: ScoreEvent | None = None) -> None:
+              alert: ScoreEvent | None = None, details: Details | None = None) -> None:
     """The floating score bug, top-left at (0, 0)."""
     u = ctx.u
-    w, h = bug_size(game, ctx, drawer)
+    w, h = bug_size(game, ctx, drawer, details)
     p.save()
     p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
     outline = QPainterPath()
@@ -821,7 +833,7 @@ def paint_bug(p: QPainter, game: Game, ctx: Ctx, drawer: bool = False, hover: bo
     _paint_centre(p, QRectF(side, 0, far - side, u(BUG_H)), game, ctx, drawer, alert)
 
     if drawer:
-        _paint_drawer(p, QRectF(0, u(BUG_H), w, h - u(BUG_H)), game, ctx)
+        _paint_drawer(p, QRectF(0, u(BUG_H), w, h - u(BUG_H)), game, ctx, details)
 
     p.setClipping(False)
     p.setPen(QPen(qc("#FFFFFF", 0.16), max(1.0, u(1))))
@@ -992,7 +1004,8 @@ def _paint_centre(p: QPainter, rect: QRectF, game: Game, ctx: Ctx, drawer: bool,
     p.drawPath(path)
 
 
-def _paint_drawer(p: QPainter, rect: QRectF, game: Game, ctx: Ctx) -> None:
+def _paint_drawer(p: QPainter, rect: QRectF, game: Game, ctx: Ctx,
+                  details: Details | None = None) -> None:
     u = ctx.u
     p.fillRect(rect, qc("#10161C"))
     p.fillRect(QRectF(rect.left(), rect.top(), rect.width(), max(1.0, u(1))), qc("#38444F"))
@@ -1039,3 +1052,48 @@ def _paint_drawer(p: QPainter, rect: QRectF, game: Game, ctx: Ctx) -> None:
         for text in wrap_lines(story, font, width, 2):
             draw_text(p, box(u(14), y + u(10), width, u(18)), text, font, theme.TEXT, ctx)
             y += u(18)
+    if details:
+        _paint_details(p, QRectF(rect.left(), rect.bottom() - u(_details_height(details)),
+                                 rect.width(), u(_details_height(details))), game, details, ctx)
+
+
+def _paint_details(p: QPainter, rect: QRectF, game: Game, details: Details, ctx: Ctx) -> None:
+    """Each team's best players side by side, then who scored, newest first."""
+    u, y = ctx.u, rect.top()
+    head, name, value = ctx.font("semibold", 13, 1.1), ctx.font("semibold", 16), \
+        ctx.font("medium", 15)
+
+    def heading(text: str, note: str = "") -> None:
+        nonlocal y
+        p.fillRect(QRectF(rect.left() + u(14), y, rect.width() - u(28), max(1.0, u(1))),
+                   qc(theme.CELL_LINE))
+        draw_text(p, box(rect.left() + u(14), y + u(14), u(200), u(16)), text, head, theme.GOLD, ctx)
+        draw_text(p, box(rect.right() - u(214), y + u(14), u(200), u(16)), note, head, theme.DIM,
+                  ctx, "right")
+        y += u(26)
+
+    if rows := _players(details):
+        heading("PLAYERS")
+        for x, people, team in ((14, details.away, game.away), (257, details.home, game.home)):
+            left = rect.left() + u(x)
+            p.fillRect(QRectF(left, y - u(1), u(4), u(20 * rows - 2)),
+                       theme.chip_color(team.color, team.alt_color))
+            for i, who in enumerate(people):
+                cy = y + u(20 * i + 8)
+                draw_text(p, box(left + u(10), cy, u(36), u(16)), who.label, head, theme.DIM, ctx)
+                draw_text(p, box(left + u(48), cy, u(76), u(18)), who.name, name, theme.TEXT, ctx)
+                draw_text(p, box(left + u(129), cy, u(99), u(18)), who.value, value, theme.TEXT, ctx)
+        y += u(20 * rows)
+    if details.scoring:
+        heading("SCORING", f"{details.more} EARLIER" if details.more else "")
+        for play in details.scoring:
+            team, cy = game.away if play.side == "away" else game.home, y + u(8)
+            p.fillRect(QRectF(rect.left() + u(14), cy - u(7), u(4), u(14)),
+                       theme.chip_color(team.color, team.alt_color))
+            draw_text(p, box(rect.left() + u(24), cy, u(66), u(16)), play.when, ctx.font("semibold", 14),
+                      theme.DIM, ctx)
+            draw_text(p, box(rect.left() + u(94), cy, u(BUG_W - 94 - 66), u(18)), play.text, name,
+                      theme.TEXT, ctx)
+            draw_text(p, box(rect.right() - u(64), cy, u(50), u(18)), play.score, ctx.font("bold", 16),
+                      theme.TEXT, ctx, "right")
+            y += u(20)

@@ -4,12 +4,13 @@ from __future__ import annotations
 import time
 from datetime import date, datetime, timezone
 
-from PySide6.QtCore import QPoint, QPointF, QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QPainter, QPainterPath
 from PySide6.QtWidgets import QWidget
 
+from ..details import Details
 from ..model import Game, ScoreEvent, Snapshot, State
-from . import paint
+from . import paint, splash
 from .bar import ALERT_SECONDS, CLOSE_SECONDS, score_taken_back, stale_after
 
 
@@ -34,6 +35,7 @@ class BugWidget(QWidget):
     closed = Signal()
     moved_by_user = Signal(QPoint)
     menu_requested = Signal(QPoint)
+    drawer_opened = Signal()
 
     def __init__(self, ctx_source, areas_source, position: QPoint | None = None):
         """``ctx_source()`` gives a paint.Ctx; ``areas_source()`` the screen areas."""
@@ -52,6 +54,12 @@ class BugWidget(QWidget):
         self.delayed: frozenset = frozenset()
         self.drawer = False
         self.alert: ScoreEvent | None = None
+        self.details: Details | None = None     # players and scorers, for the drawer
+        self.splash: splash.Splash | None = None
+        self._splash_began = 0.0
+        self._splash_timer = QTimer(self)
+        self._splash_timer.setInterval(splash.FRAME_MS)
+        self._splash_timer.timeout.connect(self._splash_tick)
         self._hover = False
         self._press: QPoint | None = None       # global press point
         self._press_local = QPointF()
@@ -79,7 +87,8 @@ class BugWidget(QWidget):
 
     def show_game(self, game: Game) -> None:
         if not self.game or game.key != self.game.key:
-            self.alert = None
+            self.alert = self.details = None
+            self.end_splash()
             self.delayed = frozenset()
             self._status = None
             self._found()
@@ -107,6 +116,7 @@ class BugWidget(QWidget):
                     int((ALERT_SECONDS if event.side else CLOSE_SECONDS) * 1000))
         if self.alert and score_taken_back(self.alert, self.game):
             self.alert = None
+            self.end_splash()
         self.check_age()
 
     def _fresh(self) -> bool:
@@ -138,6 +148,28 @@ class BugWidget(QWidget):
         self.game = None
         self._state = None
 
+    def set_details(self, details: Details | None) -> None:
+        self.details = details
+        self.refresh()
+
+    def play_splash(self, event: ScoreEvent) -> None:
+        """The scoring animation inside the bug, for a game that is not one of mine."""
+        if self.isVisible() and event.game.key == self.key:
+            ctx = self.ctx()
+            self.splash = splash.Splash(event, ctx.u(paint.BUG_W), ctx.u(paint.BUG_H), ctx,
+                                        splash.BUG_SECONDS)
+            self._splash_began = time.monotonic()
+            self._splash_timer.start()
+
+    def _splash_tick(self) -> None:
+        if time.monotonic() - self._splash_began >= splash.BUG_SECONDS:
+            self.end_splash()
+        self.update()
+
+    def end_splash(self) -> None:
+        self._splash_timer.stop()
+        self.splash = None
+
     def _clear_alert(self) -> None:
         self.alert = None
         self.refresh()
@@ -147,7 +179,7 @@ class BugWidget(QWidget):
         if not self.game:
             return
         ctx = self.ctx()
-        state = (self.game, self.delayed, self.drawer, self.alert, ctx.s, ctx.use_24h,
+        state = (self.game, self.delayed, self.drawer, self.alert, self.details, ctx.s, ctx.use_24h,
                  ctx.show_odds, ctx.today or date.today())
         if state == self._state and not force:
             return
@@ -158,7 +190,7 @@ class BugWidget(QWidget):
     def place(self) -> None:
         if not self.game:
             return
-        width, height = paint.bug_size(self.game, self.ctx(), self.drawer)
+        width, height = paint.bug_size(self.game, self.ctx(), self.drawer, self.details)
         areas = self._areas_source()
         if self.anchor is None:                 # first time: upper right, out of the way
             area = areas[0]
@@ -171,12 +203,20 @@ class BugWidget(QWidget):
     def set_drawer(self, open_: bool) -> None:
         self.drawer = open_
         self.refresh(force=True)
+        if open_:
+            self.drawer_opened.emit()
 
     def paintEvent(self, event) -> None:
         if not self.game:
             return
         p = QPainter(self)
-        paint.paint_bug(p, self.game, self.ctx(), self.drawer, self._hover, self.alert)
+        ctx = self.ctx()
+        paint.paint_bug(p, self.game, ctx, self.drawer, self._hover, self.alert, self.details)
+        if self.splash:
+            outline = QPainterPath()
+            outline.addRoundedRect(QRectF(0, 0, self.width(), self.height()), ctx.u(7), ctx.u(7))
+            p.setClipPath(outline)
+            self.splash.paint(p, time.monotonic() - self._splash_began)
         p.end()
 
     def enterEvent(self, event) -> None:
@@ -191,6 +231,7 @@ class BugWidget(QWidget):
         super().hideEvent(event)
         self._hover = False
         self._press = None
+        self.end_splash()
 
     def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.RightButton:

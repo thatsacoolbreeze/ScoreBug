@@ -9,6 +9,7 @@
 - Maximized windows now stop at the bar, and the right-click menu can move it to any screen (decisions D-011 and D-012). Jake approved the merge into `main` on 23 December 2026. Checked on two of Jake's screens, at 100% and 125% scaling: moving screens, top and bottom, hide, quit and a forced close.
 - Close-game alerts, pinned games, following one game and opening the score bug at the start are built on the branch `claude/focus-games`, not merged. They are tested with made-up games only.
 - World Juniors scores from API-Sports are built on the branch `claude/world-juniors`, which includes `claude/focus-games`. The key works, and the free plan answers for yesterday, today and tomorrow only. No World Juniors game has been seen in it yet: check the listing on 25 December and the first live game on 26 December, including the `timer` values written to the log.
+- The My teams card, the scoring animation with a horn, and players and scorers in the drawer are built on the branch `claude/my-teams`, which includes the two branches above. Checked with ESPN's real answers, including a live college football game. The animation has not yet been set off by a real score, and the horn has not been listened to.
 - An independent review found 19 faults. See `05_Independent_Review_2026-12-23.md`.
 
 ## To do next, in order

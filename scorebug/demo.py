@@ -11,8 +11,10 @@ import threading
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
 
+from .details import Details, Leader, ScoringPlay
 from .leagues import LEAGUES
 from .model import Game, LeagueStatus, ScoreEvent, Situation, Snapshot, State, Team
+from .teams import TeamCard
 
 # abbr: (nickname, full name, colour, alternate colour)
 _TEAMS: dict[str, dict[str, tuple[str, str, str, str]]] = {
@@ -453,3 +455,41 @@ class DemoFeed:
         if leagues is not None:
             self._leagues = [k for k in leagues if k in LEAGUES]
         self._wake.set()
+
+
+# -- made-up answers for the My teams card and the drawer -------------------------
+
+def demo_card(key: str, team_id: str = "") -> TeamCard:
+    league, _, abbr = key.partition(":")
+    if abbr not in _TEAMS.get(league, {}):
+        raise ValueError(f"{key} is not in the demo")
+    rival = next(a for a in _TEAMS[league] if a != abbr)
+    final = "FINAL/OT" if league == "NHL" else "FINAL"
+    channel = {"NFL": "CBS", "NHL": "TNT", "MLB": "FOX"}.get(league, "ESPN")
+    return TeamCard(key, _team(league, abbr, "20-10"), "20-10",
+                    last=_game(league, 901, (rival, ""), (abbr, ""), F, final, (2, 3),
+                               start=_at(19, 0, -2)),
+                    next=_game(league, 902, (abbr, ""), (rival, ""), P, "", start=_at(19, 30, 3),
+                               broadcast=channel))
+
+
+def demo_details(game: Game) -> Details:
+    sport = LEAGUES[game.league].sport
+    lines = {
+        "football": (("PASS", "A. Sample", "14/21, 186 YDS, TD"), ("RUSH", "B. Sample", "12 CAR, 64 YDS"),
+                     ("REC", "C. Sample", "5 REC, 71 YDS, TD")),
+        "hockey": (("PTS", "A. Sample", "1 G, 1 A"), ("SV", "D. Sample", "24 of 26")),
+        "baseball": (("BAT", "A. Sample", "2-3, HR, 2 RBI"), ("PITCH", "D. Sample", "5.0 IP, 6 K, 2 ER")),
+        "basketball": (("PTS", "A. Sample", "27"), ("REB", "B. Sample", "11"), ("AST", "C. Sample", "8")),
+    }[sport]
+    people = tuple(Leader(*line) for line in lines)
+    plays = {
+        "football": (("home", "Q2 1:12", "C. Sample 14 yd pass from A. Sample", "7-14"),
+                     ("away", "Q2 9:40", "B. Sample 3 yd run", "7-7"),
+                     ("home", "Q1 6:03", "E. Sample 1 yd run", "0-7")),
+        "hockey": (("away", "P2 11:27", "A. Sample (B. Sample, C. Sample)", "1-1"),
+                   ("home", "P1 4:12", "E. Sample (F. Sample)", "0-1")),
+        "baseball": (("home", "BOT 4", "A. Sample homered to left (401 feet).", "1-2"),
+                     ("away", "TOP 2", "B. Sample singled to center, C. Sample scored.", "1-0")),
+    }.get(sport, ())
+    return Details(people, people, tuple(ScoringPlay(*play) for play in plays))

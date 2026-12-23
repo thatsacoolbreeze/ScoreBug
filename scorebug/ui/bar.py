@@ -584,6 +584,7 @@ class BarWidget(QWidget):
     game_clicked = Signal(str)
     menu_requested = Signal(QPoint)
     settings_requested = Signal()
+    teams_requested = Signal()
     hide_requested = Signal()
 
     def __init__(self, model: BarModel):
@@ -781,6 +782,9 @@ class BarWidget(QWidget):
         rects = paint.control_rects(QRectF(self.rect()), self.model.ctx())
         return next((n for n, r in rects.items() if r.contains(pos)), "")
 
+    def _on_star(self, pos: QPointF) -> bool:
+        return bool(self.model.pinned) and pos.x() < self.model.u(paint.PIN_W)
+
     def key_at(self, pos: QPointF) -> str:
         return next((k for k, r in self.model.cell_rects() if r.contains(pos)), "")
 
@@ -797,7 +801,7 @@ class BarWidget(QWidget):
 
     def mouseMoveEvent(self, event) -> None:
         hot = self._control_at(event.position())
-        over = bool(hot or self.key_at(event.position()))
+        over = bool(hot or self._on_star(event.position()) or self.key_at(event.position()))
         self.setCursor(Qt.CursorShape.PointingHandCursor if over else Qt.CursorShape.ArrowCursor)
         if hot != self._hot:
             self._hot = hot
@@ -816,6 +820,8 @@ class BarWidget(QWidget):
             self.settings_requested.emit()
         elif control == "hide":
             self.hide_requested.emit()
+        elif self._on_star(event.position()):
+            self.teams_requested.emit()
         elif self._flip_from is None and (key := self.key_at(event.position())):
             self.game_clicked.emit(key)
 

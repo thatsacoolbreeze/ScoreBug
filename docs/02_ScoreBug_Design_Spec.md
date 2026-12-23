@@ -36,6 +36,9 @@ scorebug/
   logos.py      download and disk cache of team logos
   settings.py   load, check and save settings
   slate.py      order of games, and the limit of 24 for college leagues
+  teams.py      the My teams card: last result and next game
+  details.py    best players and scorers for the drawer
+  lookup.py     asks for those two in the background
   closegames.py which games are close near the end
   demo.py       made-up live games for testing and screenshots
   ui/           theme, painting, bar, score bug, settings window, tray, reserved strip (appbar.py)
@@ -168,12 +171,19 @@ About 20 requests are kept for the next afternoon. These are design figures from
 | Hockey | Within 1 goal in the last 5 minutes |
 | Baseball | Within 1 run from the ninth inning |
 
-- Right-click the bar, the bug or the tray icon for the menu: Follow (on a game), Settings, Pause, Day, Screen, Refresh now, Hide, Quit.
+- Right-click the bar, the bug or the tray icon for the menu: Follow (on a game), My teams, Settings, Pause, Day, Screen, Refresh now, Hide, Quit.
 - Screen moves the bar to any connected screen at once, and the choice is remembered. It is the same setting as Monitor in the settings window.
 - The bar reserves its strip with Windows (an "app bar", as the taskbar is), so maximized windows stop at it. The strip is given back when the bar is hidden, closed or crashes, and is asked for again if Explorer restarts. The setting "Keep maximized windows clear of the bar" turns it off.
 - The overlay never takes keyboard focus from the program in use.
 - No games: "No NFL, NHL games today", not an empty strip.
 - One copy at a time. Starting it again shows the running one.
+
+### Scoring animation, My teams, players
+
+- **Scoring animation** (`ui/splash.py`): a named score in one of my games crosses the screen the score bug is on, or the bar's screen while the bug is closed, for 5 seconds. Either team's score counts. In other games it plays on the open score bug only, for 3 seconds. Extra points and baskets have no animation. The window lets every click through and never takes the focus. At most three wait their turn.
+- **Horn:** only when a favourite team scores a goal, touchdown or home run. The sound is made by `tools/make_horn.py` from plain tones, so no recording is used. Both have a switch in Settings, and **Show me** plays a preview.
+- **My teams** (`teams.py`, `ui/myteams.py`): opened from the gold star or the menu. Two to four ESPN requests for each team, only when it is opened and at most every 15 minutes. Games on the bar replace older schedule data. Out of season it looks back to last season's final game. World Juniors teams show only games already on the bar.
+- **Players and scorers** (`details.py`): ESPN's game summary, about 50 KB, asked for only while the drawer is open: every 45 seconds, and at once after a score except in basketball. Up to three players for each team and the last six scoring plays. Not available for the World Juniors.
 
 ## 6. Acceptance checks
 

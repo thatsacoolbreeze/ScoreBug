@@ -42,9 +42,10 @@ def app_icon() -> QIcon:
 
 
 class OverlayMenu(QMenu):
-    """Follow this game, Settings, Pause, Day, Screen, Refresh now, Hide, Quit (spec section 5)."""
+    """Follow this game, My teams, Settings, Pause, Day, Screen, Refresh now, Hide, Quit (spec section 5)."""
 
     settings_requested = Signal()
+    teams_requested = Signal()
     pause_toggled = Signal()
     day_chosen = Signal(str)
     screen_chosen = Signal(str)
@@ -69,6 +70,7 @@ class OverlayMenu(QMenu):
         self.follow.setCheckable(True)
         self.follow.setVisible(False)
         self.follow.triggered.connect(lambda: self.follow_toggled.emit(self._follow_key))
+        self.addAction("My teams").triggered.connect(self.teams_requested)
         self.addAction("Settings…").triggered.connect(self.settings_requested)
         self.addSeparator()
         self.pause = self.addAction("Pause")
