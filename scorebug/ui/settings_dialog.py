@@ -81,6 +81,16 @@ def _combo(choices: Iterable[tuple[str, object]], current) -> QComboBox:
     return box
 
 
+def screen_choices(chosen: str) -> list[tuple[str, str]]:
+    """(label, screen name) for every screen, and for a chosen one that is unplugged."""
+    screens = [("Primary screen", "")]
+    screens += [(f"Screen {i + 1}  ({sc.size().width()} × {sc.size().height()})", sc.name())
+                for i, sc in enumerate(QGuiApplication.screens())]
+    if chosen not in [name for _, name in screens]:
+        screens.append((f"{chosen} (not connected)", chosen))
+    return screens
+
+
 class SettingsDialog(QDialog):
     applied = Signal(object)        # a new Settings
 
@@ -183,12 +193,7 @@ class SettingsDialog(QDialog):
         self.scroll_speed.setPageStep(1)
         self.scroll_speed.setValue(s.scroll_speed)
         self.edge = _combo((("Bottom", "bottom"), ("Top", "top")), s.edge)
-        screens = [("Primary screen", "")]
-        screens += [(f"Screen {i + 1}  ({sc.size().width()} × {sc.size().height()})", sc.name())
-                    for i, sc in enumerate(QGuiApplication.screens())]
-        if s.monitor and s.monitor not in [data for _, data in screens]:
-            screens.append((f"{s.monitor} (not connected)", s.monitor))
-        self.monitor = _combo(screens, s.monitor)
+        self.monitor = _combo(screen_choices(s.monitor), s.monitor)
         nearest = min(SCALES, key=lambda v: abs(v - s.scale))
         self.scale = _combo([(f"{round(v * 100)}%", v) for v in SCALES], nearest)
         self.day = _combo((("Yesterday", "yesterday"), ("Today", "today"),
@@ -205,8 +210,9 @@ class SettingsDialog(QDialog):
         self.show_odds = QCheckBox("Show betting odds")
         self.score_alerts = QCheckBox("Flash score alerts")
         self.use_24h = QCheckBox("24-hour clock")
+        self.reserve_space = QCheckBox("Keep maximized windows clear of the bar")
         for box_, value in ((self.show_odds, s.show_odds), (self.score_alerts, s.score_alerts),
-                            (self.use_24h, s.use_24h)):
+                            (self.use_24h, s.use_24h), (self.reserve_space, s.reserve_space)):
             box_.setChecked(value)
             column.addWidget(box_)
         column.addStretch()
@@ -299,15 +305,20 @@ class SettingsDialog(QDialog):
             monitor=self.monitor.currentData(), scale=self.scale.currentData(),
             page_seconds=self.page_seconds.currentData(), scroll_speed=self.scroll_speed.value(),
             show_odds=self.show_odds.isChecked(), score_alerts=self.score_alerts.isChecked(),
-            use_24h=self.use_24h.isChecked())
+            use_24h=self.use_24h.isChecked(), reserve_space=self.reserve_space.isChecked())
         checked = validate(vars(new))
         checked.day = self.day.currentData()
         checked.bug_pos = self._base.bug_pos
         return checked
 
     def rebase(self, settings: Settings) -> None:
-        """Settings changed elsewhere (bug dragged, day picked from the menu)."""
-        self._base = replace(self._base, bug_pos=settings.bug_pos)
+        """Settings changed elsewhere (bug dragged, day or screen picked from the menu)."""
+        if settings.monitor != self._base.monitor:
+            self.monitor.clear()
+            for label, name in screen_choices(settings.monitor):
+                self.monitor.addItem(label, name)
+            self.monitor.setCurrentIndex(self.monitor.findData(settings.monitor))
+        self._base = replace(self._base, bug_pos=settings.bug_pos, monitor=settings.monitor)
         self.day.setCurrentIndex(self.day.findData(settings.day))
 
     def apply(self) -> None:

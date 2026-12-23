@@ -4,6 +4,8 @@ One entry for each decision that shapes the product: what was decided, what else
 
 | No. | Date | Decision | Options considered | Why | Decided by | Status |
 |---|---|---|---|---|---|---|
+| D-012 | 23 Dec 2026 | Add a Screen choice to the right-click menu | Leave it in the settings window only | Jake asked to move the bar to any screen. The setting existed but was hard to find. | Jake asked; Claude chose the menu | Built |
+| D-011 | 23 Dec 2026 | Reserve the bar's strip with Windows, on by default, with a setting to turn it off | Keep covering the edge of maximized windows; hide the bar when a window is maximized; off by default | It is how the taskbar works, so windows adjust by themselves and Windows takes the space back even after a crash. The cost is that the space is not available to maximized windows while the bar shows. | Jake approved; Claude chose the method | Built |
 | D-010 | 23 Dec 2026 | Project code **SB** for documents and drawings | Ask first | The standard asks for a two-letter code, and SB is the obvious one. Nothing outside the project uses it yet. | Claude | Jake to confirm |
 | D-009 | 23 Dec 2026 | Work on a branch, `claude/scorebug-2`; `main` keeps version 1 until Jake approves | Push straight to `main` | Jake can compare the two and nothing old is lost | Claude; merge approved by Jake | Done: merged 23 Dec 2026 |
 | D-008 | 23 Dec 2026 | Portfolio screenshots use demo games and letter badges, not team logos | Real games with real logos | The repository is public and the logos belong to the teams. The app itself downloads them from ESPN on the user's own PC. | Claude | Active |

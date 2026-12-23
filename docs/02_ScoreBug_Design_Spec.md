@@ -35,7 +35,7 @@ scorebug/
   settings.py   load, check and save settings
   slate.py      order of games, and the limit of 24 for college leagues
   demo.py       made-up live games for testing and screenshots
-  ui/           theme, painting, bar, score bug, settings window, tray
+  ui/           theme, painting, bar, score bug, settings window, tray, reserved strip (appbar.py)
   app.py        puts it together
 ```
 
@@ -72,6 +72,7 @@ class Settings:
     page_seconds: int      # 4 to 30
     scroll_speed: int      # 1 to 5
     show_odds: bool; score_alerts: bool; use_24h: bool
+    reserve_space: bool    # keep maximized windows clear of the bar
     day: str               # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None
 def data_dir() -> Path     # SCOREBUG_HOME if set, else %LOCALAPPDATA%\ScoreBug
@@ -135,7 +136,9 @@ Team colours are adjusted only as far as needed for the text on them to reach a 
 ## 5. Behaviour
 
 - Order: live favourites, live, favourites, starting soon, finals. Games stay grouped by league.
-- Right-click the bar, the bug or the tray icon for the menu: Settings, Pause, Day, Refresh now, Hide, Quit.
+- Right-click the bar, the bug or the tray icon for the menu: Settings, Pause, Day, Screen, Refresh now, Hide, Quit.
+- Screen moves the bar to any connected screen at once, and the choice is remembered. It is the same setting as Monitor in the settings window.
+- The bar reserves its strip with Windows (an "app bar", as the taskbar is), so maximized windows stop at it. The strip is given back when the bar is hidden, closed or crashes, and is asked for again if Explorer restarts. The setting "Keep maximized windows clear of the bar" turns it off.
 - The overlay never takes keyboard focus from the program in use.
 - No games: "No NFL, NHL games today", not an empty strip.
 - One copy at a time. Starting it again shows the running one.
@@ -144,7 +147,7 @@ Team colours are adjusted only as far as needed for the text on them to reach a 
 
 1. A live game's score changes on screen without a flash and without any page turn.
 2. With the network off, the last scores stay and are marked as delayed; they recover without a restart.
-3. The bar never overlaps the taskbar on any monitor.
+3. The bar never overlaps the taskbar on any monitor, and a maximized window never runs under the bar.
 4. Sharp at 100%, 125%, 150% and 200% display scaling.
 5. Runs for hours with steady memory and under 3% of one processor core when idle on a page.
 6. Every state of every sport draws without clipped text.

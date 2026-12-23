@@ -42,19 +42,25 @@ def app_icon() -> QIcon:
 
 
 class OverlayMenu(QMenu):
-    """Settings, Pause, Day, Refresh now, Hide, Quit (spec section 5)."""
+    """Settings, Pause, Day, Screen, Refresh now, Hide, Quit (spec section 5)."""
 
     settings_requested = Signal()
     pause_toggled = Signal()
     day_chosen = Signal(str)
+    screen_chosen = Signal(str)
     refresh_requested = Signal()
     visibility_toggled = Signal()
     quit_requested = Signal()
 
-    def __init__(self, state, parent=None):
-        """``state()`` returns (paused, day, hidden) and is read as the menu opens."""
+    def __init__(self, state, screens, parent=None):
+        """Both are read as the menu opens.
+
+        ``state()`` returns (paused, day, hidden); ``screens()`` returns the
+        (label, name) choices and the name of the one in use.
+        """
         super().__init__(parent)
         self._state = state
+        self._screens = screens
         self.setStyleSheet(MENU_STYLE)
         self.addAction("Settings…").triggered.connect(self.settings_requested)
         self.addSeparator()
@@ -70,6 +76,9 @@ class OverlayMenu(QMenu):
             group.addAction(action)
             action.triggered.connect(lambda _=False, k=key: self.day_chosen.emit(k))
             self.days[key] = action
+        self.screen_menu = self.addMenu("Screen")
+        self.screen_menu.setStyleSheet(MENU_STYLE)
+        self._screen_group = QActionGroup(self)
         self.addAction("Refresh now").triggered.connect(self.refresh_requested)
         self.addSeparator()
         self.hide_show = self.addAction("Hide")
@@ -82,6 +91,17 @@ class OverlayMenu(QMenu):
         self.pause.setText("Resume" if paused else "Pause")
         self.hide_show.setText("Show" if hidden else "Hide")
         self.days[day if day in self.days else "today"].setChecked(True)
+        for action in self._screen_group.actions():     # screens come and go
+            self._screen_group.removeAction(action)
+            action.deleteLater()
+        self.screen_menu.clear()
+        choices, current = self._screens()
+        for label, name in choices:
+            action = self.screen_menu.addAction(label)
+            action.setCheckable(True)
+            action.setChecked(name == current)
+            self._screen_group.addAction(action)
+            action.triggered.connect(lambda _=False, n=name: self.screen_chosen.emit(n))
 
 
 class Tray(QObject):

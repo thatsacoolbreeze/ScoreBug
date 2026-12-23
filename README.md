@@ -22,6 +22,8 @@ To try it with made-up live games:
 ## What it does
 
 - **Bottom line:** a thin strip just above the taskbar that pages through today's games, league by league. It can scroll instead, or sit at the top.
+- **Keeps out of the way:** maximized windows stop at the bar, as they do at the taskbar. Settings can turn this off.
+- **Any screen:** pick one from the right-click menu.
 - **Score bug:** click a game for a floating panel with the clock, the situation and the score by period. Drag it anywhere.
 - **Leagues:** NFL, NHL, NBA, MLB, college football and men's college basketball.
 - **Live detail:** down and distance, possession, timeouts, red zone, bases, count and outs, power play.
@@ -36,7 +38,7 @@ To try it with made-up live games:
 | Click a game | Open or close its score bug |
 | Move the mouse over the bar | Hold the page and show the buttons |
 | Scroll the wheel over the bar | Change page |
-| Right-click the bar, the score bug or the tray icon | Settings, Pause, Day, Refresh now, Hide, Quit |
+| Right-click the bar, the score bug or the tray icon | Settings, Pause, Day, Screen, Refresh now, Hide, Quit |
 
 Settings and saved scores are kept in `%LOCALAPPDATA%\ScoreBug`.
 
@@ -44,7 +46,6 @@ Settings and saved scores are kept in `%LOCALAPPDATA%\ScoreBug`.
 
 - Scores come from an ESPN web address with no published terms or guarantee for this use. It can change or stop at any time.
 - Scores lag the live event: ESPN's own delay, plus up to 15 seconds.
-- The bar sits over the bottom edge of maximized windows. Hide it from the right-click menu.
 - Unofficial personal project, not connected with ESPN or any league. Team names and logos belong to their owners.
 
 ## For development

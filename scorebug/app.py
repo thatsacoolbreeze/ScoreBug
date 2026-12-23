@@ -7,6 +7,7 @@ import getpass
 import hashlib
 import logging
 import logging.handlers
+import math
 import sys
 import threading
 import time
@@ -21,9 +22,10 @@ from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 from . import settings as settings_io
 from .model import Snapshot
 from .ui import paint, theme
+from .ui.appbar import ReservedStrip
 from .ui.bar import BarModel, BarWidget, keep_on_top
 from .ui.bug import BugWidget
-from .ui.settings_dialog import SettingsDialog
+from .ui.settings_dialog import SettingsDialog, screen_choices
 from .ui.tray import OverlayMenu, Tray, app_icon
 
 log = logging.getLogger("scorebug")
@@ -134,7 +136,9 @@ class Controller(QObject):
         self.bar = BarWidget(self.model)
         position = QPoint(*settings.bug_pos) if settings.bug_pos else None
         self.bug = BugWidget(self._bug_ctx, self._areas, position)
-        self.menu = OverlayMenu(lambda: (self.paused, self.settings.day, self.hidden))
+        self.strip = ReservedStrip.for_platform(QGuiApplication.platformName())
+        self.menu = OverlayMenu(lambda: (self.paused, self.settings.day, self.hidden),
+                                self._screen_menu)
         self.tray = Tray(self.menu, self) if tray else None
 
         self.snapshot_ready.connect(self.on_snapshot, Qt.ConnectionType.QueuedConnection)
@@ -149,6 +153,7 @@ class Controller(QObject):
         self.menu.settings_requested.connect(self.open_settings)
         self.menu.pause_toggled.connect(lambda: self.set_paused(not self.paused))
         self.menu.day_chosen.connect(self.set_day)
+        self.menu.screen_chosen.connect(self.set_monitor)
         self.menu.refresh_requested.connect(self.refresh_now)
         self.menu.visibility_toggled.connect(lambda: self.set_hidden(not self.hidden))
         self.menu.quit_requested.connect(self.quit)
@@ -210,7 +215,7 @@ class Controller(QObject):
         for step in (self.feed.stop, getattr(self.logo_store, "close", None),
                      self._server.close if self._server else None,
                      self.tray.hide if self.tray else None,
-                     self.bar.hide, self.bug.hide):
+                     self.strip.release, self.bar.hide, self.bug.hide):
             if step:
                 try:
                     step()
@@ -239,6 +244,8 @@ class Controller(QObject):
 
     def housekeeping(self) -> None:
         """Every few seconds: age the scores, and notice a new day."""
+        if self.strip.lost():
+            self.place()
         if self.model.refresh_delayed():
             self.bar.update()
         self.bug.check_age()
@@ -269,7 +276,14 @@ class Controller(QObject):
         The strip the bar occupies is not available to it on that screen.
         """
         areas = [QRect(s.availableGeometry()) for s in self._screens()]
-        if self.settings.edge == "top":
+        if self.strip.active:
+            # Windows has already taken the strip out of the free area, or is about to
+            bar = self.bar.geometry()
+            if self.settings.edge == "top":
+                areas[0].setTop(max(areas[0].top(), bar.bottom() + 1))
+            else:
+                areas[0].setBottom(min(areas[0].bottom(), bar.top() - 1))
+        elif self.settings.edge == "top":
             areas[0].setTop(areas[0].top() + self.model.height)
         else:
             areas[0].setBottom(areas[0].bottom() - self.model.height)
@@ -287,9 +301,36 @@ class Controller(QObject):
     def place(self) -> None:
         screen = self._screens()[0]
         self.bar.setScreen(screen)
-        self.bar.place(screen.availableGeometry())
+        area = self._reserve(screen)
+        if area is None:
+            self.strip.release()
+            area = screen.availableGeometry()
+        self.bar.place(area)
         if self.bug.isVisible():
             self.bug.refresh(force=True)
+
+    def _reserve(self, screen) -> QRect | None:
+        """The strip Windows keeps free for the bar, or None without one.
+
+        The bar goes exactly there. Placing it by the free area instead would chase
+        itself, because reserving the strip makes the free area smaller.
+        """
+        if not self.settings.reserve_space or not self.bar.isVisible():
+            return None
+        geometry, ratio = screen.geometry(), screen.devicePixelRatio()
+        # a screen's top left corner is the same in Qt's units and in real pixels
+        monitor = self.strip.monitor_at(geometry.x() + 1, geometry.y() + 1)
+        if monitor is None:
+            return None
+        height = self.model.height
+        strip = self.strip.reserve(int(self.bar.winId()), self.settings.edge, monitor,
+                                   math.ceil(height * ratio))
+        if strip is None:
+            return None
+        left, top, right, _ = strip
+        return QRect(geometry.x() + round((left - monitor[0]) / ratio),
+                     geometry.y() + math.ceil((top - monitor[1]) / ratio),
+                     round((right - left) / ratio), height)
 
     def _stay_on_top(self) -> None:
         if QApplication.activePopupWidget() is None:    # never cover an open menu
@@ -302,6 +343,7 @@ class Controller(QObject):
                 return                          # without a tray nothing could bring it back
             self.hidden = True
             self._bug_was_open = self.bug.isVisible()
+            self.strip.release()
             self.bar.hide()
             self.bug.hide()
         else:
@@ -376,6 +418,8 @@ class Controller(QObject):
         old = dataclasses.replace(self.settings)
         self.settings = new
         self.model.settings = new
+        if old.monitor != new.monitor:
+            self.screen_override = ""       # a choice made now beats --screen
         self._save()
         if old.leagues != new.leagues or old.day != new.day:
             self.feed.configure(leagues=list(new.leagues), day=day_value(new.day))
@@ -390,6 +434,17 @@ class Controller(QObject):
     def set_day(self, day: str) -> None:
         if day != self.settings.day:
             self.apply_settings(dataclasses.replace(self.settings, day=day))
+            if self.dialog:
+                self.dialog.rebase(self.settings)
+
+    def _screen_menu(self) -> tuple[list[tuple[str, str]], str]:
+        current = self._screens()[0].name() if self.screen_override else self.settings.monitor
+        return screen_choices(current), current
+
+    def set_monitor(self, name: str) -> None:
+        if name != self.settings.monitor or self.screen_override:
+            self.screen_override = ""
+            self.apply_settings(dataclasses.replace(self.settings, monitor=name))
             if self.dialog:
                 self.dialog.rebase(self.settings)
 

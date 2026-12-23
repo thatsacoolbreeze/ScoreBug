@@ -34,6 +34,7 @@ class Settings:
     show_odds: bool = False
     score_alerts: bool = True
     use_24h: bool = False
+    reserve_space: bool = True     # keep maximized windows clear of the bar
     day: str = "today"             # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None = None
 
@@ -103,7 +104,7 @@ def validate(raw: dict) -> Settings:
     for name, low, high in (("page_seconds", 4, 30), ("scroll_speed", 1, 5)):
         if (number := _number(raw.get(name))) is not None:
             setattr(out, name, int(min(high, max(low, round(number)))))
-    for name in ("show_odds", "score_alerts", "use_24h"):
+    for name in ("show_odds", "score_alerts", "use_24h", "reserve_space"):
         if isinstance(raw.get(name), bool):
             setattr(out, name, raw[name])
     pos = raw.get("bug_pos")
