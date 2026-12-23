@@ -1,0 +1,232 @@
+"""The floating score bug for one game."""
+from __future__ import annotations
+
+import time
+from datetime import date, datetime, timezone
+
+from PySide6.QtCore import QPoint, QPointF, QRect, Qt, QTimer, Signal
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QWidget
+
+from ..model import Game, ScoreEvent, Snapshot, State
+from . import paint
+from .bar import ALERT_SECONDS, STALE_AFTER, score_taken_back
+
+
+def clamp_position(pos: QPoint, width: int, height: int, areas: list[QRect]) -> QPoint:
+    """Move a window the least distance needed to sit wholly inside one screen.
+
+    ``areas`` are the free areas of the screens, the fallback screen first.
+    """
+    frame = QRect(pos, pos + QPoint(width - 1, height - 1))
+
+    def overlap(area: QRect) -> int:
+        shared = area.intersected(frame)
+        return shared.width() * shared.height() if not shared.isEmpty() else 0
+
+    area = max(areas, key=overlap)          # ties, including none, take the first
+    x = max(area.left(), min(pos.x(), area.left() + area.width() - width))
+    y = max(area.top(), min(pos.y(), area.top() + area.height() - height))
+    return QPoint(x, y)
+
+
+class BugWidget(QWidget):
+    closed = Signal()
+    moved_by_user = Signal(QPoint)
+    menu_requested = Signal(QPoint)
+
+    def __init__(self, ctx_source, areas_source, position: QPoint | None = None):
+        """``ctx_source()`` gives a paint.Ctx; ``areas_source()`` the screen areas."""
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool
+                         | Qt.WindowType.WindowStaysOnTopHint
+                         | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setMouseTracking(True)
+        self.setWindowTitle("ScoreBug game")
+        self._ctx_source = ctx_source
+        self._areas_source = areas_source
+        self.anchor = position                  # where the user wants it
+        self.game: Game | None = None
+        self.delayed: frozenset = frozenset()
+        self.drawer = False
+        self.alert: ScoreEvent | None = None
+        self._hover = False
+        self._press: QPoint | None = None       # global press point
+        self._press_local = QPointF()
+        self._origin = QPoint()
+        self._dragged = False
+        self._alert_timer = QTimer(self)
+        self._alert_timer.setSingleShot(True)
+        self._alert_timer.timeout.connect(self._clear_alert)
+        self._state = None
+        self._status = None                     # the league's last LeagueStatus
+        self._gone = False                      # the feed no longer lists the game
+        self._gone_timer = QTimer(self)
+        self._gone_timer.setSingleShot(True)
+        self._gone_timer.setInterval(int(STALE_AFTER.total_seconds() * 1000))
+        self._gone_timer.timeout.connect(self.give_up)
+
+    @property
+    def key(self) -> str:
+        return self.game.key if self.game else ""
+
+    def ctx(self) -> paint.Ctx:
+        ctx = self._ctx_source()
+        ctx.dpr = self.devicePixelRatioF()
+        ctx.delayed = self.delayed
+        return ctx
+
+    def show_game(self, game: Game) -> None:
+        if not self.game or game.key != self.game.key:
+            self.alert = None
+            self.delayed = frozenset()
+            self._status = None
+            self._found()
+        self.game = game
+        self.refresh(force=True)
+        self.show()
+
+    def apply_snapshot(self, snapshot: Snapshot, alerts: bool = True) -> None:
+        if not self.game:
+            return
+        key = self.game.key
+        # a game that drops out of the feed keeps its last known state for a while
+        found = next((g for g in snapshot.games if g.key == key), None)
+        self._status = next((s for s in snapshot.leagues if s.league == self.game.league), None)
+        if found:
+            self.game = found
+            self._found()
+        elif self._fresh() and not self._gone:
+            self._gone = True
+            self._gone_timer.start()
+        if alerts:
+            for event in snapshot.events:
+                if event.game.key == key:
+                    self.alert = event
+                    self._alert_timer.start(int(ALERT_SECONDS * 1000))
+        if self.alert and score_taken_back(self.alert, self.game):
+            self.alert = None
+        self.check_age()
+
+    def _fresh(self) -> bool:
+        updated = self._status.updated if self._status else None
+        return bool(updated) and datetime.now(timezone.utc) - updated <= STALE_AFTER
+
+    def _found(self) -> None:
+        self._gone = False
+        self._gone_timer.stop()
+
+    def check_age(self) -> None:
+        """Mark old data: a game the feed dropped, or a live one not heard of lately."""
+        if not self.game:
+            return
+        old = self.game.state is State.LIVE and self._status is not None \
+            and self._status.updated is not None and not self._fresh()
+        self.delayed = frozenset({self.game.league}) if self._gone or old else frozenset()
+        self.refresh()
+
+    def give_up(self) -> None:
+        """The game has been gone too long to keep showing."""
+        self.dismiss()
+        self.closed.emit()
+
+    def dismiss(self) -> None:
+        """Close and forget the game."""
+        self._found()
+        self.hide()
+        self.game = None
+        self._state = None
+
+    def _clear_alert(self) -> None:
+        self.alert = None
+        self.refresh()
+
+    def refresh(self, force: bool = False) -> None:
+        """Repaint and resize, only if something visible changed."""
+        if not self.game:
+            return
+        ctx = self.ctx()
+        state = (self.game, self.delayed, self.drawer, self.alert, ctx.s, ctx.use_24h,
+                 ctx.show_odds, ctx.today or date.today())
+        if state == self._state and not force:
+            return
+        self._state = state
+        self.place()
+        self.update()
+
+    def place(self) -> None:
+        if not self.game:
+            return
+        width, height = paint.bug_size(self.game, self.ctx(), self.drawer)
+        areas = self._areas_source()
+        if self.anchor is None:                 # first time: upper right, out of the way
+            area = areas[0]
+            self.anchor = QPoint(area.left() + area.width() - width - 24, area.top() + 24)
+        self.setFixedSize(width, height)
+        if self._press is not None and self._dragged:
+            return                              # never pull it out of the user's hand
+        self.move(clamp_position(self.anchor, width, height, areas))
+
+    def set_drawer(self, open_: bool) -> None:
+        self.drawer = open_
+        self.refresh(force=True)
+
+    def paintEvent(self, event) -> None:
+        if not self.game:
+            return
+        p = QPainter(self)
+        paint.paint_bug(p, self.game, self.ctx(), self.drawer, self._hover, self.alert)
+        p.end()
+
+    def enterEvent(self, event) -> None:
+        self._hover = True
+        self.update()
+
+    def leaveEvent(self, event) -> None:
+        self._hover = False
+        self.update()
+
+    def hideEvent(self, event) -> None:
+        super().hideEvent(event)
+        self._hover = False
+        self._press = None
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.RightButton:
+            self.menu_requested.emit(event.globalPosition().toPoint())
+        elif event.button() == Qt.MouseButton.LeftButton:
+            self._press = event.globalPosition().toPoint()
+            self._press_local = event.position()
+            self._origin = self.pos()
+            self._dragged = False
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._press is None:
+            rects = paint.bug_hit_rects(self.ctx())
+            over = any(r.contains(event.position()) for r in rects.values())
+            self.setCursor(Qt.CursorShape.PointingHandCursor if over
+                           else Qt.CursorShape.SizeAllCursor)
+            return
+        delta = event.globalPosition().toPoint() - self._press
+        if self._dragged or delta.manhattanLength() > 4:
+            self._dragged = True
+            self.move(self._origin + delta)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() != Qt.MouseButton.LeftButton or self._press is None:
+            return
+        self._press = None
+        if self._dragged:
+            self.anchor = self.pos()
+            self.place()                        # pull back if dropped off a screen
+            self.anchor = self.pos()
+            self.moved_by_user.emit(self.anchor)
+            return
+        rects = paint.bug_hit_rects(self.ctx())
+        if rects["close"].contains(self._press_local):
+            self.hide()
+            self.closed.emit()
+        elif rects["toggle"].contains(self._press_local):
+            self.set_drawer(not self.drawer)

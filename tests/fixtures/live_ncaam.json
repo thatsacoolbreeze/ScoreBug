@@ -1,0 +1,97 @@
+{
+ "_comment": "SYNTHETIC: hand-written live game states, not a recording of ESPN.",
+ "events": [
+  {
+   "id": "401",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "153",
+       "homeAway": "home",
+       "score": "28",
+       "team": {
+        "id": "153",
+        "abbreviation": "UNC",
+        "name": "Tar Heels",
+        "displayName": "Tar Heels",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/unc.png"
+       },
+       "linescores": [
+        {
+         "value": 28.0,
+         "displayValue": "28"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "150",
+       "homeAway": "away",
+       "score": "30",
+       "team": {
+        "id": "150",
+        "abbreviation": "DUKE",
+        "name": "Blue Devils",
+        "displayName": "Blue Devils",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/duke.png"
+       },
+       "linescores": [
+        {
+         "value": 30.0,
+         "displayValue": "30"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 2,
+      "displayClock": "4:10",
+      "type": {
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "detail": "4:10 - 2nd Half",
+       "shortDetail": "4:10 - 2nd Half"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {}
+    }
+   ]
+  }
+ ]
+}

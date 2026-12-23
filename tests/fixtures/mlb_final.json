@@ -1,0 +1,650 @@
+{
+ "_comment": "Real ESPN response (mlb_final), cut to the keys the parser reads.",
+ "events": [
+  {
+   "id": "401816944",
+   "date": "2026-09-15T23:10Z",
+   "shortName": "BAL @ NYM",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "21",
+       "homeAway": "home",
+       "score": "5",
+       "team": {
+        "id": "21",
+        "abbreviation": "NYM",
+        "name": "Mets",
+        "location": "New York",
+        "displayName": "New York Mets",
+        "shortDisplayName": "Mets",
+        "color": "002d72",
+        "alternateColor": "ff5910",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/nym.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/nym.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "69-82"
+        },
+        {
+         "type": "home",
+         "summary": "34-42"
+        },
+        {
+         "type": "road",
+         "summary": "35-40"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 1
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 2
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 6
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 7
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 8
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 9
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 10
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 11
+        }
+       ]
+      },
+      {
+       "id": "1",
+       "homeAway": "away",
+       "score": "7",
+       "team": {
+        "id": "1",
+        "abbreviation": "BAL",
+        "name": "Orioles",
+        "location": "Baltimore",
+        "displayName": "Baltimore Orioles",
+        "shortDisplayName": "Orioles",
+        "color": "df4601",
+        "alternateColor": "000000",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/bal.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/bal.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "74-78"
+        },
+        {
+         "type": "home",
+         "summary": "36-39"
+        },
+        {
+         "type": "road",
+         "summary": "38-39"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 2.0,
+         "displayValue": "2",
+         "period": 2
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 6
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 7
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 8
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 9
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 10
+        },
+        {
+         "value": 3.0,
+         "displayValue": "3",
+         "period": 11
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 11,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/11",
+       "shortDetail": "Final/11",
+       "altDetail": "F/11"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "MLB.TV"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "MASN"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "SNY"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Alonso ties it in 9th with 300th homer and Orioles beat Mets 7-5 in 11 on Mayo's inside-the-parker"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401816943",
+   "date": "2026-09-15T22:40Z",
+   "shortName": "ATH @ TB",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "30",
+       "homeAway": "home",
+       "score": "2",
+       "team": {
+        "id": "30",
+        "abbreviation": "TB",
+        "name": "Rays",
+        "location": "Tampa Bay",
+        "displayName": "Tampa Bay Rays",
+        "shortDisplayName": "Rays",
+        "color": "092c5c",
+        "alternateColor": "8fbce6",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/tb.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/tb.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "91-59"
+        },
+        {
+         "type": "home",
+         "summary": "51-25"
+        },
+        {
+         "type": "road",
+         "summary": "40-34"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 2
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 6
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 7
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 8
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 9
+        }
+       ]
+      },
+      {
+       "id": "11",
+       "homeAway": "away",
+       "score": "1",
+       "team": {
+        "id": "11",
+        "abbreviation": "ATH",
+        "name": "Athletics",
+        "location": "Athletics",
+        "displayName": "Athletics",
+        "shortDisplayName": "Athletics",
+        "color": "003831",
+        "alternateColor": "efb21e",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/ath.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/ath.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "61-90"
+        },
+        {
+         "type": "home",
+         "summary": "29-46"
+        },
+        {
+         "type": "road",
+         "summary": "32-44"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 2
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 6
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 7
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 8
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 9
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 9,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "MLB.TV"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "Rays.TV"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "NBC Sports CA"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Junior Caminero's 2nd walk-off homer in 4 games gives the Rays a 2-1 win over the Athletics"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401816947",
+   "date": "2026-09-15T22:40Z",
+   "shortName": "LAD @ CIN",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "17",
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "17",
+        "abbreviation": "CIN",
+        "name": "Reds",
+        "location": "Cincinnati",
+        "displayName": "Cincinnati Reds",
+        "shortDisplayName": "Reds",
+        "color": "c6011f",
+        "alternateColor": "ffffff",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/cin.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/cin.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "70-81"
+        },
+        {
+         "type": "home",
+         "summary": "36-40"
+        },
+        {
+         "type": "road",
+         "summary": "34-41"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 2
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 6
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 7
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 8
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 9
+        }
+       ]
+      },
+      {
+       "id": "19",
+       "homeAway": "away",
+       "score": "4",
+       "team": {
+        "id": "19",
+        "abbreviation": "LAD",
+        "name": "Dodgers",
+        "location": "Los Angeles",
+        "displayName": "Los Angeles Dodgers",
+        "shortDisplayName": "Dodgers",
+        "color": "005a9c",
+        "alternateColor": "ffffff",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/lad.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/lad.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "92-59"
+        },
+        {
+         "type": "home",
+         "summary": "47-28"
+        },
+        {
+         "type": "road",
+         "summary": "45-31"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 2
+        },
+        {
+         "value": 2.0,
+         "displayValue": "2",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 6
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 7
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 8
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 9
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 9,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "MLB.TV"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "SportsNet LA"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "Reds.TV"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Yamamoto dominant as Dodgers beat Reds 4-0, edge closer to NL West title"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

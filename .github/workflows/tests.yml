@@ -1,0 +1,28 @@
+# ScoreBug: automatic tests on every push. No secrets and no calls to ESPN.
+name: Tests
+on:
+  push:
+    paths-ignore: ["docs/**", "Deliverables/**", "**.md"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest
+        env:
+          QT_QPA_PLATFORM: offscreen

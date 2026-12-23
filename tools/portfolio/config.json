@@ -1,0 +1,10 @@
+{
+  "code": "SB",
+  "product": "ScoreBug",
+  "date": "2026-12-23",
+  "rev": "A",
+  "approved": "Pending",
+  "build": "2.0.0",
+  "draft": false,
+  "tests": 235
+}

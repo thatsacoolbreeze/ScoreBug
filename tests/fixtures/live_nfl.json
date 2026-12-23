@@ -1,0 +1,326 @@
+{
+ "_comment": "SYNTHETIC: hand-written live game states, not a recording of ESPN.",
+ "events": [
+  {
+   "id": "101",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "17",
+       "homeAway": "home",
+       "score": "10",
+       "team": {
+        "id": "17",
+        "abbreviation": "NE",
+        "name": "Patriots",
+        "displayName": "Patriots",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png"
+       },
+       "linescores": [
+        {
+         "value": 3.0,
+         "displayValue": "3"
+        },
+        {
+         "value": 7.0,
+         "displayValue": "7"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "2",
+       "homeAway": "away",
+       "score": "14",
+       "team": {
+        "id": "2",
+        "abbreviation": "BUF",
+        "name": "Bills",
+        "displayName": "Bills",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png"
+       },
+       "linescores": [
+        {
+         "value": 7.0,
+         "displayValue": "7"
+        },
+        {
+         "value": 7.0,
+         "displayValue": "7"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 3,
+      "displayClock": "4:12",
+      "type": {
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "detail": "4:12 - 3rd Quarter",
+       "shortDetail": "4:12 - 3rd Quarter"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {
+      "down": 3,
+      "distance": 7,
+      "downDistanceText": "3rd & 7 at BUF 32",
+      "shortDownDistanceText": "3rd & 7",
+      "possessionText": "BUF 32",
+      "possession": "2",
+      "isRedZone": false,
+      "homeTimeouts": 0,
+      "awayTimeouts": 2,
+      "lastPlay": {
+       "text": "Pass incomplete."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "102",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "9",
+       "homeAway": "home",
+       "score": "7",
+       "team": {
+        "id": "9",
+        "abbreviation": "GB",
+        "name": "Packers",
+        "displayName": "Packers",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/gb.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 7.0,
+         "displayValue": "7"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "8",
+       "homeAway": "away",
+       "score": "3",
+       "team": {
+        "id": "8",
+        "abbreviation": "DET",
+        "name": "Lions",
+        "displayName": "Lions",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png"
+       },
+       "linescores": [
+        {
+         "value": 3.0,
+         "displayValue": "3"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 2,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_HALFTIME",
+       "state": "in",
+       "completed": false,
+       "detail": "Halftime",
+       "shortDetail": "Halftime"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {
+      "homeTimeouts": 3,
+      "awayTimeouts": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "103",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "6",
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "6",
+        "abbreviation": "DAL",
+        "name": "Cowboys",
+        "displayName": "Cowboys",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/dal.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "21",
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "21",
+        "abbreviation": "PHI",
+        "name": "Eagles",
+        "displayName": "Eagles",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/phi.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 1,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_END_PERIOD",
+       "state": "in",
+       "completed": false,
+       "detail": "End of 1st Quarter",
+       "shortDetail": "End of 1st Quarter"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {
+      "down": -1,
+      "distance": -1,
+      "homeTimeouts": -1,
+      "awayTimeouts": 99
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "scorebug-portfolio",
+  "private": true,
+  "description": "Document and drawing kit for the ScoreBug engineering portfolio",
+  "scripts": {
+    "doc001": "node build_doc001.js"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
+    "docx": "^9.19.0"
+  }
+}

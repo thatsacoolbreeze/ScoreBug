@@ -1,0 +1,328 @@
+{
+ "_comment": "SYNTHETIC: hand-written live game states, not a recording of ESPN.",
+ "events": [
+  {
+   "id": "201",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "10",
+       "homeAway": "home",
+       "score": "1",
+       "team": {
+        "id": "10",
+        "abbreviation": "MTL",
+        "name": "Canadiens",
+        "displayName": "Canadiens",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/mtl.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "1",
+       "homeAway": "away",
+       "score": "2",
+       "team": {
+        "id": "1",
+        "abbreviation": "BOS",
+        "name": "Bruins",
+        "displayName": "Bruins",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/bos.png"
+       },
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 2,
+      "displayClock": "11:05",
+      "type": {
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "detail": "11:05 - 2nd Period",
+       "shortDetail": "11:05 - 2nd Period"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {
+      "powerPlay": {
+       "teamId": "10"
+      },
+      "lastPlay": {
+       "text": "Penalty to BOS"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "202",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "4",
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "4",
+        "abbreviation": "CHI",
+        "name": "Blackhawks",
+        "displayName": "Blackhawks",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/chi.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "5",
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "5",
+        "abbreviation": "DET",
+        "name": "Red Wings",
+        "displayName": "Red Wings",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 1,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_END_PERIOD",
+       "state": "in",
+       "completed": false,
+       "detail": "End of 1st Period",
+       "shortDetail": "End of 1st Period"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {}
+    }
+   ]
+  },
+  {
+   "id": "203",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "14",
+       "homeAway": "home",
+       "score": "3",
+       "team": {
+        "id": "14",
+        "abbreviation": "TOR",
+        "name": "Maple Leafs",
+        "displayName": "Maple Leafs",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/tor.png"
+       },
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "2",
+       "homeAway": "away",
+       "score": "3",
+       "team": {
+        "id": "2",
+        "abbreviation": "BUF",
+        "name": "Sabres",
+        "displayName": "Sabres",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png"
+       },
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 5,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "detail": "SO",
+       "shortDetail": "SO"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {}
+    }
+   ]
+  }
+ ]
+}

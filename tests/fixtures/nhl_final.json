@@ -1,0 +1,482 @@
+{
+ "_comment": "Real ESPN response (nhl_final), cut to the keys the parser reads.",
+ "events": [
+  {
+   "id": "401892983",
+   "date": "2026-12-23T00:00Z",
+   "shortName": "STL @ TB",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "20",
+       "homeAway": "home",
+       "score": "1",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "20",
+        "abbreviation": "TB",
+        "name": "Lightning",
+        "location": "Tampa Bay",
+        "displayName": "Tampa Bay Lightning",
+        "shortDisplayName": "Lightning",
+        "color": "003e7e",
+        "alternateColor": "ffffff",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tb.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/tb.png"
+       },
+       "records": [
+        {
+         "type": "ytd",
+         "summary": "20-12-5"
+        },
+        {
+         "type": "home",
+         "summary": "11-5-3"
+        },
+        {
+         "type": "road",
+         "summary": "9-7-2"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 2
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 5
+        }
+       ]
+      },
+      {
+       "id": "19",
+       "homeAway": "away",
+       "score": "2",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "19",
+        "abbreviation": "STL",
+        "name": "Blues",
+        "location": "St. Louis",
+        "displayName": "St. Louis Blues",
+        "shortDisplayName": "Blues",
+        "color": "0070b9",
+        "alternateColor": "fdb71a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/stl.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/stl.png"
+       },
+       "records": [
+        {
+         "type": "ytd",
+         "summary": "21-14-4"
+        },
+        {
+         "type": "home",
+         "summary": "12-6-2"
+        },
+        {
+         "type": "road",
+         "summary": "9-8-2"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 1
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 2
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 5
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 5,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/SO",
+       "shortDetail": "Final/SO",
+       "altDetail": "SO"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "TNT",
+        "truTV"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Connor McMichael lifts the Blues to a 2-1 win over the Lightning in a shootout"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892987",
+   "date": "2026-12-23T00:00Z",
+   "shortName": "MTL @ CBJ",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "29",
+       "homeAway": "home",
+       "score": "4",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "29",
+        "abbreviation": "CBJ",
+        "name": "Blue Jackets",
+        "location": "Columbus",
+        "displayName": "Columbus Blue Jackets",
+        "shortDisplayName": "Blue Jackets",
+        "color": "002d62",
+        "alternateColor": "e31937",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cbj.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/cbj.png"
+       },
+       "records": [
+        {
+         "type": "ytd",
+         "summary": "18-17-1"
+        },
+        {
+         "type": "home",
+         "summary": "10-9-1"
+        },
+        {
+         "type": "road",
+         "summary": "8-8-0"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 3.0,
+         "displayValue": "3",
+         "period": 2
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 4
+        }
+       ]
+      },
+      {
+       "id": "10",
+       "homeAway": "away",
+       "score": "3",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "10",
+        "abbreviation": "MTL",
+        "name": "Canadiens",
+        "location": "Montreal",
+        "displayName": "Montreal Canadiens",
+        "shortDisplayName": "Canadiens",
+        "color": "c41230",
+        "alternateColor": "013a81",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/mtl.png"
+       },
+       "records": [
+        {
+         "type": "ytd",
+         "summary": "18-12-8"
+        },
+        {
+         "type": "home",
+         "summary": "7-8-4"
+        },
+        {
+         "type": "road",
+         "summary": "11-4-4"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 1
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 2
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 3
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 4
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 4,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT",
+       "altDetail": "OT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "CBJNHL"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Coyle scores in OT as Blue Jackets beat Canadiens 4-3 for fourth straight comeback win"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892984",
+   "date": "2026-12-23T00:00Z",
+   "shortName": "BOS @ NYI",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "12",
+       "homeAway": "home",
+       "score": "5",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "12",
+        "abbreviation": "NYI",
+        "name": "Islanders",
+        "location": "New York",
+        "displayName": "New York Islanders",
+        "shortDisplayName": "Islanders",
+        "color": "00529b",
+        "alternateColor": "f47d31",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyi.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/nyi.png"
+       },
+       "records": [
+        {
+         "type": "ytd",
+         "summary": "18-12-7"
+        },
+        {
+         "type": "home",
+         "summary": "8-8-3"
+        },
+        {
+         "type": "road",
+         "summary": "10-4-4"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 2.0,
+         "displayValue": "2",
+         "period": 1
+        },
+        {
+         "value": 2.0,
+         "displayValue": "2",
+         "period": 2
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 3
+        }
+       ]
+      },
+      {
+       "id": "1",
+       "homeAway": "away",
+       "score": "2",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "1",
+        "abbreviation": "BOS",
+        "name": "Bruins",
+        "location": "Boston",
+        "displayName": "Boston Bruins",
+        "shortDisplayName": "Bruins",
+        "color": "231f20",
+        "alternateColor": "fdb71a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/bos.png"
+       },
+       "records": [
+        {
+         "type": "ytd",
+         "summary": "19-17-1"
+        },
+        {
+         "type": "home",
+         "summary": "12-10-0"
+        },
+        {
+         "type": "road",
+         "summary": "7-7-1"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0",
+         "period": 1
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 2
+        },
+        {
+         "value": 1.0,
+         "displayValue": "1",
+         "period": 3
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 3,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      },
+      {
+       "market": "home",
+       "names": [
+        "MSGSN"
+       ]
+      },
+      {
+       "market": "away",
+       "names": [
+        "NESN"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Schaefer scores on 1st two shifts, leads Islanders to a 5-2 win over Bruins"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

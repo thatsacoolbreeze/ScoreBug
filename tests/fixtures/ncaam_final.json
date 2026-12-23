@@ -1,0 +1,409 @@
+{
+ "_comment": "Real ESPN response (ncaam_final), cut to the keys the parser reads.",
+ "events": [
+  {
+   "id": "401921813",
+   "date": "2026-12-22T23:00Z",
+   "shortName": "UL @ LSU",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "99",
+       "homeAway": "home",
+       "score": "83",
+       "curatedRank": {
+        "current": 4
+       },
+       "team": {
+        "id": "99",
+        "abbreviation": "LSU",
+        "name": "Tigers",
+        "location": "LSU",
+        "displayName": "LSU Tigers",
+        "shortDisplayName": "LSU",
+        "color": "461d76",
+        "alternateColor": "fdd023",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/99.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/99.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "12-0"
+        },
+        {
+         "type": "home",
+         "summary": "8-0"
+        },
+        {
+         "type": "road",
+         "summary": "1-0"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 38.0,
+         "displayValue": "38",
+         "period": 1
+        },
+        {
+         "value": 45.0,
+         "displayValue": "45",
+         "period": 2
+        }
+       ]
+      },
+      {
+       "id": "309",
+       "homeAway": "away",
+       "score": "66",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "309",
+        "abbreviation": "UL",
+        "name": "Ragin' Cajuns",
+        "location": "Louisiana",
+        "displayName": "Louisiana Ragin' Cajuns",
+        "shortDisplayName": "Louisiana",
+        "color": "ce181e",
+        "alternateColor": "000000",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/309.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/309.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-9"
+        },
+        {
+         "type": "home",
+         "summary": "3-5"
+        },
+        {
+         "type": "road",
+         "summary": "1-4"
+        },
+        {
+         "type": "vsconf",
+         "summary": "1-1"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 38.0,
+         "displayValue": "38",
+         "period": 1
+        },
+        {
+         "value": 28.0,
+         "displayValue": "28",
+         "period": 2
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 2,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "SEC Network"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "No. 4 LSU plays without suspended coach Will Wade in 83-66 victory over Louisiana-Lafayette"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401926156",
+   "date": "2026-12-22T17:00Z",
+   "shortName": "SMWC @ SEMO",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "2546",
+       "homeAway": "home",
+       "score": "87",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "2546",
+        "abbreviation": "SEMO",
+        "name": "Redhawks",
+        "location": "Southeast Missouri State",
+        "displayName": "Southeast Missouri State Redhawks",
+        "shortDisplayName": "SE Missouri",
+        "color": "c8102e",
+        "alternateColor": "000000",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2546.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2546.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "7-8"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "1-7"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 32.0,
+         "displayValue": "32",
+         "period": 1
+        },
+        {
+         "value": 55.0,
+         "displayValue": "55",
+         "period": 2
+        }
+       ]
+      },
+      {
+       "id": "126824",
+       "homeAway": "away",
+       "score": "65",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "126824",
+        "abbreviation": "SMWC",
+        "name": "Pomeroys",
+        "location": "Saint Mary of the Woods",
+        "displayName": "Saint Mary of the Woods Pomeroys",
+        "shortDisplayName": "St Mary's"
+       },
+       "linescores": [
+        {
+         "value": 23.0,
+         "displayValue": "23",
+         "period": 1
+        },
+        {
+         "value": 42.0,
+         "displayValue": "42",
+         "period": 2
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 2,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401921103",
+   "date": "2026-12-22T19:00Z",
+   "shortName": "TXSO @ RICE",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "242",
+       "homeAway": "home",
+       "score": "79",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "242",
+        "abbreviation": "RICE",
+        "name": "Owls",
+        "location": "Rice",
+        "displayName": "Rice Owls",
+        "shortDisplayName": "Rice",
+        "color": "00205b",
+        "alternateColor": "c1c6c8",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/242.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/242.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "9-5"
+        },
+        {
+         "type": "home",
+         "summary": "5-2"
+        },
+        {
+         "type": "road",
+         "summary": "1-3"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 36.0,
+         "displayValue": "36",
+         "period": 1
+        },
+        {
+         "value": 35.0,
+         "displayValue": "35",
+         "period": 2
+        },
+        {
+         "value": 8.0,
+         "displayValue": "8",
+         "period": 3
+        }
+       ]
+      },
+      {
+       "id": "2640",
+       "homeAway": "away",
+       "score": "83",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "2640",
+        "abbreviation": "TXSO",
+        "name": "Tigers",
+        "location": "Texas Southern",
+        "displayName": "Texas Southern Tigers",
+        "shortDisplayName": "Texas Southern",
+        "color": "860038",
+        "alternateColor": "ffffff",
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2640.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/2640.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "2-11"
+        },
+        {
+         "type": "home",
+         "summary": "1-2"
+        },
+        {
+         "type": "road",
+         "summary": "1-9"
+        },
+        {
+         "type": "vsconf",
+         "summary": "0-0"
+        }
+       ],
+       "linescores": [
+        {
+         "value": 35.0,
+         "displayValue": "35",
+         "period": 1
+        },
+        {
+         "value": 36.0,
+         "displayValue": "36",
+         "period": 2
+        },
+        {
+         "value": 12.0,
+         "displayValue": "12",
+         "period": 3
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 3,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT",
+       "altDetail": "OT"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN+"
+       ]
+      }
+     ],
+     "headlines": [
+      {
+       "shortLinkText": "Bilal and Texas Southern secure 83-79 OT win over Rice"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

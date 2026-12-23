@@ -1,0 +1,150 @@
+# ScoreBug 2 design specification
+
+*Rev A, 23 December 2026. Owner: Jake (project lead). Prepared with Claude (AI coworker, by Anthropic).*
+
+ScoreBug 2 is a Windows desktop overlay that shows live scores the way a sports broadcast does. It has two parts:
+
+- **Bottom line:** a thin strip along the edge of the screen that pages through today's games.
+- **Score bug:** a small floating panel for one game, with clock, situation and score by period. Click a game on the bottom line to open it.
+
+It is an unofficial personal project. It is styled like a broadcast but uses no ESPN logo, name or artwork on screen.
+
+## 1. What was wrong with version 1
+
+| Fault | Evidence | Fix in version 2 |
+|---|---|---|
+| Scores stop updating when all games fit on one page | Measured 23 Dec 2026: with 3 games, 1 fetch and never another; with 20 games, 10 fetches in the same time | A timer refreshes each league, separate from what is on screen |
+| The date is fixed when the app starts, so it shows yesterday's games after midnight | `selected_date` is set once in `__init__` | "Today" follows ESPN's current day |
+| The bar covers the Windows taskbar | Bar at y 1008 to 1080; free area ends at 1032 | Placed inside the monitor's free area |
+| The bar goes blank with "LOADING SCORES..." on every refresh | `refresh()` clears the canvas | Scores change in place, nothing is cleared |
+| Rough logos and text | 500 px logos shrunk by skipping pixels | Smooth scaling at the real pixel density |
+| Settings are lost on exit, and each click opens another settings window | Not saved; no check for an open window | Saved to disk; one settings window |
+| Typing a space in settings pauses the bar | Key bound to the whole app | Keys belong to the bar only |
+| No NBA, no situation, no way to pick teams | Feature gap | Six leagues, live situation, favourite teams |
+| Three overlapping versions of the app | Python, HTML and PowerShell copies | One app; the old files are kept in `legacy\` |
+
+## 2. Structure
+
+```
+scorebug/
+  model.py      Game, Team, Situation, Snapshot        (no other imports from the app)
+  leagues.py    the six leagues and their addresses
+  espn.py       ESPN JSON -> Game objects              (pure, no network)
+  service.py    when to fetch, what to keep, what changed
+  logos.py      download and disk cache of team logos
+  settings.py   load, check and save settings
+  slate.py      order of games, and the limit of 24 for college leagues
+  demo.py       made-up live games for testing and screenshots
+  ui/           theme, painting, bar, score bug, settings window, tray
+  app.py        puts it together
+```
+
+Rule: `model`, `leagues`, `espn`, `service`, `logos`, `settings` and `demo` never import Qt. That keeps them testable without a screen.
+
+### Interfaces
+
+```python
+# espn.py
+def parse_scoreboard(data: dict, league: League) -> list[Game]   # skips a malformed event, never raises for one
+def fetch(league: League, day: date | None, timeout=10) -> dict  # day None = ESPN's current slate
+
+# service.py
+class ScoreService:
+    def __init__(self, leagues, on_snapshot, *, day=None, fetcher=fetch, cache_dir=None, clock=time.monotonic)
+    def start(self); def stop(self)
+    def refresh_now(self)
+    def configure(self, *, leagues=None, day=...)
+    # on_snapshot(Snapshot) is called from the worker thread after every change
+
+# logos.py
+class LogoStore:
+    def __init__(self, cache_dir, on_ready)   # on_ready(url: str, path: Path), from a worker thread
+    def get(self, url: str) -> Path | None    # cached path now, else None and starts a download
+
+# settings.py
+@dataclass
+class Settings:
+    leagues: list[str]; favourites: list[str]        # favourites are "NFL:BUF"
+    motion: str            # "pages" | "scroll"
+    edge: str              # "bottom" | "top"
+    monitor: str           # screen name, "" = primary
+    scale: float           # 0.8 to 1.6
+    page_seconds: int      # 4 to 30
+    scroll_speed: int      # 1 to 5
+    show_odds: bool; score_alerts: bool; use_24h: bool
+    day: str               # "today" | "yesterday" | "tomorrow"; never saved
+    bug_pos: list[int] | None
+def data_dir() -> Path     # SCOREBUG_HOME if set, else %LOCALAPPDATA%\ScoreBug
+def load(path=None) -> Settings; def save(settings, path=None)
+
+# demo.py
+class DemoFeed:                # same start/stop/refresh_now/configure as ScoreService
+    def __init__(self, on_snapshot, *, speed=1.0, seed=7)
+    def snapshot(self) -> Snapshot     # fixed, repeatable frame for tests and screenshots
+```
+
+## 3. Refresh rules
+
+| Situation in a league | Next fetch |
+|---|---|
+| A game is live | 15 s |
+| A game starts within 15 minutes, or should have started | 30 s |
+| Games later today | 5 min |
+| Nothing left today | 15 min |
+| The last fetch failed | 15 s, doubling each time, at most 5 min |
+
+The last good scores stay on screen when a fetch fails. After 3 minutes without a good fetch of a league with a live game, its games are marked as delayed. Leagues are independent: one failing never affects another.
+
+"Today" keeps games that start within 30 hours or started in the last 36. The NFL is shown by week: 7 days ahead and 60 hours back. Without this, ESPN's current list can include bowl games weeks away or next season's first day.
+
+## 4. Look
+
+Broadcast style: dense, flat, high contrast, readable from two metres.
+
+| Token | Value | Use |
+|---|---|---|
+| Bar | `#0E1318` to `#161D24`, top to bottom | Strip background |
+| Cell line | `#2A343D` | Hairline between games |
+| Text | `#F4F7F9` | Leading or tied team, live scores |
+| Dim text | `#93A1AD` | Losing team in finals, records, times |
+| Live red | `#E4002B` | Live marker, league tab, alert |
+| Gold | `#FFC72C` | Situation, possession, delayed marker |
+
+Type: Barlow Condensed (Medium, SemiBold, Bold), bundled under the Open Font License. Figures are drawn in fixed-width slots so scores never jiggle.
+
+**Bottom line**, 56 px high at scale 1.0:
+
+- League tab at the left: white text on red, slanted right edge. It changes with the league on screen.
+- Game cells about 210 px wide, filling the strip evenly. Two rows, away above home: a slim bar in team colour, logo, abbreviation (rank before it for college), possession marker, score.
+- Status column at the right of the cell: period and clock for live games with a red dot, start time and channel before the game, FINAL after. A second gold line shows the situation: `3RD & 7`, bases and outs, `PP`.
+- The winner is bright; the loser is dim.
+- Pages change with a 350 ms vertical flip. In scroll mode the strip moves at a constant speed with no visible seam.
+- Score alert: the cell fills with the scoring team's colour and shows the label for 4 s.
+- The mouse over the bar holds the page and shows small buttons: previous, next, settings, hide.
+
+**Score bug**, 500 x 96 px at scale 1.0, plus a detail drawer:
+
+- Away panel, centre block, home panel. Each team panel is filled with the team's colour and holds logo, abbreviation, record, and a large score.
+- The centre block shows period and clock, with the situation below.
+- Football timeouts are three small dashes under each team. Baseball shows a base diamond, balls and strikes, and outs.
+- The drawer shows score by period, channel and the last play or headline.
+- Drag to move. The position is remembered and corrected if that monitor is gone.
+
+Team colours are adjusted only as far as needed for the text on them to reach a contrast of 4.5:1. A team without a logo gets a badge with its abbreviation in its own colour.
+
+## 5. Behaviour
+
+- Order: live favourites, live, favourites, starting soon, finals. Games stay grouped by league.
+- Right-click the bar, the bug or the tray icon for the menu: Settings, Pause, Day, Refresh now, Hide, Quit.
+- The overlay never takes keyboard focus from the program in use.
+- No games: "No NFL, NHL games today", not an empty strip.
+- One copy at a time. Starting it again shows the running one.
+
+## 6. Acceptance checks
+
+1. A live game's score changes on screen without a flash and without any page turn.
+2. With the network off, the last scores stay and are marked as delayed; they recover without a restart.
+3. The bar never overlaps the taskbar on any monitor.
+4. Sharp at 100%, 125%, 150% and 200% display scaling.
+5. Runs for hours with steady memory and under 3% of one processor core when idle on a page.
+6. Every state of every sport draws without clipped text.

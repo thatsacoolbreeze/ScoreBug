@@ -1,0 +1,332 @@
+{
+ "_comment": "Real ESPN response (nfl_pre), cut to the keys the parser reads.",
+ "events": [
+  {
+   "id": "401873140",
+   "date": "2026-12-25T01:15Z",
+   "shortName": "HOU @ PHI",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "21",
+       "homeAway": "home",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "21",
+        "abbreviation": "PHI",
+        "name": "Eagles",
+        "location": "Philadelphia",
+        "displayName": "Philadelphia Eagles",
+        "shortDisplayName": "Eagles",
+        "color": "06424d",
+        "alternateColor": "000000",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/phi.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/phi.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "4-10"
+        },
+        {
+         "type": "home",
+         "summary": "2-6"
+        },
+        {
+         "type": "road",
+         "summary": "2-4"
+        }
+       ]
+      },
+      {
+       "id": "34",
+       "homeAway": "away",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "34",
+        "abbreviation": "HOU",
+        "name": "Texans",
+        "location": "Houston",
+        "displayName": "Houston Texans",
+        "shortDisplayName": "Texans",
+        "color": "021018",
+        "alternateColor": "eb0028",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/hou.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "5-9"
+        },
+        {
+         "type": "home",
+         "summary": "2-5"
+        },
+        {
+         "type": "road",
+         "summary": "3-4"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 0,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Thu, December 24th at 8:15 PM EST",
+       "shortDetail": "12/24 - 8:15 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Prime Video"
+       ]
+      }
+     ],
+     "odds": [
+      {
+       "details": "HOU -7",
+       "overUnder": 36.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873141",
+   "date": "2026-12-25T18:00Z",
+   "shortName": "GB @ CHI",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "3",
+       "homeAway": "home",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "3",
+        "abbreviation": "CHI",
+        "name": "Bears",
+        "location": "Chicago",
+        "displayName": "Chicago Bears",
+        "shortDisplayName": "Bears",
+        "color": "0b1c3a",
+        "alternateColor": "e64100",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/chi.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "11-3"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "5-2"
+        }
+       ]
+      },
+      {
+       "id": "9",
+       "homeAway": "away",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "9",
+        "abbreviation": "GB",
+        "name": "Packers",
+        "location": "Green Bay",
+        "displayName": "Green Bay Packers",
+        "shortDisplayName": "Packers",
+        "color": "204e32",
+        "alternateColor": "ffb612",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/gb.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/gb.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        },
+        {
+         "type": "home",
+         "summary": "4-3"
+        },
+        {
+         "type": "road",
+         "summary": "4-3"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 0,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Fri, December 25th at 1:00 PM EST",
+       "shortDetail": "12/25 - 1:00 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Netflix"
+       ]
+      }
+     ],
+     "odds": [
+      {
+       "details": "CHI -3.5",
+       "overUnder": 47.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401873142",
+   "date": "2026-12-25T21:30Z",
+   "shortName": "BUF @ DEN",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "7",
+       "homeAway": "home",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "7",
+        "abbreviation": "DEN",
+        "name": "Broncos",
+        "location": "Denver",
+        "displayName": "Denver Broncos",
+        "shortDisplayName": "Broncos",
+        "color": "0a2343",
+        "alternateColor": "fc4c02",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/den.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "11-3"
+        },
+        {
+         "type": "home",
+         "summary": "6-0"
+        },
+        {
+         "type": "road",
+         "summary": "5-3"
+        }
+       ]
+      },
+      {
+       "id": "2",
+       "homeAway": "away",
+       "score": "0",
+       "curatedRank": {
+        "current": 99
+       },
+       "team": {
+        "id": "2",
+        "abbreviation": "BUF",
+        "name": "Bills",
+        "location": "Buffalo",
+        "displayName": "Buffalo Bills",
+        "shortDisplayName": "Bills",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png"
+       },
+       "records": [
+        {
+         "type": "total",
+         "summary": "12-2"
+        },
+        {
+         "type": "home",
+         "summary": "6-1"
+        },
+        {
+         "type": "road",
+         "summary": "6-1"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 0,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "detail": "Fri, December 25th at 4:30 PM EST",
+       "shortDetail": "12/25 - 4:30 PM EST"
+      }
+     },
+     "notes": [],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Netflix"
+       ]
+      }
+     ],
+     "odds": [
+      {
+       "details": "BUF -3",
+       "overUnder": 52.5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

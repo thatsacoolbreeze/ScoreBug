@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Working files
+backups/
+node_modules/
+tests/fixtures/_raw_*
+*.tmp
+*.log
+
+# Windows
+Thumbs.db
+desktop.ini
+~$*
+.vscode/
+
+# Copied from a private project: kept on this PC only
+docs/Portfolio_Design_Standard.md

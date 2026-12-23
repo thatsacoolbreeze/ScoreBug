@@ -1,0 +1,367 @@
+{
+ "_comment": "SYNTHETIC: hand-written live game states, not a recording of ESPN.",
+ "events": [
+  {
+   "id": "301",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "2",
+       "homeAway": "home",
+       "score": "3",
+       "team": {
+        "id": "2",
+        "abbreviation": "BOS",
+        "name": "Red Sox",
+        "displayName": "Red Sox",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/bos.png"
+       },
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 2.0,
+         "displayValue": "2"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "10",
+       "homeAway": "away",
+       "score": "2",
+       "team": {
+        "id": "10",
+        "abbreviation": "NYY",
+        "name": "Yankees",
+        "displayName": "Yankees",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/nyy.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 2.0,
+         "displayValue": "2"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 7,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "detail": "Bot 7th",
+       "shortDetail": "Bot 7th"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {
+      "balls": 0,
+      "strikes": 2,
+      "outs": 1,
+      "onFirst": true,
+      "onSecond": false,
+      "onThird": true,
+      "lastPlay": {
+       "text": "Singled to right."
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "302",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "21",
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "21",
+        "abbreviation": "NYM",
+        "name": "Mets",
+        "displayName": "Mets",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/nym.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "15",
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "15",
+        "abbreviation": "ATL",
+        "name": "Braves",
+        "displayName": "Braves",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/atl.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 3,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_RAIN_DELAY",
+       "state": "in",
+       "completed": false,
+       "detail": "Rain Delay, Top 3rd",
+       "shortDetail": "Rain Delay, Top 3rd"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {}
+    }
+   ]
+  },
+  {
+   "id": "303",
+   "date": "2026-12-23T18:00Z",
+   "season": {
+    "type": 2
+   },
+   "competitions": [
+    {
+     "timeValid": true,
+     "competitors": [
+      {
+       "id": "26",
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "26",
+        "abbreviation": "SF",
+        "name": "Giants",
+        "displayName": "Giants",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png"
+       },
+       "linescores": [
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      },
+      {
+       "id": "19",
+       "homeAway": "away",
+       "score": "1",
+       "team": {
+        "id": "19",
+        "abbreviation": "LAD",
+        "name": "Dodgers",
+        "displayName": "Dodgers",
+        "color": "00338d",
+        "alternateColor": "d50a0a",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/lad.png"
+       },
+       "linescores": [
+        {
+         "value": 1.0,
+         "displayValue": "1"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        },
+        {
+         "value": 0.0,
+         "displayValue": "0"
+        }
+       ],
+       "records": [
+        {
+         "type": "total",
+         "summary": "8-6"
+        }
+       ]
+      }
+     ],
+     "status": {
+      "period": 3,
+      "displayClock": "0:00",
+      "type": {
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "detail": "End 3rd",
+       "shortDetail": "End 3rd"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "home",
+       "names": [
+        "LOCAL"
+       ]
+      },
+      {
+       "market": "national",
+       "names": [
+        "ABC"
+       ]
+      }
+     ],
+     "situation": {}
+    }
+   ]
+  }
+ ]
+}
