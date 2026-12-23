@@ -935,7 +935,9 @@ def _paint_centre(p: QPainter, rect: QRectF, game: Game, ctx: Ctx, drawer: bool,
     kind = situation_kind(game)
     sit = game.situation
     if game.state is State.PRE:
-        line(28, start_time(game, ctx), "bold", 27, theme.TEXT, height=28)
+        when = start_time(game, ctx)
+        # with a day in front it is too long for the big figures
+        line(28, when, "bold", 27 if len(when) <= 8 else 23, theme.TEXT, height=28)
         line(53, channel, "semibold", 16, theme.DIM)
         if ctx.show_odds and game.odds and not stale:
             line(70, game.odds.split("  ")[0], "semibold", 15, theme.DIM)

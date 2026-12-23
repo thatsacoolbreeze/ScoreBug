@@ -85,7 +85,7 @@ def test_every_demo_state_fits_its_slots(app, snap, scale):
                     bw, bh = paint.bug_size(game, ctx, False)
                     draw(bw, bh, lambda p: paint.paint_bug(p, game, ctx, alert=event))
     assert len(checks) > 2000
-    bad = [c for c in checks if c.width > c.slot + 0.5 or c.elided or c.shrink < 0.71]
+    bad = [c for c in checks if c.width > c.slot + 0.5 or c.elided or c.shrink < 0.74]
     assert not bad, sorted({(c.text, round(c.slot), round(c.shrink, 2)) for c in bad})[:12]
 
 
