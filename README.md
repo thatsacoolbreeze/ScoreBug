@@ -25,7 +25,7 @@ To try it with made-up live games:
 - **Keeps out of the way:** maximized windows stop at the bar, as they do at the taskbar. Settings can turn this off.
 - **Any screen:** pick one from the right-click menu.
 - **Score bug:** click a game for a floating panel with the clock, the situation and the score by period. Drag it anywhere.
-- **Leagues:** NFL, NHL, NBA, MLB, college football and men's college basketball.
+- **Leagues:** NFL, NHL, NBA, MLB, college football and men's college basketball. Also the World Juniors, with a free key (see below).
 - **Live detail:** down and distance, possession, timeouts, red zone, bases, count and outs, power play.
 - **Score alerts:** the game lights up in the team's colour for a touchdown, goal or run.
 - **Close games:** the bar turns to any game that is close near the end and lights it up in gold.
@@ -43,6 +43,16 @@ To try it with made-up live games:
 | Right-click the bar, the score bug or the tray icon | Settings, Pause, Day, Screen, Refresh now, Hide, Quit |
 
 Settings and saved scores are kept in `%LOCALAPPDATA%\ScoreBug`.
+
+## World Juniors
+
+ESPN does not carry this tournament, so its scores come from [API-Sports](https://api-sports.io/), which needs your own free key. Save the key with this line in PowerShell. It is encrypted for your Windows account and stays out of this folder:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\ScoreBug" | Out-Null; Read-Host "Paste the API-Sports key" -AsSecureString | ConvertFrom-SecureString | Set-Content "$env:LOCALAPPDATA\ScoreBug\api-sports.key"
+```
+
+Then switch on World Juniors in Settings. The free plan allows 100 requests a day, so most of them are spent on your favourite team's games.
 
 ## Limits
 

@@ -76,7 +76,7 @@ def _color(value: Any, fallback: str) -> str:
 
 
 def allowed_logo_url(url: Any) -> bool:
-    """Only https images from ESPN's own image hosts are ever downloaded."""
+    """Only https images from the image hosts of the two score sources are downloaded."""
     if not isinstance(url, str) or not url or not url.isascii() or any(c <= " " or c == "\\" for c in url):
         return False
     try:
@@ -85,7 +85,7 @@ def allowed_logo_url(url: Any) -> bool:
     except ValueError:
         return False
     host = (parts.hostname or "").lower()
-    return (parts.scheme == "https" and host.endswith(".espncdn.com")
+    return (parts.scheme == "https" and (host.endswith(".espncdn.com") or host == "media.api-sports.io")
             and port in (None, 443) and "@" not in parts.netloc)
 
 
@@ -429,9 +429,17 @@ def fetch(league: League, day: date | None, timeout: float = 10) -> dict:
         headers={"User-Agent": USER_AGENT, "Accept": "application/json",
                  "Accept-Encoding": "gzip"},
     )
+    data, _ = read_json(request, timeout)
+    if not isinstance(data.get("events"), list):
+        raise ValueError("not a scoreboard")
+    return data
+
+
+def read_json(request: urllib.request.Request, timeout: float, opener=None):
+    """(the JSON object, the response headers), with limits on time and size."""
     # The socket timeout is per read; the deadline also stops a slow trickle.
     deadline = time.monotonic() + timeout * 2
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # verifies certificates
+    with (opener or urllib.request.urlopen)(request, timeout=timeout) as response:  # verifies certificates
         if not response.geturl().startswith("https://"):
             raise ValueError("redirected away from https")
         chunks, size = [], 0
@@ -450,6 +458,6 @@ def fetch(league: League, day: date | None, timeout: float = 10) -> dict:
         if len(body) > MAX_RESPONSE_BYTES:
             raise ValueError("response too large")
     data = json.loads(body)
-    if not isinstance(data, dict) or not isinstance(data.get("events"), list):
-        raise ValueError("not a scoreboard")
-    return data
+    if not isinstance(data, dict):
+        raise ValueError("not a JSON object")
+    return data, response.headers

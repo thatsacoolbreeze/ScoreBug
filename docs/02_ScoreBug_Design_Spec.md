@@ -30,6 +30,8 @@ scorebug/
   model.py      Game, Team, Situation, Snapshot        (no other imports from the app)
   leagues.py    the six leagues and their addresses
   espn.py       ESPN JSON -> Game objects              (pure, no network)
+  apisports.py  API-Sports JSON -> Game objects, the user's key, and pacing
+  sources.py    which of the two each league uses
   service.py    when to fetch, what to keep, what changed
   logos.py      download and disk cache of team logos
   settings.py   load, check and save settings
@@ -135,6 +137,22 @@ Type: Barlow Condensed (Medium, SemiBold, Bold), bundled under the Open Font Lic
 - Drag to move. The position is remembered and corrected if that monitor is gone.
 
 Team colours are adjusted only as far as needed for the text on them to reach a contrast of 4.5:1. A team without a logo gets a badge with its abbreviation in its own colour.
+
+### Second score source
+
+Each league names its source. ESPN is the default; the World Juniors use API-Sports hockey. The key is read from `%LOCALAPPDATA%\ScoreBug\api-sports.key`, encrypted by Windows for that account. It is sent only in a header, never logged, and never sent on to another address by a redirect.
+
+The free plan allows 100 requests a day, counted from midnight UTC (7 PM Eastern in winter). One request returns all of a day's games.
+
+| When | Time between updates on the free plan |
+|---|---|
+| A favourite or followed game, first two periods | About 2 to 2.5 minutes |
+| The same, third period and overtime | 75 seconds |
+| Intermission | At least 4 minutes |
+| Other games | 2 to 20 minutes, by what is left |
+| No game on | When the next one starts, or 3 hours |
+
+About 20 requests are kept for the next afternoon. These are design figures from a simulated game, not yet from a real one. The game clock is not shown, because how the source counts it has not been seen yet; so there is no close-game alert either, only overtime. Scores count as delayed after 12 minutes.
 
 ## 5. Behaviour
 

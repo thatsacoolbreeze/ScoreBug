@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QWidget
 
 from ..model import Game, ScoreEvent, Snapshot, State
 from . import paint
-from .bar import ALERT_SECONDS, CLOSE_SECONDS, STALE_AFTER, score_taken_back
+from .bar import ALERT_SECONDS, CLOSE_SECONDS, score_taken_back, stale_after
 
 
 def clamp_position(pos: QPoint, width: int, height: int, areas: list[QRect]) -> QPoint:
@@ -65,7 +65,6 @@ class BugWidget(QWidget):
         self._gone = False                      # the feed no longer lists the game
         self._gone_timer = QTimer(self)
         self._gone_timer.setSingleShot(True)
-        self._gone_timer.setInterval(int(STALE_AFTER.total_seconds() * 1000))
         self._gone_timer.timeout.connect(self.give_up)
 
     @property
@@ -100,7 +99,7 @@ class BugWidget(QWidget):
             self._found()
         elif self._fresh() and not self._gone:
             self._gone = True
-            self._gone_timer.start()
+            self._gone_timer.start(int(stale_after(self.game.league).total_seconds() * 1000))
         for event in snapshot.events:
             if event.game.key == key and (alerts or not event.side):
                 self.alert = event
@@ -112,7 +111,7 @@ class BugWidget(QWidget):
 
     def _fresh(self) -> bool:
         updated = self._status.updated if self._status else None
-        return bool(updated) and datetime.now(timezone.utc) - updated <= STALE_AFTER
+        return bool(updated) and datetime.now(timezone.utc) - updated <= stale_after(self.game.league)
 
     def _found(self) -> None:
         self._gone = False

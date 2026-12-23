@@ -19,6 +19,7 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 
+from . import apisports
 from . import settings as settings_io
 from .closegames import CloseWatch
 from .model import Game, Snapshot, State
@@ -163,6 +164,7 @@ class Controller(QObject):
         self.menu.visibility_toggled.connect(lambda: self.set_hidden(not self.hidden))
         self.menu.quit_requested.connect(self.quit)
 
+        self._set_focus()
         self.feed = feed_factory(self.snapshot_ready.emit, list(settings.leagues),
                                  day_value(settings.day))
 
@@ -453,6 +455,7 @@ class Controller(QObject):
         old = dataclasses.replace(self.settings)
         self.settings = new
         self.model.settings = new
+        self._set_focus()
         if old.monitor != new.monitor:
             self.screen_override = ""       # a choice made now beats --screen
         self._save()
@@ -465,6 +468,10 @@ class Controller(QObject):
         self.model.apply_settings()
         self.place()
         self.bug.refresh(force=True)
+
+    def _set_focus(self) -> None:
+        """Tell the source with few requests which games matter most."""
+        apisports.focus = frozenset(self.settings.favourites + self.settings.followed)
 
     def set_day(self, day: str) -> None:
         if day != self.settings.day:
@@ -480,6 +487,7 @@ class Controller(QObject):
             followed = (followed + [key])[-settings_io.MAX_FOLLOWED:]
         self.settings = dataclasses.replace(self.settings, followed=followed)
         self.model.settings = self.settings
+        self._set_focus()
         self._save()
         if self.dialog:
             self.dialog.rebase(self.settings)

@@ -18,10 +18,11 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
-from .espn import fetch, parse_scoreboard
+from . import apisports
 from .leagues import LEAGUES, League
 from .model import Game, LeagueStatus, ScoreEvent, Situation, Snapshot, State, Team
 from .settings import atomic_write
+from .sources import fetch, parse
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +31,6 @@ SOON_DELAY = 30
 LATER_DELAY = 5 * 60
 IDLE_DELAY = 15 * 60
 MAX_BACKOFF = 5 * 60
-STALE_AFTER = 3 * 60          # live scores older than this are called delayed
 
 CACHE_VERSION = 1
 CACHE_MAX_AGE = timedelta(hours=36)
@@ -345,7 +345,7 @@ class ScoreService:
         with self._lock:
             clock = self._clock()
             for feed in self._feeds.values():
-                stale = (feed.good_at is not None and clock - feed.good_at >= STALE_AFTER
+                stale = (feed.good_at is not None and clock - feed.good_at >= feed.league.stale_after
                          and any(g.state is State.LIVE for g in feed.games))
                 if stale != feed.stale:
                     feed.stale, self._dirty = stale, True
@@ -380,7 +380,7 @@ class ScoreService:
                     times.append(feed.due)
                 if not feed.stale and feed.good_at is not None and any(
                         g.state is State.LIVE for g in feed.games):
-                    times.append(feed.good_at + STALE_AFTER)
+                    times.append(feed.good_at + feed.league.stale_after)
             clock = self._clock()
         # Capped so a clock jump (sleep, resume) is noticed within a minute.
         return min(60.0, max(0.0, min(times, default=clock + 60) - clock))
@@ -391,7 +391,7 @@ class ScoreService:
         try:
             data = self._fetcher(league, day)
             events = data["events"]
-            parsed = parse_scoreboard(data, league)
+            parsed = parse(data, league)
             if events and not parsed:
                 raise ValueError("no event could be read")  # keep the last good scores
             games = tuple(parsed) if day else current_slate(league, parsed, self._now())
@@ -415,7 +415,7 @@ class ScoreService:
                 feed.failures += 1
             else:
                 # After a long gap the "new" scores are old news: no alerts.
-                if feed.good_at is not None and clock - feed.good_at < STALE_AFTER:
+                if feed.good_at is not None and clock - feed.good_at < feed.league.stale_after:
                     events.extend(score_events(feed.league, feed.previous, games))
                 feed.previous = {g.id: g for g in games}
                 feed.games, feed.updated, feed.good_at = games, moment, clock
@@ -424,7 +424,8 @@ class ScoreService:
                         games != feed.saved_games or clock - feed.saved_at >= CACHE_REWRITE_SECONDS):
                     feed.saved_games, feed.saved_at = games, clock
                     writes.append((_cache_path(self._cache_dir, key, day), key, games))
-            feed.due = clock if feed.again else clock + next_delay(feed.games, feed.failures, moment)
+            pace = apisports.next_delay if feed.league.source == "apisports" else next_delay
+            feed.due = clock if feed.again else clock + pace(feed.games, feed.failures, moment)
             feed.again = False
 
     def _snapshot(self, events: list[ScoreEvent]) -> Snapshot:

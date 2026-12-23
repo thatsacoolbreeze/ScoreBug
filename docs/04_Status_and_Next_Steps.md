@@ -8,6 +8,7 @@
 - Checked with live ESPN data on 23 December 2026, when no game was in progress.
 - Maximized windows now stop at the bar, and the right-click menu can move it to any screen (decisions D-011 and D-012). Jake approved the merge into `main` on 23 December 2026. Checked on two of Jake's screens, at 100% and 125% scaling: moving screens, top and bottom, hide, quit and a forced close.
 - Close-game alerts, pinned games, following one game and opening the score bug at the start are built on the branch `claude/focus-games`, not merged. They are tested with made-up games only.
+- World Juniors scores from API-Sports are built on the branch `claude/world-juniors`, which includes `claude/focus-games`. The key works, and the free plan answers for yesterday, today and tomorrow only. No World Juniors game has been seen in it yet: check the listing on 25 December and the first live game on 26 December, including the `timer` values written to the log.
 - An independent review found 19 faults. See `05_Independent_Review_2026-12-23.md`.
 
 ## To do next, in order
@@ -24,7 +25,6 @@
 | Start with Windows | One less thing to do | Small |
 | One installer file, with no Python needed | Easier to share | Medium |
 | International events from ESPN: Olympic hockey, World Cup of Hockey, World Baseball Classic, FIBA, soccer | ESPN has these feeds, but none is in season for hockey. Soccer needs its own clock. | Small for each |
-| World Juniors, from a second source | ESPN does not carry them, and TSN's score feed is closed to other programs (checked 23 December 2026). It needs a data provider with a key: free plans allow about 100 requests a day, so an update every 2 minutes or so during one game. | Medium, plus an account |
 | More leagues (WNBA, MLS, CFL) | One entry each, plus soccer's clock | Small |
 
 ## Not tested

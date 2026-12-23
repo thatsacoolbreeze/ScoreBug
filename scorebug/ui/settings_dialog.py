@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, 
                                QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
                                QPushButton, QSlider, QVBoxLayout)
 
+from ..apisports import read_key
 from ..leagues import LEAGUES
 from ..model import Game
 from ..settings import Settings, validate
@@ -18,7 +19,8 @@ from .tray import app_icon
 
 SCALES = (0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6)
 NAMES = {"NFL": "NFL", "NHL": "NHL", "NBA": "NBA", "MLB": "MLB",
-         "NCAAF": "College football", "NCAAM": "College basketball"}
+         "NCAAF": "College football", "NCAAM": "College basketball",
+         "WJC": "World Juniors"}
 # the tick is drawn from a file so the boxes match the dark theme
 _CHECK = (theme.FONT_DIR.parent / "check.svg").as_posix()
 
@@ -142,7 +144,10 @@ class SettingsDialog(QDialog):
         self.leagues.setDragDropMode(QListWidget.DragDropMode.InternalMove)
         order = list(settings.leagues) + [k for k in LEAGUES if k not in settings.leagues]
         for key in order:
-            item = QListWidgetItem(NAMES.get(key, key))
+            name = NAMES.get(key, key)
+            if LEAGUES[key].source == "apisports" and not read_key():
+                name += " (needs a key)"
+            item = QListWidgetItem(name)
             item.setData(Qt.ItemDataRole.UserRole, key)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if key in settings.leagues

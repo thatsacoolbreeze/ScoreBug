@@ -82,6 +82,12 @@ _TEAMS: dict[str, dict[str, tuple[str, str, str, str]]] = {
         "ATL": ("Braves", "Atlanta Braves", "#0C2340", "#BA0C2F"),
         "NYM": ("Mets", "New York Mets", "#002D72", "#FF5910"),
     },
+    "WJC": {
+        "CAN": ("Canada", "Canada", "#D80621", "#FFFFFF"),
+        "SUI": ("Switzerland", "Switzerland", "#DA291C", "#FFFFFF"),
+        "SWE": ("Sweden", "Sweden", "#006AA7", "#FECC02"),
+        "FIN": ("Finland", "Finland", "#003580", "#FFFFFF"),
+    },
     "NCAAF": {
         "OSU": ("Buckeyes", "Ohio State Buckeyes", "#BA0C2F", "#A8ADB4"),
         "MICH": ("Wolverines", "Michigan Wolverines", "#00274C", "#FFCB05"),
@@ -199,6 +205,10 @@ def base_games() -> tuple[Game, ...]:
           broadcast="NBA TV", odds="ORL -4  O/U 228.5"),
         g("NBA", 6, ("BKN", "8-19"), ("SA", "22-7"), L, "Q1 9:14", (7, 11), period=1,
           clock="9:14", **_lines("7", "11")),
+
+        g("WJC", 1, ("SUI", ""), ("CAN", ""), L, "P2", (1, 3), period=2, clock="9:30",
+          **_lines("0 1", "2 1")),
+        g("WJC", 2, ("SWE", ""), ("FIN", ""), P, "", start=_at(21, 30)),
 
         g("MLB", 1, ("NYY", "91-64"), ("BOS", "85-70"), L, "BOT 7", (4, 5), period=7,
           broadcast="ESPN", **_lines("0 2 0 0 1 0 1", "1 0 0 3 0 0 1"),

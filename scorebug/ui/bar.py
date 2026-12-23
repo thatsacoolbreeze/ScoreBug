@@ -26,19 +26,22 @@ ALERT_SECONDS = 4.0
 ALERT_PATIENCE = 20.0       # how long a scoring alert waits for its page
 CLOSE_SECONDS = 8.0
 CLOSE_PATIENCE = 90.0       # a close finish is worth a full turn of the bar
-STALE_AFTER = timedelta(minutes=3)
 SCROLL_SPEEDS = (30, 60, 90, 120, 150)   # design units per second for speed 1 to 5
 # Each repaint of a full-width window costs the same however little changed, so
 # the strip is redrawn about 30 times a second, a whole number of pixels further.
 SCROLL_FRAME_MS = 33
 
 
+def stale_after(league: str) -> timedelta:
+    return timedelta(seconds=LEAGUES[league].stale_after)
+
+
 def delayed_leagues(snapshot: Snapshot, now: datetime | None = None) -> frozenset:
-    """Leagues with a live game whose last good fetch is over 3 minutes old (spec 3)."""
+    """Leagues with a live game whose last good fetch is too old (spec 3)."""
     now = now or datetime.now(timezone.utc)
     live = {g.league for g in snapshot.games if g.state is State.LIVE}
     return frozenset(s.league for s in snapshot.leagues
-                     if s.league in live and s.updated and now - s.updated > STALE_AFTER)
+                     if s.league in live and s.updated and now - s.updated > stale_after(s.league))
 
 
 def score_taken_back(event: ScoreEvent, game: Game) -> bool:

@@ -10,7 +10,7 @@ BASE = "https://site.api.espn.com/apis/site/v2/sports"
 class League:
     key: str
     label: str          # short text on the bar
-    path: str
+    path: str           # ESPN's path, or the tournament's number at API-Sports
     sport: str          # "football", "hockey", "basketball", "baseball"
     periods: int        # regulation periods
     params: dict[str, str] = field(default_factory=dict)
@@ -18,6 +18,8 @@ class League:
     # games, or next season's first day when a league is out of season.
     hours_ahead: int = 30
     hours_back: int = 36
+    source: str = "espn"        # or "apisports", which needs the user's own key
+    stale_after: int = 3 * 60   # seconds until live scores count as old
 
     @property
     def url(self) -> str:
@@ -38,6 +40,8 @@ LEAGUES: dict[str, League] = {
                {"groups": "80", "limit": "300"}),
         League("NCAAM", "CBB", "basketball/mens-college-basketball", "basketball", 2,
                {"groups": "50", "limit": "300"}),
+        # Few requests a day are allowed, so its scores are older by nature.
+        League("WJC", "WJC", "153", "hockey", 3, source="apisports", stale_after=12 * 60),
     )
 }
 
