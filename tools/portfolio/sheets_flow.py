@@ -24,7 +24,7 @@ s.arrow([(300, 590), (300, 640)]); s.yn(312, 614, 'Yes')
 s.step(300, 644, 300, ['Check each value', 'out of range is clamped or defaulted'], h=60)
 s.arrow([(620, 566), (620, 722), (304, 722)])
 s.arrow([(300, 704), (300, 754)])
-s.step(300, 758, 300, ['Create the bar and tray icon', 'inside the monitor’s free area'], h=60)
+s.step(300, 758, 300, ['Create the bar and tray icon', 'and reserve the bar’s strip'], h=60)
 s.arrow([(300, 818), (300, 862), (752, 862), (752, 196), (826, 196)])
 
 s.step(980, 166, 300, ['Load saved scores, if recent', 'today only, at most 36 hours old'], h=60)
@@ -43,7 +43,7 @@ s.step(1450, 176, 300, ['Stop the background worker', 'waits less than 2 s'], h=
 s.arrow([(1450, 236), (1450, 286)])
 s.step(1450, 290, 300, ['Stop logo downloads', 'and the message channel'], h=60)
 s.arrow([(1450, 350), (1450, 400)])
-s.step(1450, 404, 300, ['Hide the tray icon and windows'], h=60)
+s.step(1450, 404, 300, ['Hide the tray icon and windows', 'and give the strip back'], h=60)
 s.arrow([(1450, 464), (1450, 514)])
 s.term(1450, 518, 200, 'ScoreBug has exited')
 s.legend(1340, 640, KEY + [('box', 'Side path')])
@@ -94,7 +94,8 @@ s.arrow([(300, 834), (300, 866)]); s.yn(312, 854, 'No')
 s.term(300, 870, 220, 'No delayed mark')
 s.legend(1520, 640, [('term', 'Start or end'), ('core', 'Action'), ('diamond', 'Decision'), ('warn', 'Warning')])
 s.notes(['Intervals are settings in service.py, not measurements. An answer with games, none readable, counts as a failure.',
-         '"Refresh now" fetches at once. Only one fetch at a time runs for a league and day.'])
+         '"Refresh now" fetches at once. Only one fetch at a time runs for a league and day.',
+         'World Juniors: 100 requests a day, so 2 to 2.5 min for a favourite’s game, 75 s late in it. Delayed after 12 min.'])
 FLOW.append(s)
 
 # ---------------- 007 SCREEN LOGIC ----------------
@@ -115,16 +116,16 @@ s.arrow([(480, 564), (531, 564)]); s.yn(488, 556, 'Yes')
 s.step(660, 534, 250, ['Flash it for 4 s', 'once its page is showing'], h=60)
 s.arrow([(330, 614), (330, 662)]); s.yn(342, 657, 'No')
 s.arrow([(660, 594), (660, 638), (334, 638)])
-s.diamond(330, 716, 300, 104, ['Is the score bug', 'open for a game?'])
+s.diamond(330, 716, 300, 104, ['Is a score bug', 'open for a game?'])
 s.arrow([(480, 716), (531, 716)]); s.yn(488, 708, 'Yes')
-s.step(660, 686, 250, ['Update the score bug', 'or close it (note 2)'], h=60)
+s.step(660, 686, 250, ['Update each score bug', 'or close it (note 2)'], h=60)
 s.arrow([(330, 768), (330, 828)]); s.yn(342, 794, 'No')
 s.arrow([(660, 746), (660, 802), (334, 802)])
 s.term(330, 832, 260, 'Wait for the next one')
 
 s.term(1150, 164, 260, 'Bar is visible')
 s.arrow([(1150, 200), (1150, 222)])
-rows = [(270, ['Mouse over', 'the bar?'], 'Hold the page', 'show previous, next,', 'settings and hide'),
+rows = [(270, ['Mouse on the bar,', 'moved in 15 s?'], 'Hold the page', 'show previous, next,', 'settings and hide'),
         (392, ['Paused from', 'the menu?'], 'Stay on this page', '', ''),
         (514, ['Motion set', 'to scroll?'], 'Move the strip', 'constant speed,', 'no visible seam'),
         (636, ['Page time', 'used up?'], '', '', '')]
@@ -142,9 +143,9 @@ s.arrow([(1150, 684), (1150, 726)]); s.yn(1162, 710, 'Yes')
 s.step(1150, 730, 340, ['Flip to the next page (350 ms)', 'league tab changes with it', 'page time is 4 to 30 s, your choice'], h=80)
 s.arrow([(1150, 810), (1150, 846), (1626, 846), (1626, 182), (1284, 182)])
 s.note(1610, 835, 'repeat', anchor='end', size=13)
-s.notes(['A new score shows at once. Order: live favourites, live, favourites, coming up, finals, by league.',
+s.notes(['Favourite teams’ games and followed games stay pinned in front, at most three. The rest go by league: live, coming up, finals.',
          'The bug closes if its league is switched off, or 3 minutes after its game leaves the feed.',
-         'New data that lands during a page flip is applied when the flip ends.'])
+         'New data that lands during a page flip is applied when the flip ends. A close finish turns the bar to that game, once.'])
 FLOW.append(s)
 
 # ---------------- 008 ERROR HANDLING ----------------
@@ -209,4 +210,54 @@ s.term(1310, 834, 180, 'Running')
 s.notes(['No connection is the first column happening to every league at once; with no scores yet the bar says so.',
          'An answer whose games are all unreadable is also a failed fetch. A damaged score cache is ignored.',
          'The unreadable settings file is kept as settings.bad.json so hand edits are not lost.'])
+FLOW.append(s)
+
+# ---------------- 009 SCORING ANIMATION ----------------
+s = Sheet(9, 'scoring_animation', 'Scoring animation', 'What happens when a team scores: a flash at once, then who scored across the whole screen for my games.')
+s.head(64, 148, 'AT ONCE'); s.head(830, 148, 'WAIT FOR WHO SCORED'); s.head(1370, 148, 'SHOW IT')
+s.term(300, 164, 220, 'A score goes up')
+s.arrow([(300, 200), (300, 224)])
+s.diamond(300, 276, 280, 104, ['Goal, touchdown,', 'field goal or run?'])
+s.arrow([(440, 276), (514, 276)]); s.yn(452, 268, 'No')
+s.step(620, 246, 208, ['The cell says SCORE', 'and nothing more'], kind='box', h=60)
+s.arrow([(300, 328), (300, 360)]); s.yn(312, 350, 'Yes')
+s.step(300, 364, 300, ['Flash it on the bar', 'and on its score bug, if open'], h=60)
+s.arrow([(300, 424), (300, 452)])
+s.diamond(300, 504, 280, 104, ['Favourite team or', 'followed game?'])
+s.arrow([(440, 504), (514, 504)]); s.yn(452, 496, 'No')
+s.step(620, 482, 208, ['That is all'], kind='box', h=44)
+s.arrow([(300, 556), (300, 588)]); s.yn(312, 578, 'Yes')
+s.diamond(300, 640, 280, 104, ['Can the source say', 'who scored?'])
+s.arrow([(440, 640), (760, 640), (760, 194), (826, 194)]); s.yn(452, 632, 'Yes')
+s.arrow([(300, 692), (300, 730), (1345, 730), (1345, 204), (1366, 204)]); s.yn(312, 712, 'No')
+
+s.step(980, 164, 300, ['Hold the big animation', 'ask ESPN now and every 5 s'], h=60)
+s.arrow([(980, 224), (980, 252)])
+s.diamond(980, 304, 240, 104, ['Is the scorer', 'posted?'])
+s.arrow([(1100, 304), (1134, 304)]); s.yn(1104, 296, 'No')
+s.diamond(1222, 304, 170, 96, ['Waited', '60 s?'])
+s.arrow([(1222, 256), (1222, 194), (1134, 194)]); s.yn(1232, 236, 'No')
+s.arrow([(1307, 304), (1345, 304)], head=False); s.yn(1312, 296, 'Yes')
+s.arrow([(980, 356), (980, 392)]); s.yn(992, 378, 'Yes')
+s.diamond(980, 444, 260, 104, ['Hockey goal with', 'no assists yet?'])
+s.arrow([(1110, 444), (1345, 444)], head=False); s.yn(1122, 436, 'No')
+s.arrow([(980, 496), (980, 532)]); s.yn(992, 518, 'Yes')
+s.step(980, 536, 300, ['Wait up to 20 s more', 'some goals have no assist'], h=60)
+s.arrow([(1130, 566), (1345, 566)], head=False)
+
+s.step(1500, 164, 260, ['Cross the screen for 10 s', 'team colour, score, who and how', 'clicks pass through'], h=80)
+s.arrow([(1500, 244), (1500, 276)])
+s.diamond(1500, 328, 220, 104, ['Another one', 'waiting?'])
+s.arrow([(1610, 328), (1646, 328), (1646, 204), (1634, 204)]); s.yn(1612, 320, 'Yes')
+s.arrow([(1500, 380), (1500, 416)]); s.yn(1512, 402, 'No')
+s.term(1500, 420, 160, 'Done')
+
+s.head(64, 780, 'AT ANY MOMENT WHILE IT WAITS OR SHOWS')
+s.step(214, 798, 300, ['The score is taken back', 'a goal called off'], kind='box', h=60)
+s.arrow([(364, 828), (426, 828)])
+s.step(580, 798, 300, ['Forget it', 'or take it off the screen'], kind='warn', h=60)
+s.legend(1420, 560, KEY + [('box', 'Side path'), ('warn', 'Safety check')])
+s.notes(['Basketball has no alerts. Extra points have no animation. World Juniors goals do not wait: that source names no scorers.',
+         'Measured in college football on 23 December 2026: who scored was posted 0, 17 and 22 s after the score.',
+         'No sound unless the horn is switched on. The 5, 10, 20 and 60 s figures are settings in the program.'])
 FLOW.append(s)

@@ -6,7 +6,7 @@ HL = []
 # ---------------- 001 HOW SCOREBUG WORKS ----------------
 s = Sheet(1, 'how_it_works', 'How ScoreBug works',
           'Plain-language schematic: get the scores, tidy them up, decide what changed, show it on the desktop.')
-stages = [(64, 'A', 'ASK', 'ESPN’s public scoreboard'), (464, 'B', 'TIDY UP', 'one shape for every sport'),
+stages = [(64, 'A', 'ASK', 'ESPN, plus one more source'), (464, 'B', 'TIDY UP', 'one shape for every sport'),
           (864, 'C', 'DECIDE', 'what changed, when to ask again'), (1264, 'D', 'SHOW', 'on top of the Windows desktop')]
 for x, letter, t, sub in stages:
     s.el.append(f'<rect x="{x}" y="142" width="372" height="56" rx="8" fill="{GREEN}"/>')
@@ -29,7 +29,7 @@ def col(x, items):
     return y
 
 
-col(64, [('1  Pick the sports', ['NFL, NHL, NBA, MLB to start with;', 'college football and basketball too'], 'box'),
+col(64, [('1  Pick the sports', ['NFL, NHL, NBA, MLB to start with;', 'college sports and World Juniors too'], 'box'),
          ('2  Ask for each league’s games', ['Each league is asked on its own,', 'so one failing does not stop the rest'], 'core'),
          ('3  Get team logos', ['Downloaded once and kept on the PC', 'for next time'], 'box')])
 col(464, [('4  Read the answer', ['Pull out teams, score, clock and', 'situation from ESPN’s data'], 'core'),
@@ -39,9 +39,9 @@ col(864, [('7  Spot new scores', ['Compare with the last answer: who', 'scored (
           ('8  Set the next check', ['Every 15 s while a game is live;', 'much less often when nothing is on'], 'core'),
           ('9  Be honest about old data', ['No good fetch for 3 minutes during a', 'live game: mark it as delayed'], 'warn')])
 col(1264, [('10  Bottom line', ['A thin strip that pages through', 'today’s games'], 'core'),
-           ('11  Score alert', ['When its page is showing, the cell', 'fills with the team’s colour for 4 s'], 'core'),
-           ('12  Score bug', ['Click a game for a small floating', 'panel with clock and situation'], 'core'),
-           ('13  You stay in control', ['Menu: settings, pause, day, refresh,', 'hide, quit'], 'box')])
+           ('11  Score alert', ['The cell fills with the team’s colour;', 'my games then cross the whole screen'], 'core'),
+           ('12  Score bug', ['Click a game for a floating panel', 'with the clock. Up to four at once'], 'core'),
+           ('13  You stay in control', ['Menu: my teams, follow a game,', 'settings, screen, pause, hide, quit'], 'box')])
 
 # repeat loop: from "decide" back to "ask"
 s.arrow([(1050, 524), (1050, 640), (250, 640), (250, 524)], dash=True)
@@ -50,11 +50,12 @@ s.note(650, 664, 'wait, then ask again (steps 2 to 9 repeat while ScoreBug is op
 s.box(64, 730, 772, 130, 'What makes it work this way', [
     'Fetching runs on its own timer, separate from what is on screen.',
     'Scores change in place: the bar is never wiped to reload.',
-    'No account and no server of its own: it runs on your PC.',
+    'No server of its own. Only the World Juniors need a free key.',
     'It never takes the keyboard away from the program in use.'], kind='note', size=13)
 s.legend(1264, 730, [('core', 'Main path'), ('box', 'Occasional or your choice'), ('warn', 'Safety check'), ('dash', 'Repeats')])
 s.notes(['ScoreBug is an unofficial personal project. It uses no ESPN logo, name or artwork on screen.',
-         'Detail drawings: refresh decision (SB-SYS-005), screen logic (SB-SYS-007), error handling (SB-SYS-008).'])
+         'Detail drawings: refresh decision (SB-SYS-005), screen logic (007), error handling (008), scoring animation (009).',
+         '"My games" are those of favourite teams, and single games followed from the right-click menu.'])
 HL.append(s)
 
 # ---------------- 002 LIFE OF A SCORE CHANGE ----------------
@@ -107,6 +108,6 @@ for i, (t, lines, kind) in enumerate(wrong):
         pass
 s.arrow([(438, 796), (462, 796)]); s.arrow([(838, 796), (862, 796)])
 s.notes(['The 15 s, 3 min and 4 s figures are settings in the program, not measurements.',
-         'A flash waits up to 20 s for its page to come round. Basketball has no alerts.',
+         'A flash waits up to 20 s for its page to come round. Basketball has no alerts. The full-screen animation is SB-SYS-009.',
          'Refresh timing in full: SB-SYS-005. Data shapes: SB-SYS-006.'])
 HL.append(s)

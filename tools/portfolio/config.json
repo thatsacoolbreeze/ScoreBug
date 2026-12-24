@@ -2,9 +2,9 @@
   "code": "SB",
   "product": "ScoreBug",
   "date": "2026-12-23",
-  "rev": "A",
+  "rev": "B",
   "approved": "Pending",
-  "build": "2.0.0",
+  "build": "2.1.0",
   "draft": false,
-  "tests": 235
+  "tests": 396
 }

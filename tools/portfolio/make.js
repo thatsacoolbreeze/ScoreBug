@@ -84,7 +84,7 @@ function cover({ docNo, title, subtitle, hero, width, status, rev }) {
   const ctl = [['Document no.', docNo], ['Revision', rev], ['Date', DATE_LONG], ['Prepared by', 'Jake (product owner and project lead)'],
     ['With', 'Claude (Anthropic), AI coworker'],
     ['Professional status', 'Jake is not yet a licensed engineer (P.Eng.). This is a personal project, not professional engineering work.'],
-    ['Built with', 'AI coding with Claude (Anthropic). Requirements by Jake; decisions by Claude under his instruction; code by Claude.'], ['Product build', CFG.build], ['Status', status]];
+    ['Built with', 'AI coding with Claude (Anthropic). Requirements by Jake; design decisions by both, each logged; code by Claude.'], ['Product build', CFG.build], ['Status', status]];
   const kids = [
     new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], layout: TableLayoutType.FIXED, rows: [new TableRow({ children: [new TableCell({
       width: { size: W, type: WidthType.DXA }, borders: NOB, shading: { type: ShadingType.CLEAR, fill: DEEP, color: 'auto' }, margins: { top: 360, bottom: 360, left: 400, right: 400 },
@@ -92,7 +92,7 @@ function cover({ docNo, title, subtitle, hero, width, status, rev }) {
         new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: title, bold: true, size: 60, color: 'FFFFFF' })] }),
         new Paragraph({ spacing: { after: 100 }, children: [new TextRun({ text: subtitle, size: 24, color: 'C9DDD0' })] }),
         new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: 'Jake, with Claude (Anthropic) as AI coworker', size: 18, color: 'C9DDD0' })] }),
-        new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: 'Requirements by Jake; decisions by Claude under his instruction; code by Claude.', size: 18, color: 'C9DDD0' })] })] })] })] }),
+        new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: 'Requirements by Jake; design decisions by both, each logged; code by Claude.', size: 18, color: 'C9DDD0' })] })] })] })] }),
     SP(200)];
   if (hero) kids.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 },
     children: [IMAGE(hero, Math.round(W / 15 * 0.85), 'Cover image')] }));
@@ -103,14 +103,14 @@ function cover({ docNo, title, subtitle, hero, width, status, rev }) {
 
 function makeDoc({ file, docNo, title, land = false, coverOpts, body }) {
   const margin = 1080, textW = (land ? 15840 : 12240) - 2 * margin;
-  const rev = coverOpts.rev || (CFG.draft ? `${CFG.rev}, draft for first issue` : `${CFG.rev}, first issue`);
-  const status = coverOpts.status || (CFG.draft ? 'Draft, not yet issued' : 'Issued for portfolio use, pending Jake’s review');
+  const rev = coverOpts.rev || (CFG.draft ? `${CFG.rev}, draft for first issue` : `${CFG.rev}, replaces Rev A of the same day`);
+  const status = coverOpts.status || (CFG.draft ? 'Draft, not yet issued' : 'Issued for portfolio use. Jake approved the program on 23 December 2026; Jake’s review of this document is pending');
   const tabs = [{ type: TabStopType.RIGHT, position: textW }];
   const header = new Header({ children: [new Paragraph({ tabStops: tabs, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 4 } },
     children: [new TextRun({ text: NAME, bold: true, size: 16, color: GREEN, characterSpacing: 30 }), new TextRun({ text: '   ' + title, size: 16, color: SOFT }),
       new TextRun({ text: `\t${docNo}  ·  Rev ${CFG.rev}`, size: 16, color: SOFT })] })] });
   const footer = new Footer({ children: [new Paragraph({ tabStops: tabs, children: [
-    new TextRun({ text: 'Jake, with Claude (Anthropic) as AI coworker. Requirements by Jake; decisions by Claude under his instruction; code by Claude.', size: 14, color: '8A9A8F' }),
+    new TextRun({ text: 'Jake, with Claude (Anthropic) as AI coworker. Requirements by Jake; design decisions by both, each logged; code by Claude.', size: 14, color: '8A9A8F' }),
     new TextRun({ children: ['\tPage ', PageNumber.CURRENT, ' of ', PageNumber.TOTAL_PAGES], size: 16, color: SOFT })] })] });
   const page = { size: { width: 12240, height: 15840, orientation: land ? PageOrientation.LANDSCAPE : PageOrientation.PORTRAIT },
     margin: { top: 1080, bottom: 1000, left: margin, right: margin, header: 500, footer: 450 } };

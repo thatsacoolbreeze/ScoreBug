@@ -15,16 +15,17 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from PySide6.QtCore import QRectF, Qt  # noqa: E402
+from PySide6.QtCore import QPoint, QRect, QRectF, Qt  # noqa: E402
 from PySide6.QtGui import QColor, QFontDatabase, QImage, QPainter  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from scorebug.demo import DemoFeed  # noqa: E402
+from scorebug.demo import DemoFeed, demo_card, demo_details  # noqa: E402
 from scorebug.leagues import LEAGUES  # noqa: E402
 from scorebug.model import LeagueStatus, ScoreEvent, Snapshot  # noqa: E402
 from scorebug.settings import Settings  # noqa: E402
-from scorebug.ui import paint  # noqa: E402
+from scorebug.ui import myteams, paint, splash  # noqa: E402
 from scorebug.ui.bar import BarModel  # noqa: E402
+from scorebug.ui.bugs import BugGroup  # noqa: E402
 
 DPR = 2.0
 
@@ -103,6 +104,29 @@ def grid(images: list[QImage], columns: int = 2, gap: float = 14) -> QImage:
     return sheet
 
 
+def several_bugs(games: list, layout: str) -> QImage:
+    """Score bugs as the program lines them up on a 1920-pixel screen."""
+    group = BugGroup(lambda: paint.Ctx(), lambda: [QRect(0, 0, 1920, 1080)], QPoint(0, 0), layout)
+    for game in games:
+        group.open(game)
+    box = QRect()
+    for bug in group:
+        box = box.united(bug.geometry())
+    image = canvas(box.width(), box.height(), "#6A7480")
+    for bug in group:
+        bug.render(image, bug.pos() - box.topLeft())
+    group.close_all()
+    return image
+
+
+def splash_image(event: ScoreEvent, line: str) -> QImage:
+    image = canvas(1920, 216, "#6A7480")
+    p = QPainter(image)
+    splash.Splash(event, 1920, 216, paint.Ctx(dpr=DPR), 10, line).paint(p, 5)
+    p.end()
+    return image
+
+
 def alert_event(snapshot: Snapshot, key: str, side: str, points: int, label: str) -> ScoreEvent:
     return ScoreEvent(next(g for g in snapshot.games if g.key == key), side, points, label)
 
@@ -163,6 +187,40 @@ def render(out: Path) -> list[Path]:
     paint.paint_controls(p, QRectF(0, 0, hover.width, hover.height), hover.ctx(), "next")
     p.end()
     save("14_hover_controls", image)
+
+    mine = model_for(snap, leagues=["NFL", "NHL", "NBA"], favourites=["NHL:BOS"],
+                     followed=["NFL:1001"])
+    mine.page = next(i for i, page in enumerate(mine.pages) if page.league == "NBA")
+    save("15_my_games", bar_image(mine))
+    close = ScoreEvent(games["NFL:1002"], "", 0, "CLOSE GAME")
+    model = model_for(Snapshot(snap.games, snap.leagues, (close,)), leagues=["NFL"])
+    model.tick_alerts()
+    save("16_close_game", bar_image(model))
+
+    four = [games[k] for k in ("NFL:1001", "NFL:1002", "NCAAF:1001", "NCAAF:1004")]
+    save("21_four_in_a_row", several_bugs(four, "row"))
+    save("22_two_by_two", several_bugs(four, "block"))
+    shots = []
+    for key in ("NFL:1001", "NHL:1001"):
+        extra = demo_details(games[key])
+        ctx = paint.Ctx(dpr=DPR)
+        image = canvas(*paint.bug_size(games[key], ctx, True, extra))
+        p = QPainter(image)
+        paint.paint_bug(p, games[key], ctx, True, False, None, extra)
+        p.end()
+        shots.append(image)
+    save("23_players_and_scorers", grid(shots))
+    save("25_scoring_animation", stack([
+        splash_image(ScoreEvent(games["NHL:1001"], "away", 1, "GOAL"),
+                     "A. Sample   •   ASSISTS  B. Sample, C. Sample"),
+        splash_image(ScoreEvent(games["NFL:1001"], "away", 7, "TOUCHDOWN"),
+                     "A. Sample 12 yd pass from B. Sample")]))
+    cards = [demo_card(k) for k in ("NHL:TOR", "NFL:BUF")]
+    image = canvas(*myteams.card_size(len(cards), paint.Ctx()))
+    p = QPainter(image)
+    myteams.paint_card(p, cards, paint.Ctx(dpr=DPR))
+    p.end()
+    save("26_my_teams", image)
 
     for name, keys in (("football", ("NFL:1001", "NFL:1002")), ("hockey", ("NHL:1001", "NHL:1004")),
                        ("basketball", ("NBA:1001", "NCAAM:1001")),
