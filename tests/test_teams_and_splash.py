@@ -293,7 +293,7 @@ def scored(g, side="home", label="GOAL"):
 def test_my_games_cross_the_screen_and_others_stay_on_the_bug(controller, quiet):
     mine, other = [g for g in SNAP.games if g.league == "NHL"][:2]
     mine, other = (replace(g, state=State.LIVE, away_score=1, home_score=1) for g in (mine, other))
-    c = controller(favourites=[key(mine)], auto_open=False)
+    c = controller(horn=True, favourites=[key(mine)], auto_open=False)
     c.on_snapshot(snap(mine, other))
     c.toggle_bug(other.key)
     c.on_snapshot(snap(mine, other, events=[scored(other)]))
@@ -410,7 +410,7 @@ def test_waits_for_assists_but_never_for_ever():
 
 def test_a_score_is_held_until_its_details_arrive(controller, quiet):
     g = game(score=(2, 3))
-    c = controller(favourites=[key(g)], auto_open=False)
+    c = controller(horn=True, favourites=[key(g)], auto_open=False)
     asked = []
     c.detail_fetch = lambda wanted: asked.append(wanted.key)
     c._lookup.ask = lambda k, work: (work(), True)[1]
@@ -447,9 +447,9 @@ def test_a_goal_called_back_is_never_shown(controller, quiet):
 
 # ------------------------------------------------------------- the rest
 def test_new_settings_are_checked_and_kept():
-    assert (Settings().splash, Settings().horn) == (True, True)
+    assert (Settings().splash, Settings().horn) == (True, False)
     kept = validate({"splash": False, "horn": "yes"})
-    assert (kept.splash, kept.horn) == (False, True)
+    assert (kept.splash, kept.horn) == (False, False)
 
 
 def test_lookup_asks_once_and_survives_a_failure():

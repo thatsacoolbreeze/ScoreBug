@@ -4,6 +4,7 @@ One entry for each decision that shapes the product: what was decided, what else
 
 | No. | Date | Decision | Options considered | Why | Decided by | Status |
 |---|---|---|---|---|---|---|
+| D-022 | 23 Dec 2026 | No sound: the horn is off unless switched on | Horn on for favourite teams | Jake wants only the visuals. | Jake | In use |
 | D-021 | 23 Dec 2026 | No GitHub Actions; all tests run on the PC before each push | Automatic tests on every push | Jake asked for it to stop. | Jake | In use |
 | D-020 | 23 Dec 2026 | A mouse lying still on the bar holds the page for 15 seconds, then the pages go on | Hold for as long as the mouse is there | Jake saw the bar stay on one page for about two minutes. A forgotten mouse, or a missed message that it had left, is the likely cause and could hold the page for good. | Claude | Merged 23 Dec 2026 |
 | D-019 | 23 Dec 2026 | Up to four score bugs, always lined up and moved as one | Let each be placed on its own; one window with several games | Jake wants to follow three or four college games at once. Lining them up by itself needs no arranging, and they never overlap. | Jake asked; Claude chose the layout | Merged 23 Dec 2026 |

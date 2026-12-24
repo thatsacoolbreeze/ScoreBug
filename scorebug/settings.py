@@ -40,7 +40,7 @@ class Settings:
     auto_open: bool = True         # open the score bug when one of my games starts
     bug_layout: str = "row"        # "row" | "block", for several score bugs
     splash: bool = True            # scoring animation in my teams' games, and on the bug
-    horn: bool = True              # with a horn when one of my teams scores
+    horn: bool = False             # with a horn when one of my teams scores
     reserve_space: bool = True     # keep maximized windows clear of the bar
     day: str = "today"             # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None = None
