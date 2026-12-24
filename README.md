@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/platform-Windows-1F4E9E" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/python-3.11%2B-C98A1B" alt="Python 3.11 or newer">
   <img src="https://img.shields.io/badge/display-Qt%20%28PySide6%29-4F5E55" alt="Display: Qt, PySide6">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-163A2B" alt="License: MIT"></a>
 </p>
 
 <p align="center">
@@ -153,6 +154,12 @@ There are 396 automated tests, and none of them uses the network.
 
 **Jake**, product owner and project lead, set the requirements, made decisions and tested it in live games. **Claude** (Anthropic), AI coworker, wrote the code, tests and drafts.
 
-Font: Barlow Condensed, under the [SIL Open Font License](scorebug/assets/fonts/OFL.txt).
+ScoreBug is an unofficial personal project, not connected with ESPN or any league.
 
-ScoreBug is an unofficial personal project, not connected with ESPN or any league. Team names and logos belong to their owners.
+## License
+
+ScoreBug's own code and documents are under the [MIT License](LICENSE). It does not cover other people's material:
+
+- Team and league names, logos and colours belong to their owners.
+- Scores and other data belong to ESPN and API-Sports, including the samples in `tests/fixtures/`.
+- The Barlow Condensed font is under the [SIL Open Font License](scorebug/assets/fonts/OFL.txt).
