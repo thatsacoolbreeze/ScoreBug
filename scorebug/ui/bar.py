@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 
 from PySide6.QtCore import QElapsedTimer, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QPainter, QPixmap
+from PySide6.QtGui import QCursor, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
 from ..leagues import LEAGUES
@@ -22,6 +22,7 @@ from ..slate import PIN_MOST, order_games, pin_games, select_games
 from . import paint, theme
 
 FLIP_SECONDS = 0.35
+HOLD_SECONDS = 15.0         # how long a mouse that lies still holds the page
 ALERT_SECONDS = 4.0
 ALERT_PATIENCE = 20.0       # how long a scoring alert waits for its page
 CLOSE_SECONDS = 8.0
@@ -599,6 +600,8 @@ class BarWidget(QWidget):
         self.model = model
         self.paused = False
         self._hover = False
+        self._resting = False                   # the mouse is over the bar, but forgotten
+        self._pointer, self._touched = QPoint(), 0.0
         self._hot = ""
         self._flip_from: QPixmap | None = None
         self._flip_to: QPixmap | None = None
@@ -615,6 +618,9 @@ class BarWidget(QWidget):
         self._anim.timeout.connect(self._frame)
         self._elapsed = QElapsedTimer()
         self._last = 0.0
+        self._hover_timer = QTimer(self)
+        self._hover_timer.setInterval(500)
+        self._hover_timer.timeout.connect(self._check_pointer)
         self._alert_timer = QTimer(self)
         self._alert_timer.setInterval(250)
         self._alert_timer.timeout.connect(self._check_alerts)
@@ -648,7 +654,8 @@ class BarWidget(QWidget):
 
     # ------------------------------------------------------------- timers
     def _moving(self) -> bool:
-        return self.isVisible() and not self.paused and not self._hover
+        return self.isVisible() and not self.paused \
+            and (not self._hover or self._resting)
 
     def _sync_timers(self) -> None:
         """Run only the timers that have something to do."""
@@ -744,7 +751,7 @@ class BarWidget(QWidget):
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
-        self._hover = False
+        self._hover = self._resting = False
         self._sync_timers()
 
     def hideEvent(self, event) -> None:
@@ -753,6 +760,7 @@ class BarWidget(QWidget):
         self._page_timer.stop()
         self._anim.stop()
         self._alert_timer.stop()
+        self._hover_timer.stop()
 
     def paintEvent(self, event) -> None:
         model = self.model
@@ -790,11 +798,34 @@ class BarWidget(QWidget):
 
     def enterEvent(self, event) -> None:
         self._hover = True
+        self._touch()
+        self._hover_timer.start()
         self._sync_timers()
         self.update()
 
+    def _touch(self) -> None:
+        """The mouse is in use: hold the page from now."""
+        self._pointer, self._touched = QCursor.pos(), self.model.clock()
+        if self._resting:
+            self._resting = False
+            self._sync_timers()
+
+    def _check_pointer(self) -> None:
+        """Windows does not always say that the mouse has left, and a mouse may be
+        left lying on the bar. Neither may stop the pages for good."""
+        pos = QCursor.pos()
+        if pos != self._pointer:
+            if not self.rect().contains(self.mapFromGlobal(pos)):
+                self.leaveEvent(None)
+                return
+            self._touch()
+        elif not self._resting and self.model.clock() - self._touched >= HOLD_SECONDS:
+            self._resting = True
+            self._sync_timers()
+
     def leaveEvent(self, event) -> None:
-        self._hover = False
+        self._hover_timer.stop()
+        self._hover = self._resting = False
         self._hot = ""
         self._sync_timers()
         self.update()
@@ -808,6 +839,7 @@ class BarWidget(QWidget):
             self.update()
 
     def mousePressEvent(self, event) -> None:
+        self._touch()
         if event.button() == Qt.MouseButton.RightButton:
             self.menu_requested.emit(event.globalPosition().toPoint())
             return
@@ -826,6 +858,7 @@ class BarWidget(QWidget):
             self.game_clicked.emit(key)
 
     def wheelEvent(self, event) -> None:
+        self._touch()
         delta = event.angleDelta().y() or event.angleDelta().x()
         if (delta > 0) != (self._wheel > 0):
             self._wheel = 0

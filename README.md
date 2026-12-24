@@ -40,7 +40,7 @@ To try it with made-up live games:
 | Do this | To |
 |---|---|
 | Click a game | Open or close its score bug |
-| Move the mouse over the bar | Hold the page and show the buttons |
+| Move the mouse over the bar | Show the buttons and hold the page, until the mouse has not moved for 15 seconds |
 | Scroll the wheel over the bar | Change page |
 | Right-click a game | Follow it, or stop following it |
 | Click the gold star, or right-click > My teams | See your teams' last and next games |

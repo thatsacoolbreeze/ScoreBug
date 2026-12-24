@@ -130,7 +130,7 @@ Type: Barlow Condensed (Medium, SemiBold, Bold), bundled under the Open Font Lic
 - The winner is bright; the loser is dim.
 - Pages change with a 350 ms vertical flip. In scroll mode the strip moves at a constant speed with no visible seam.
 - Score alert: the cell fills with the scoring team's colour and shows the label for 4 s.
-- The mouse over the bar holds the page and shows small buttons: previous, next, settings, hide.
+- The mouse over the bar holds the page and shows small buttons: previous, next, settings, hide. A mouse that has not moved for 15 seconds no longer holds the page, and the bar checks for itself that the mouse is still there.
 
 **Score bug**, 500 x 96 px at scale 1.0, plus a detail drawer:
 

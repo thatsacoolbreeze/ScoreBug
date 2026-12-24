@@ -7,7 +7,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
-from PySide6.QtGui import QContextMenuEvent, QEnterEvent, QMouseEvent, QWheelEvent
+from PySide6.QtGui import QContextMenuEvent, QCursor, QEnterEvent, QMouseEvent, QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
@@ -15,6 +15,7 @@ from scorebug import app as application
 from scorebug.demo import DemoFeed
 from scorebug.settings import Settings
 from scorebug.ui import paint, theme
+from scorebug.ui.bar import HOLD_SECONDS
 
 LEFT, RIGHT = Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton
 NONE = Qt.KeyboardModifier.NoModifier
@@ -108,6 +109,27 @@ def test_hover_holds_the_page_and_the_buttons_work(make):
     enter(bar)
     leave(bar)
     assert bar._page_timer.isActive()
+
+
+def test_a_forgotten_mouse_does_not_hold_the_page_for_good(make, monkeypatch):
+    c = make()
+    bar, now, at = c.bar, [100.0], [c.bar.mapToGlobal(QPoint(300, 20))]
+    c.model.clock = lambda: now[0]
+    monkeypatch.setattr(QCursor, "pos", lambda: at[0])
+    enter(bar)
+    assert not bar._page_timer.isActive() and bar._hover_timer.isActive()
+    now[0] += HOLD_SECONDS - 1
+    bar._check_pointer()
+    assert not bar._page_timer.isActive()
+    now[0] += 1
+    bar._check_pointer()                            # lying still: the pages go on
+    assert bar._page_timer.isActive() and bar._hover
+    at[0] = at[0] + QPoint(5, 0)
+    bar._check_pointer()                            # in use again
+    assert not bar._page_timer.isActive()
+    at[0] = bar.mapToGlobal(QPoint(300, -200))
+    bar._check_pointer()                            # gone, and Windows never said so
+    assert bar._page_timer.isActive() and not bar._hover and not bar._hover_timer.isActive()
 
 
 def test_buttons_are_not_there_to_click_without_hover(make):
