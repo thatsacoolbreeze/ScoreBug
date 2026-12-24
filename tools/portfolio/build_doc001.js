@@ -15,7 +15,7 @@ const body = [
   H1('At a glance'),
   P('**ScoreBug** shows live sports scores on a Windows desktop the way a television broadcast does: a thin strip along the edge of the screen that pages through the day’s games, and small floating panels for up to four games. It is an unofficial personal project and shows no ESPN logo, name or artwork on screen.'),
   P('Version 1 worked poorly and had been set aside. Version 2 is a new program that fixes the faults and adds live detail, favourite teams, three more leagues and a scoring animation. On 23 December 2026 Jake tried it, watched it during live games and approved it to replace version 1.'),
-  SP(60), STATS([['7', 'leagues followed'], [String(CFG.tests), 'automated tests'], ['13 of 13', 'live NBA updates matched ESPN'], ['19', 'review findings, none high severity']], W), SP(200),
+  SP(60), STATS([['7', 'leagues followed'], [String(CFG.tests), 'automated tests', K.GREEN], ['13 of 13', 'live NBA updates matched ESPN', K.GREEN], ['19', 'review findings, none high severity', K.ORANGE_TEXT]], W), SP(200),
   CALLOUT('The main lesson', 'A score display that looks right can still be wrong. Version 1 showed scores but, when the games fitted on one page, never fetched them again. Version 2 separates fetching from drawing, so each can be tested on its own.', W),
 
   H1('The problem'),

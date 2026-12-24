@@ -6,14 +6,15 @@ HL = []
 # ---------------- 001 HOW SCOREBUG WORKS ----------------
 s = Sheet(1, 'how_it_works', 'How ScoreBug works',
           'Plain-language schematic: get the scores, tidy them up, decide what changed, show it on the desktop.')
-stages = [(64, 'A', 'ASK', 'ESPN, plus one more source'), (464, 'B', 'TIDY UP', 'one shape for every sport'),
-          (864, 'C', 'DECIDE', 'what changed, when to ask again'), (1264, 'D', 'SHOW', 'on top of the Windows desktop')]
-for x, letter, t, sub in stages:
-    s.el.append(f'<rect x="{x}" y="142" width="372" height="56" rx="8" fill="{PANEL}"/>')
+stages = [(64, 'A', 'ASK', 'ESPN, plus one more source', FILL['ext'][1]), (464, 'B', 'TIDY UP', 'one shape for every sport', FILL['core'][1]),
+          (864, 'C', 'DECIDE', 'what changed, when to ask again', COL['gold']), (1264, 'D', 'SHOW', 'on top of the Windows desktop', RED)]
+for x, letter, t, sub, color in stages:
+    on = INK if color == COL['gold'] else '#FFFFFF'
+    s.el.append(f'<rect x="{x}" y="142" width="372" height="56" rx="8" fill="{color}"/>')
     s.el.append(f'<circle cx="{x+30}" cy="170" r="17" fill="#FFFFFF"/>')
-    s.text(x + 30, 176, letter, 17, 700, RED_TEXT, anchor='middle', family='Barlow Condensed')
-    s.text(x + 58, 167, t, 19, 700, '#FFFFFF', family='Barlow Condensed')
-    s.text(x + 58, 188, sub, 12, 400, COL['onDark'])
+    s.text(x + 30, 176, letter, 17, 700, INK if color == COL['gold'] else color, anchor='middle', family='Barlow Condensed')
+    s.text(x + 58, 167, t, 19, 700, on, family='Barlow Condensed')
+    s.text(x + 58, 188, sub, 12, 400, on)
     if x < 1264:
         s.el.append(f'<path d="M{x+376} 170 l16 0" stroke="{PANEL}" stroke-width="3"/><path d="M{x+389} 162 l10 8 l-10 8 z" fill="{PANEL}"/>')
 
@@ -73,10 +74,10 @@ bw, gap, x0 = 198, 31, 64
 for i, (t, title, lines, kind) in enumerate(steps):
     x = x0 + i * (bw + gap)
     if t:
-        s.el.append(f'<rect x="{x+24}" y="158" width="{bw-48}" height="34" rx="17" fill="{FILL["warn"][0]}" stroke="{FILL["warn"][1]}" stroke-width="1.5"/>')
+        s.el.append(f'<rect x="{x+24}" y="158" width="{bw-48}" height="34" rx="17" fill="{FILL["decision"][0]}" stroke="{FILL["decision"][1]}" stroke-width="1.5"/>')
         s.text(x + bw / 2, 180, t, 13.5, 700, COL['goldText'], anchor='middle', family='IBM Plex Mono')
     s.box(x, 212, bw, 140, None, [], kind=kind)
-    s.badge(x + 24, 238, i + 1)
+    s.badge(x + 24, 238, i + 1, SOFT if kind == 'box' else FILL[kind][1])
     s.text(x + 44, 243, title, 14, 700)
     for j, ln in enumerate(lines):
         s.text(x + 14, 280 + j * 21, ln, 13, 400, SOFT)

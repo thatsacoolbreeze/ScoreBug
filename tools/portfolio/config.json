@@ -22,12 +22,18 @@
     "zebra": "F5F7F9",
     "pale": "EDF1F4",
     "onDark": "C6D0D8",
-    "faint": "74818D",
-    "core": ["E4EAEF", "2F3D4A"],
+    "faint": "66727D",
+    "core": ["E5ECF8", "1D428A"],
     "box": ["F6F8FA", "9AA7B3"],
-    "ext": ["FFFFFF", "8593A0"],
-    "warn": ["FFF3CC", "D99E00"],
-    "store": ["E3EDFB", "1F5FBF"],
-    "note": ["FBFCFD", "C9D1D8"]
+    "ext": ["F1EAF7", "552583"],
+    "warn": ["FFE8DD", "FC4C02"],
+    "store": ["DDF2F3", "007A82"],
+    "note": ["FBFCFD", "C9D1D8"],
+    "blue": "1D428A",
+    "green": "007A33",
+    "orangeText": "B83700",
+    "tealText": "006D75",
+    "goldPale": "FFF6DB",
+    "decision": ["FFF3CC", "D99E00"]
   }
 }

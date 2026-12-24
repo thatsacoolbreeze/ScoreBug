@@ -4,10 +4,10 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.1.0-E4002B" alt="Version 2.1.0">
-  <img src="https://img.shields.io/badge/platform-Windows-1F5FBF" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/platform-Windows-1D428A" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/python-3.11%2B-FFC72C" alt="Python 3.11 or newer">
-  <img src="https://img.shields.io/badge/display-Qt%20%28PySide6%29-2F3D4A" alt="Display: Qt, PySide6">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-161D24" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/display-Qt%20%28PySide6%29-552583" alt="Display: Qt, PySide6">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-007A33" alt="License: MIT"></a>
 </p>
 
 <p align="center">

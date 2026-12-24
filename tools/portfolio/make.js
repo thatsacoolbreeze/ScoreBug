@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'Deliverables', '01_Documents');
 // ScoreBug's own colours, shared with the drawing kit through config.json
 const { panel: PANEL, red: RED, redText: RED_TEXT, gold: GOLD, goldText: GOLD_TEXT, ink: INK, body: BODY, soft: SOFT,
-  pale: PALE, zebra: ZEBRA, rule: RULE, onDark: ON_DARK, faint: FAINT } = CFG.colors;
+  blue: BLUE, green: GREEN, orangeText: ORANGE_TEXT, tealText: TEAL_TEXT, goldPale: GOLD_PALE, zebra: ZEBRA, rule: RULE, onDark: ON_DARK, faint: FAINT } = CFG.colors;
 const FONT = 'Arial';
 const NB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
 const NOB = { top: NB, bottom: NB, left: NB, right: NB };
@@ -49,7 +49,7 @@ function FIG(file, widthPx, caption) {
   figN++;
   return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 160, after: 60 }, keepNext: true, children: [IMAGE(file, widthPx, caption)] }),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 260 },
-      children: [new TextRun({ text: `Figure ${figN}.  `, bold: true, size: 18, color: RED_TEXT }), new TextRun({ text: caption, size: 18, color: SOFT })] })];
+      children: [new TextRun({ text: `Figure ${figN}.  `, bold: true, size: 18, color: TEAL_TEXT }), new TextRun({ text: caption, size: 18, color: SOFT })] })];
 }
 function TABLE(rows, widths, total, opts = {}) {
   const b = { style: BorderStyle.SINGLE, size: 4, color: RULE };
@@ -67,17 +67,17 @@ function TABLE(rows, widths, total, opts = {}) {
 function CALLOUT(title, text, total) {
   return new Table({ width: { size: total, type: WidthType.DXA }, columnWidths: [total], layout: TableLayoutType.FIXED,
     rows: [new TableRow({ cantSplit: true, children: [new TableCell({ width: { size: total, type: WidthType.DXA },
-      borders: { top: NB, bottom: NB, right: NB, left: { style: BorderStyle.SINGLE, size: 24, color: RED } },
-      shading: { type: ShadingType.CLEAR, fill: PALE, color: 'auto' }, margins: { top: 140, bottom: 140, left: 220, right: 220 },
-      children: [new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: title.toUpperCase(), bold: true, size: 17, color: RED_TEXT, characterSpacing: 20 })] }),
+      borders: { top: NB, bottom: NB, right: NB, left: { style: BorderStyle.SINGLE, size: 24, color: GOLD } },
+      shading: { type: ShadingType.CLEAR, fill: GOLD_PALE, color: 'auto' }, margins: { top: 140, bottom: 140, left: 220, right: 220 },
+      children: [new Paragraph({ spacing: { after: 60 }, children: [new TextRun({ text: title.toUpperCase(), bold: true, size: 17, color: GOLD_TEXT, characterSpacing: 20 })] }),
         ...[].concat(text).map(t => new Paragraph({ spacing: { after: 40, line: 264 }, children: runs(t, { size: 21 }) }))] })] })] });
 }
 function STATS(items, total) {
   const w = Math.floor(total / items.length);
   return new Table({ width: { size: w * items.length, type: WidthType.DXA }, columnWidths: items.map(() => w), layout: TableLayoutType.FIXED,
-    rows: [new TableRow({ cantSplit: true, children: items.map(([n, l]) => new TableCell({ width: { size: w, type: WidthType.DXA },
-      borders: { top: { style: BorderStyle.SINGLE, size: 18, color: RED }, bottom: NB, left: NB, right: NB }, margins: { top: 100, bottom: 60, left: 60, right: 140 },
-      children: [new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: n, bold: true, size: 40, color: RED_TEXT })] }),
+    rows: [new TableRow({ cantSplit: true, children: items.map(([n, l, color = BLUE]) => new TableCell({ width: { size: w, type: WidthType.DXA },
+      borders: { top: { style: BorderStyle.SINGLE, size: 18, color }, bottom: NB, left: NB, right: NB }, margins: { top: 100, bottom: 60, left: 60, right: 140 },
+      children: [new Paragraph({ spacing: { after: 20 }, children: [new TextRun({ text: n, bold: true, size: 40, color })] }),
         new Paragraph({ spacing: { after: 0 }, children: [new TextRun({ text: l, size: 17, color: SOFT })] })] })) })] });
 }
 
@@ -124,13 +124,13 @@ function makeDoc({ file, docNo, title, land = false, coverOpts, body }) {
       default: { document: { run: { font: FONT, size: 21, color: BODY } } },
       paragraphStyles: [
         heading('Heading1', 'Heading 1', 0, { size: 34, color: INK }, { spacing: { before: 420, after: 160 }, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: RED, space: 6 } } }),
-        heading('Heading2', 'Heading 2', 1, { size: 25, color: RED_TEXT }, { spacing: { before: 280, after: 100 } }),
+        heading('Heading2', 'Heading 2', 1, { size: 25, color: BLUE }, { spacing: { before: 280, after: 100 } }),
         heading('Heading3', 'Heading 3', 2, { size: 22, color: INK }, { spacing: { before: 220, after: 80 } }),
       ]
     },
     numbering: { config: [
-      { reference: 'bul', levels: [{ level: 0, format: LevelFormat.BULLET, text: '▪', alignment: AlignmentType.LEFT, style: { run: { color: RED_TEXT }, paragraph: { indent: { left: 500, hanging: 280 } } } }] },
-      { reference: 'num', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { run: { bold: true, color: RED_TEXT }, paragraph: { indent: { left: 500, hanging: 360 } } } }] },
+      { reference: 'bul', levels: [{ level: 0, format: LevelFormat.BULLET, text: '▪', alignment: AlignmentType.LEFT, style: { run: { color: BLUE }, paragraph: { indent: { left: 500, hanging: 280 } } } }] },
+      { reference: 'num', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { run: { bold: true, color: BLUE }, paragraph: { indent: { left: 500, hanging: 360 } } } }] },
     ] },
     sections: [
       { properties: { page }, children: cover({ docNo, title, width: textW, ...coverOpts, rev, status }) },
@@ -142,4 +142,4 @@ function makeDoc({ file, docNo, title, land = false, coverOpts, body }) {
 }
 const docNo = n => `${CFG.code}-DOC-${String(n).padStart(3, '0')}`;
 module.exports = { CFG, docNo, P, H1, H2, H3, B, N, SP, BR, LABEL, CONTENTS, IMAGE, FIG, TABLE, CALLOUT, STATS, makeDoc, runs,
-  reset: () => { figN = 0; secN = 0; subN = 0; }, SOFT, FAINT };
+  reset: () => { figN = 0; secN = 0; subN = 0; }, SOFT, FAINT, GREEN, ORANGE_TEXT };

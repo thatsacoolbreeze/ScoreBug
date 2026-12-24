@@ -11,7 +11,9 @@ from pathlib import Path
 CFG = json.loads((Path(__file__).with_name('config.json')).read_text(encoding='utf-8'))
 
 W, H = 1700, 1100
-# ScoreBug's own colours, shared with the Word kit through config.json
+# ScoreBug's own colours, shared with the Word kit through config.json. Each has one meaning:
+# blue ScoreBug's own work, purple outside services, gold decisions and highlights, orange risks and
+# warnings, teal what is stored, red start and end, grey side paths, green Yes.
 COL = {k: '#' + v for k, v in CFG['colors'].items() if isinstance(v, str)}
 FILL = {k: ('#' + v[0], '#' + v[1]) for k, v in CFG['colors'].items() if isinstance(v, list)}
 INK, SOFT, LINE = COL['ink'], COL['soft'], COL['line']
@@ -59,14 +61,14 @@ class Sheet:
         self.text(cx, y + h / 2 + 5, label, 14, 700, '#FFFFFF', anchor='middle')
 
     def diamond(self, cx, cy, w, h, lines):
-        f, s = FILL['warn']
+        f, s = FILL['decision']
         self.el.append(f'<path class="node diamond" data-d="{cx},{cy},{w},{h}" d="M{cx} {cy-h/2} L{cx+w/2} {cy} L{cx} {cy+h/2} L{cx-w/2} {cy} Z" fill="{f}" stroke="{s}" stroke-width="2"/>')
         n = len(lines)
         for i, l in enumerate(lines):
             self.text(cx, cy + 5 + (i - (n - 1) / 2) * 17, l, 13, 600, anchor='middle')
 
     def yn(self, x, y, label, anchor='start'):
-        self.text(x, y, label, 13, 700, FILL['core'][1] if label.startswith('Yes') else COL['goldText'], anchor=anchor)
+        self.text(x, y, label, 13, 700, COL['green'] if label.startswith('Yes') else RED_TEXT, anchor=anchor)
 
     def cyl(self, x, y, w, h, title, lines=(), size=12.5):
         f, s = FILL['store']; e = 12
@@ -110,8 +112,8 @@ class Sheet:
         self.el.append(f'<rect x="{x+14}" y="{y-11}" width="{len(label)*7.3+16}" height="22" fill="#FFFFFF"/>')
         self.head(x + 22, y + 5, label, 12)
 
-    def badge(self, x, y, n):
-        self.el.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{RED}"/>')
+    def badge(self, x, y, n, color=RED):
+        self.el.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{color}"/>')
         self.text(x, y + 5, str(n), 13, 700, '#FFFFFF', anchor='middle')
 
     def table(self, x, y, w, name, cols, note=None, kind='core', rowh=21):
@@ -140,7 +142,7 @@ class Sheet:
             if kind in ('arrow', 'dash'):
                 self.arrow([(x, yy + 9), (x + 34, yy + 9)], dash=kind == 'dash')
             elif kind == 'diamond':
-                f, s = FILL['warn']
+                f, s = FILL['decision']
                 self.el.append(f'<path d="M{x+17} {yy} L{x+34} {yy+9} L{x+17} {yy+18} L{x} {yy+9} Z" fill="{f}" stroke="{s}" stroke-width="1.6"/>')
             elif kind == 'term':
                 self.el.append(f'<rect x="{x}" y="{yy}" width="34" height="18" rx="9" fill="{RED}"/>')

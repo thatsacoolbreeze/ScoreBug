@@ -18,7 +18,7 @@ const num = i => `${K.CFG.code}-SYS-${String(i + 1).padStart(3, '0')}`;
 const body = [
   ...CONTENTS(sheets.map((s, i) => `${s[1]} (${num(i)})`)), SP(200),
   P('ScoreBug is one Windows program with no server of its own. The data side (fetching, reading and remembering scores) never uses the window toolkit, and the display side draws only what it is handed. These drawings were checked against the program code; the full-size 17 x 11 in sheets are in 02_System_Drawings.'),
-  CALLOUT('How to read the flow charts', 'Red pills start and end a path, grey boxes are actions, gold diamonds are decisions with their exits labelled Yes or No.', W),
+  CALLOUT('How to read the flow charts', 'Red pills start and end a path, blue boxes are actions, gold diamonds are decisions with their exits labelled Yes or No.', W),
   ...sheets.flatMap(([file, title, text], i) => [BR(), H1(`${title} (${num(i)})`), P(text),
     ...FIG(`Deliverables/02_System_Drawings/png/${num(i)}_${file}.png`, 760, `${num(i)}: ${title}.`)]),
 ];

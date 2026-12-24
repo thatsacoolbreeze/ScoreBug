@@ -62,7 +62,7 @@ s.table(1360, 418, 276, 'Settings', [('', 'leagues', 'list'), ('', 'favourites',
     ('', 'edge', 'bottom|top'), ('', 'monitor', 'str'), ('', 'scale', '0.8 to 1.6'), ('', 'page_seconds', '4 to 30'),
     ('', 'scroll_speed', '1 to 5'), ('', 'show_odds', 'bool'), ('', 'score_alerts', 'bool'), ('', 'use_24h', 'bool'),
     ('', 'close_alerts', 'bool'), ('', 'auto_open', 'bool'), ('', 'bug_layout', 'row|block'), ('', 'splash, horn', 'bool'),
-    ('', 'reserve_space', 'bool'), ('', 'day', 'not saved'), ('', 'bug_pos', 'x, y')], note='saved to disk on the PC')
+    ('', 'reserve_space', 'bool'), ('', 'day', 'not saved'), ('', 'bug_pos', 'x, y')], note='saved to disk on the PC', kind='store')
 s.arrow([(408, 207), (494, 207)])                                  # Snapshot.games -> Game
 s.arrow([(236, 265), (236, 352)])                                  # Snapshot.leagues -> LeagueStatus
 s.arrow([(64, 249), (50, 249), (50, 590), (60, 590)])              # Snapshot.events -> ScoreEvent
