@@ -151,8 +151,8 @@ FLOW.append(s)
 # ---------------- 008 ERROR HANDLING ----------------
 s = Sheet(8, 'error_handling', 'Error handling', 'Offline, one league failing, bad data and a damaged settings file. None of them should stop the program.')
 s.head(64, 148, 'OFFLINE, OR ONE LEAGUE FAILS'); s.head(640, 148, 'BAD DATA FROM ESPN'); s.head(1170, 148, 'DAMAGED SETTINGS FILE')
-s.arrow([(610, 140), (610, 890)], head=False, color='#C9D5CB', width=1.2)
-s.arrow([(1145, 140), (1145, 890)], head=False, color='#C9D5CB', width=1.2)
+s.arrow([(610, 140), (610, 890)], head=False, color=COL['rule'], width=1.2)
+s.arrow([(1145, 140), (1145, 890)], head=False, color=COL['rule'], width=1.2)
 # lane 1
 s.term(260, 164, 240, 'A league’s fetch fails')
 s.arrow([(260, 200), (260, 232)])

@@ -11,9 +11,11 @@ from pathlib import Path
 CFG = json.loads((Path(__file__).with_name('config.json')).read_text(encoding='utf-8'))
 
 W, H = 1700, 1100
-INK = '#17251E'; SOFT = '#4F5E55'; GREEN = '#2D6A4F'; LINE = '#4A5A50'; GOLD = '#C98A1B'
-FILL = {'core': ('#E3F0E7', '#2D6A4F'), 'box': ('#F4F7F2', '#9DB0A2'), 'ext': ('#FFFFFF', '#8A9A8F'),
-        'warn': ('#FFF4DE', '#C98A1B'), 'store': ('#EAF1F7', '#4A7396'), 'note': ('#FBFBF8', '#C9D5CB')}
+# ScoreBug's own colours, shared with the Word kit through config.json
+COL = {k: '#' + v for k, v in CFG['colors'].items() if isinstance(v, str)}
+FILL = {k: ('#' + v[0], '#' + v[1]) for k, v in CFG['colors'].items() if isinstance(v, list)}
+INK, SOFT, LINE = COL['ink'], COL['soft'], COL['line']
+PANEL, RED, RED_TEXT = COL['panel'], COL['red'], COL['redText']
 DISPLAY = "'Barlow Condensed', 'Arial Narrow', Arial, sans-serif"
 
 
@@ -53,7 +55,7 @@ class Sheet:
 
     def term(self, cx, y, w, label, h=36):
         """Flow-chart start or end (rounded pill)."""
-        self.el.append(f'<rect class="node" x="{cx - w/2}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="{GREEN}" stroke="{GREEN}" stroke-width="2"/>')
+        self.el.append(f'<rect class="node" x="{cx - w/2}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="{RED}" stroke="{RED}" stroke-width="2"/>')
         self.text(cx, y + h / 2 + 5, label, 14, 700, '#FFFFFF', anchor='middle')
 
     def diamond(self, cx, cy, w, h, lines):
@@ -64,7 +66,7 @@ class Sheet:
             self.text(cx, cy + 5 + (i - (n - 1) / 2) * 17, l, 13, 600, anchor='middle')
 
     def yn(self, x, y, label, anchor='start'):
-        self.text(x, y, label, 13, 700, GREEN if label.startswith('Yes') else '#8A5A0E', anchor=anchor)
+        self.text(x, y, label, 13, 700, FILL['core'][1] if label.startswith('Yes') else COL['goldText'], anchor=anchor)
 
     def cyl(self, x, y, w, h, title, lines=(), size=12.5):
         f, s = FILL['store']; e = 12
@@ -78,8 +80,8 @@ class Sheet:
             self.text(x + w / 2, ty, ln.strip('`'), size, 400, SOFT, anchor='middle', family='IBM Plex Mono' if ln.startswith('`') else 'Inter')
 
     def actor(self, x, y, label, sub=None):
-        self.el.append(f'<circle cx="{x}" cy="{y}" r="11" fill="none" stroke="{GREEN}" stroke-width="2"/>')
-        self.el.append(f'<path d="M{x} {y+11} v26 M{x-16} {y+20} h32 M{x} {y+37} l-13 20 M{x} {y+37} l13 20" stroke="{GREEN}" stroke-width="2" fill="none"/>')
+        self.el.append(f'<circle cx="{x}" cy="{y}" r="11" fill="none" stroke="{PANEL}" stroke-width="2"/>')
+        self.el.append(f'<path d="M{x} {y+11} v26 M{x-16} {y+20} h32 M{x} {y+37} l-13 20 M{x} {y+37} l13 20" stroke="{PANEL}" stroke-width="2" fill="none"/>')
         self.text(x, y + 76, label, 14, 700, anchor='middle')
         if sub:
             self.text(x, y + 93, sub, 12, 400, SOFT, anchor='middle')
@@ -90,7 +92,7 @@ class Sheet:
         me = ' marker-end="url(#ah)"' if head else ''
         self.el.append(f'<path class="conn" d="{d}" fill="none" stroke="{color}" stroke-width="{width}"{da}{me}/>')
 
-    def line(self, pts, color="#C9D5CB"):
+    def line(self, pts, color=COL['rule']):
         """Divider; not a connector."""
         d = "M" + " L".join(f"{a} {b}" for a, b in pts)
         self.el.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="1.2"/>')
@@ -101,15 +103,15 @@ class Sheet:
             self.text(x, y + i * (size + 4), part, size, 400, SOFT, anchor=anchor, italic=True)
 
     def head(self, x, y, s, size=13, anchor='start'):
-        self.text(x, y, s, size, 700, GREEN, anchor=anchor, family='IBM Plex Mono')
+        self.text(x, y, s, size, 700, RED_TEXT, anchor=anchor, family='IBM Plex Mono')
 
-    def zone(self, x, y, w, h, label, color='#9DB0A2'):
+    def zone(self, x, y, w, h, label, color=FILL['box'][1]):
         self.el.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="none" stroke="{color}" stroke-width="1.5" stroke-dasharray="8 5"/>')
         self.el.append(f'<rect x="{x+14}" y="{y-11}" width="{len(label)*7.3+16}" height="22" fill="#FFFFFF"/>')
         self.head(x + 22, y + 5, label, 12)
 
     def badge(self, x, y, n):
-        self.el.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{GREEN}"/>')
+        self.el.append(f'<circle cx="{x}" cy="{y}" r="12" fill="{RED}"/>')
         self.text(x, y + 5, str(n), 13, 700, '#FFFFFF', anchor='middle')
 
     def table(self, x, y, w, name, cols, note=None, kind='core', rowh=21):
@@ -123,10 +125,10 @@ class Sheet:
         for key, col, typ in cols:
             yy += rowh
             if key:
-                self.text(x + 8, yy - 6, key, 10, 700, GREEN, family='IBM Plex Mono')
+                self.text(x + 8, yy - 6, key, 10, 700, RED_TEXT, family='IBM Plex Mono')
             self.text(x + 34, yy - 6, col, 12.5, 600 if key else 400, INK, family='IBM Plex Mono')
             self.text(x + w - 8, yy - 6, typ, 11.5, 400, SOFT, anchor='end', family='IBM Plex Mono')
-            self.el.append(f'<path d="M{x} {yy} h{w}" stroke="#E1E8E2" stroke-width="1"/>')
+            self.el.append(f'<path d="M{x} {yy} h{w}" stroke="{COL["grid"]}" stroke-width="1"/>')
         if note:
             self.text(x + 10, yy + 18, note, 11.5, 400, SOFT, italic=True)
         return h
@@ -141,7 +143,7 @@ class Sheet:
                 f, s = FILL['warn']
                 self.el.append(f'<path d="M{x+17} {yy} L{x+34} {yy+9} L{x+17} {yy+18} L{x} {yy+9} Z" fill="{f}" stroke="{s}" stroke-width="1.6"/>')
             elif kind == 'term':
-                self.el.append(f'<rect x="{x}" y="{yy}" width="34" height="18" rx="9" fill="{GREEN}"/>')
+                self.el.append(f'<rect x="{x}" y="{yy}" width="34" height="18" rx="9" fill="{RED}"/>')
             else:
                 f, s = FILL[kind]
                 self.el.append(f'<rect x="{x}" y="{yy}" width="34" height="18" rx="4" fill="{f}" stroke="{s}" stroke-width="1.6"/>')
@@ -187,14 +189,14 @@ class Sheet:
         # heading
         z.append(f'<text x="64" y="84" font-size="28" font-weight="700" fill="{INK}" font-family="{DISPLAY}" letter-spacing=".5">{E(self.title.upper())}</text>')
         z.append(f'<text x="64" y="107" font-size="14" fill="{SOFT}" font-family="Inter, Arial, sans-serif">{E(self.subtitle)}</text>')
-        z.append(f'<path d="M64 120 H1636" stroke="{GREEN}" stroke-width="2"/>')
+        z.append(f'<path d="M64 120 H1636" stroke="{RED}" stroke-width="2"/>')
         # title block
         tx, ty, tw, th = 1076, 924, 584, 136
         z.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" fill="#FFFFFF" stroke="{INK}" stroke-width="1.5"/>')
-        z.append(f'<rect x="{tx}" y="{ty}" width="150" height="{th}" fill="{GREEN}"/>')
+        z.append(f'<rect x="{tx}" y="{ty}" width="150" height="{th}" fill="{PANEL}"/>')
         z.append(logo(tx + 45, ty + 18))
         z.append(f'<text x="{tx+75}" y="{ty+103}" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-family="{DISPLAY}" letter-spacing="2">{CFG["product"].upper()}</text>')
-        z.append(f'<text x="{tx+75}" y="{ty+121}" font-size="10" fill="#D7EADF" text-anchor="middle" {mono}>SYSTEM DRAWINGS</text>')
+        z.append(f'<text x="{tx+75}" y="{ty+121}" font-size="10" fill="{COL["onDark"]}" text-anchor="middle" {mono}>SYSTEM DRAWINGS</text>')
         gx = tx + 150
         cells = [('DWG NO.', self.number()), ('REV', CFG['rev']), ('SHEET', f'{self.num} OF {total}'), ('DATE', CFG['date']),
                  ('DRAWN', 'Claude (AI)'), ('APPROVED', CFG['approved']), ('BUILD', CFG['build']), ('CREDIT', 'AI coworker')]
@@ -216,7 +218,7 @@ class Sheet:
 
 def logo(x, y):
     """Scoreboard mark, 60 x 60: two panels on a board with two posts."""
-    g = GREEN
+    g = PANEL
     return (f'<g transform="translate({x} {y})">'
             '<rect x="0" y="4" width="60" height="40" rx="5" fill="#FFFFFF"/>'
             f'<rect x="6" y="10" width="21" height="7" fill="{g}"/><rect x="33" y="10" width="21" height="7" fill="{g}"/>'

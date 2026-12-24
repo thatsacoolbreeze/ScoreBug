@@ -18,10 +18,10 @@ const num = i => `${K.CFG.code}-SYS-${String(i + 1).padStart(3, '0')}`;
 const body = [
   ...CONTENTS(sheets.map((s, i) => `${s[1]} (${num(i)})`)), SP(200),
   P('ScoreBug is one Windows program with no server of its own. The data side (fetching, reading and remembering scores) never uses the window toolkit, and the display side draws only what it is handed. These drawings were checked against the program code; the full-size 17 x 11 in sheets are in 02_System_Drawings.'),
-  CALLOUT('How to read the flow charts', 'Green pills start and end a path, green boxes are actions, gold diamonds are decisions with their exits labelled Yes or No.', W),
+  CALLOUT('How to read the flow charts', 'Red pills start and end a path, grey boxes are actions, gold diamonds are decisions with their exits labelled Yes or No.', W),
   ...sheets.flatMap(([file, title, text], i) => [BR(), H1(`${title} (${num(i)})`), P(text),
     ...FIG(`Deliverables/02_System_Drawings/png/${num(i)}_${file}.png`, 760, `${num(i)}: ${title}.`)]),
 ];
 makeDoc({ file: `${no}_ScoreBug_System_Architecture_and_Drawing_Set.docx`, docNo: no, title: 'System architecture and drawing set', land: true,
-  coverOpts: { status: 'Issued for portfolio use. Jake approved the drawings on 24 December 2026',
+  coverOpts: { status: 'Issued for portfolio use. Jake approved Rev B on 24 December 2026; approval of Rev C is pending',
     subtitle: 'How ScoreBug is put together, with nine numbered system drawings' }, body });

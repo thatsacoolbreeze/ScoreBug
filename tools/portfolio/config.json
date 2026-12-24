@@ -1,10 +1,33 @@
 {
   "code": "SB",
   "product": "ScoreBug",
-  "date": "2026-12-23",
-  "rev": "B",
-  "approved": "Jake 2026-12-24",
+  "date": "2026-12-24",
+  "rev": "C",
+  "approved": "Pending",
   "build": "2.1.0",
   "draft": false,
-  "tests": 396
+  "tests": 396,
+  "colors": {
+    "panel": "161D24",
+    "red": "E4002B",
+    "redText": "C40025",
+    "gold": "FFC72C",
+    "goldText": "8A6000",
+    "ink": "11171D",
+    "body": "2B343C",
+    "soft": "4D5965",
+    "line": "465360",
+    "rule": "C9D1D8",
+    "grid": "E3E8EC",
+    "zebra": "F5F7F9",
+    "pale": "EDF1F4",
+    "onDark": "C6D0D8",
+    "faint": "74818D",
+    "core": ["E4EAEF", "2F3D4A"],
+    "box": ["F6F8FA", "9AA7B3"],
+    "ext": ["FFFFFF", "8593A0"],
+    "warn": ["FFF3CC", "D99E00"],
+    "store": ["E3EDFB", "1F5FBF"],
+    "note": ["FBFCFD", "C9D1D8"]
+  }
 }

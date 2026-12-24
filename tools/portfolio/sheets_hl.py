@@ -9,13 +9,13 @@ s = Sheet(1, 'how_it_works', 'How ScoreBug works',
 stages = [(64, 'A', 'ASK', 'ESPN, plus one more source'), (464, 'B', 'TIDY UP', 'one shape for every sport'),
           (864, 'C', 'DECIDE', 'what changed, when to ask again'), (1264, 'D', 'SHOW', 'on top of the Windows desktop')]
 for x, letter, t, sub in stages:
-    s.el.append(f'<rect x="{x}" y="142" width="372" height="56" rx="8" fill="{GREEN}"/>')
+    s.el.append(f'<rect x="{x}" y="142" width="372" height="56" rx="8" fill="{PANEL}"/>')
     s.el.append(f'<circle cx="{x+30}" cy="170" r="17" fill="#FFFFFF"/>')
-    s.text(x + 30, 176, letter, 17, 700, GREEN, anchor='middle', family='Barlow Condensed')
+    s.text(x + 30, 176, letter, 17, 700, RED_TEXT, anchor='middle', family='Barlow Condensed')
     s.text(x + 58, 167, t, 19, 700, '#FFFFFF', family='Barlow Condensed')
-    s.text(x + 58, 188, sub, 12, 400, '#D7EADF')
+    s.text(x + 58, 188, sub, 12, 400, COL['onDark'])
     if x < 1264:
-        s.el.append(f'<path d="M{x+376} 170 l16 0" stroke="{GREEN}" stroke-width="3"/><path d="M{x+389} 162 l10 8 l-10 8 z" fill="{GREEN}"/>')
+        s.el.append(f'<path d="M{x+376} 170 l16 0" stroke="{PANEL}" stroke-width="3"/><path d="M{x+389} 162 l10 8 l-10 8 z" fill="{PANEL}"/>')
 
 
 def col(x, items):
@@ -73,8 +73,8 @@ bw, gap, x0 = 198, 31, 64
 for i, (t, title, lines, kind) in enumerate(steps):
     x = x0 + i * (bw + gap)
     if t:
-        s.el.append(f'<rect x="{x+24}" y="158" width="{bw-48}" height="34" rx="17" fill="#FFF4DE" stroke="#C98A1B" stroke-width="1.5"/>')
-        s.text(x + bw / 2, 180, t, 13.5, 700, '#7A5A12', anchor='middle', family='IBM Plex Mono')
+        s.el.append(f'<rect x="{x+24}" y="158" width="{bw-48}" height="34" rx="17" fill="{FILL["warn"][0]}" stroke="{FILL["warn"][1]}" stroke-width="1.5"/>')
+        s.text(x + bw / 2, 180, t, 13.5, 700, COL['goldText'], anchor='middle', family='IBM Plex Mono')
     s.box(x, 212, bw, 140, None, [], kind=kind)
     s.badge(x + 24, 238, i + 1)
     s.text(x + 44, 243, title, 14, 700)

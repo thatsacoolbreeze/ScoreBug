@@ -6,7 +6,7 @@ const no = docNo(1);
 const T = (rows, widths) => TABLE(rows, widths, W, { firstBold: true });
 const img = n => `tools/portfolio/out/img/${n}.png`;
 const shot = n => `Deliverables/03_Images/screenshots/${n}.png`;
-const small = t => P(t, { run: { italics: true, color: '6B7A70', size: 18 } });
+const small = t => P(t, { run: { italics: true, color: K.FAINT, size: 18 } });
 const contents = ['At a glance', 'The problem', 'Roles and how AI was used', 'What was built', 'Architecture', 'Key decisions',
   'Verification', 'Independent review', 'Limits', 'Next steps'];
 const body = [
@@ -75,7 +75,7 @@ const body = [
   ...FIG('Deliverables/02_System_Drawings/png/SB-SYS-001_how_it_works.png', PX, 'How ScoreBug works (drawing SB-SYS-001). All nine drawings are in SB-DOC-003.'),
 
   H1('Key decisions'),
-  P('The decision log holds 23 decisions, each with the options and who decided. These shaped the product most. Claude decided unless Jake is named; Jake can reverse any of them.'),
+  P('The decision log holds 26 decisions, each with the options and who decided. These shaped the product most. Claude decided unless Jake is named; Jake can reverse any of them.'),
   T([['No. and decision', 'Why', 'Instead of, or at what cost'],
     ['D-002 Start the code again', 'Fetching, timing and drawing were in one block, so faults could not be fixed or tested apart', 'Patching version 1'],
     ['D-003 Qt (PySide6) in Python', 'Smooth scaling and transparency, which the old toolkit lacked', 'Tkinter, Electron or C#. Costs one library to install'],
