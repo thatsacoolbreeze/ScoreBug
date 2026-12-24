@@ -1,11 +1,11 @@
 # ScoreBug: status and next steps
 
-*Updated 23 December 2026.*
+*Updated 24 December 2026.*
 
 ## Where things stand
 
 - **Version 2.1.0 is on `main`** and running on Jake's PC. Jake tried version 2 on 23 December 2026, liked the look, watched it during live games and approved the merge. Version 1 is in `legacy\`.
-- The documents and drawings are at revision B, with nine drawings. Jake's review of them is pending. Revision A is in `Deliverables\_superseded_2026-12-23\`.
+- The documents and drawings are at revision B, with nine drawings. Jake approved the drawings on 24 December 2026; the case study and the screenshot book are still to be reviewed. Revision A is in `Deliverables\_superseded_2026-12-23\`.
 - All 396 tests pass. They run on the PC only; GitHub Actions is off (D-021).
 - ScoreBug is silent (D-022).
 - An independent review of version 2.0.0 found 19 faults, all dealt with. See `05_Independent_Review_2026-12-23.md`. What was added later has tests but no second review.
@@ -34,7 +34,7 @@
 1. **25 December:** check that API-Sports lists the first World Juniors games. The free plan answers for yesterday, today and tomorrow only.
 2. **26 December:** watch the first live World Juniors and NHL games: clock, power play, score alerts and the animation. Look at the `timer` values in the log.
 3. Fix what those find, with a test for each fault.
-4. Jake reviews the documents and confirms the project code SB (D-010).
+4. Jake reviews the case study and the screenshot book, and confirms the project code SB (D-010).
 
 ## Ideas, not started
 

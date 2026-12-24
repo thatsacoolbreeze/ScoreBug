@@ -23,4 +23,5 @@ const body = [
     ...FIG(`Deliverables/02_System_Drawings/png/${num(i)}_${file}.png`, 760, `${num(i)}: ${title}.`)]),
 ];
 makeDoc({ file: `${no}_ScoreBug_System_Architecture_and_Drawing_Set.docx`, docNo: no, title: 'System architecture and drawing set', land: true,
-  coverOpts: { subtitle: 'How ScoreBug is put together, with nine numbered system drawings' }, body });
+  coverOpts: { status: 'Issued for portfolio use. Jake approved the drawings on 24 December 2026',
+    subtitle: 'How ScoreBug is put together, with nine numbered system drawings' }, body });

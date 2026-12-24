@@ -208,7 +208,7 @@ class Sheet:
             if c:
                 z.append(f'<path d="M{x0} {y0} v44" stroke="{INK}" stroke-width="1"/>')
             z.append(f'<text x="{x0+8}" y="{y0+14}" font-size="9" fill="{SOFT}" {mono}>{lab}</text>')
-            z.append(f'<text x="{x0+8}" y="{y0+34}" font-size="13" font-weight="600" fill="{INK}" font-family="Inter, Arial, sans-serif">{E(val)}</text>')
+            z.append(f'<text x="{x0+8}" y="{y0+34}" font-size="{11 if len(val) > 13 else 13}" font-weight="600" fill="{INK}" font-family="Inter, Arial, sans-serif">{E(val)}</text>')
         defs = (f'<defs><style>{font_css}</style><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">'
                 f'<path d="M0 0 L10 5 L0 10 z" fill="{LINE}"/></marker></defs>')
         return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{defs}{"".join(z)}{"".join(self.el)}</svg>'
