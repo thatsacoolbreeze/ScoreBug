@@ -4,21 +4,37 @@
 
 ## Where things stand
 
-- Version 2.0.0 is on `main`. Jake saw it running, liked the look and approved the merge on 23 December 2026. Version 1 is in `legacy\`.
-- Checked against ESPN during live games on 23 December 2026: college football (UTSA at Air Force) and the NBA (Detroit at Atlanta, seven minutes, 13 of 13 live updates the same). Jake saw both and approved the merge of everything below.
-- The tests run on the PC only; GitHub Actions is off (D-021).
-- Maximized windows now stop at the bar, and the right-click menu can move it to any screen (decisions D-011 and D-012). Jake approved the merge into `main` on 23 December 2026. Checked on two of Jake's screens, at 100% and 125% scaling: moving screens, top and bottom, hide, quit and a forced close.
-- Close-game alerts, pinned games, following one game and opening the score bug at the start were merged on 23 December 2026. They are tested with made-up games only.
-- World Juniors scores from API-Sports were merged on 23 December 2026. The key works, and the free plan answers for yesterday, today and tomorrow only. No World Juniors game has been seen in it yet: check the listing on 25 December and the first live game on 26 December, including the `timer` values written to the log.
-- The My teams card, the scoring animation with a horn, and players and scorers in the drawer were merged on 23 December 2026, with up to four score bugs and the scorer's name in the animation. Checked with ESPN's real answers, including a live college football game. The animation has not yet been set off by a real score.
-- An independent review found 19 faults. See `05_Independent_Review_2026-12-23.md`.
+- **Version 2.1.0 is on `main`** and running on Jake's PC. Jake tried version 2 on 23 December 2026, liked the look, watched it during live games and approved the merge. Version 1 is in `legacy\`.
+- The documents and drawings are at revision B, with nine drawings. Jake's review of them is pending. Revision A is in `Deliverables\_superseded_2026-12-23\`.
+- All 396 tests pass. They run on the PC only; GitHub Actions is off (D-021).
+- ScoreBug is silent (D-022).
+- An independent review of version 2.0.0 found 19 faults, all dealt with. See `05_Independent_Review_2026-12-23.md`. What was added later has tests but no second review.
+
+## Checked live on 23 December 2026
+
+| What | Result |
+|---|---|
+| NBA, Detroit at Atlanta, 7 minutes | 13 of 13 updates matched ESPN; the slowest came 15 s after it |
+| College football, UTSA at Air Force, 4 minutes | Score, clock, down, ball, possession and timeouts matched ESPN. About a minute behind the broadcast, which Jake accepts |
+| Score flash on the bar and the score bug | Jake saw it |
+| Time for ESPN to say who scored | 0, 6, 17, 17 and 22 s over five college football scores |
+| Four score bugs | Fit a 1920 px screen edge to edge and moved together |
+| Two of Jake's screens, 100% and 125% scaling | Moving screens, top and bottom, hide, quit and a forced close all worked |
+| Processor use, page mode, live games | 0.5% of one core over 90 s |
+| World Juniors source | The key works. No game was listed yet |
+
+## Not yet seen live
+
+- The full-screen scoring animation set off by a real score.
+- Close-game alerts, pinned games and followed games in a real game.
+- Any NHL or World Juniors game. ESPN's power-play field is a guess until then.
 
 ## To do next, in order
 
-1. **During a real live game:** the NHL is off until Saturday 26 December, so start with college football and the NBA on 23 December, then hockey on the 26th. Check the clock, power play, down and distance, and score alerts against the broadcast. These have only been tested with made-up data, and ESPN's power-play field is a guess.
-2. Fix what that check finds, with a test for each fault.
-3. Confirm the project code SB (decision D-010).
-4. Issue the documents and drawings again with the live results. They still say Jake has not tried version 2, and their approval is pending. They also need the reserved strip, the Screen menu and the new test count.
+1. **25 December:** check that API-Sports lists the first World Juniors games. The free plan answers for yesterday, today and tomorrow only.
+2. **26 December:** watch the first live World Juniors and NHL games: clock, power play, score alerts and the animation. Look at the `timer` values in the log.
+3. Fix what those find, with a test for each fault.
+4. Jake reviews the documents and confirms the project code SB (D-010).
 
 ## Ideas, not started
 

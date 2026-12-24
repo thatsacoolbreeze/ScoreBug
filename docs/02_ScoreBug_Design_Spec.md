@@ -1,11 +1,11 @@
 # ScoreBug 2 design specification
 
-*Rev A, 23 December 2026. Owner: Jake (project lead). Prepared with Claude (AI coworker, by Anthropic).*
+*Rev B, 23 December 2026, for version 2.1.0. Owner: Jake (project lead). Prepared with Claude (AI coworker, by Anthropic).*
 
 ScoreBug 2 is a Windows desktop overlay that shows live scores the way a sports broadcast does. It has two parts:
 
 - **Bottom line:** a thin strip along the edge of the screen that pages through today's games.
-- **Score bug:** a small floating panel for one game, with clock, situation and score by period. Click a game on the bottom line to open it.
+- **Score bug:** a small floating panel for one game, with clock, situation and score by period. Click a game on the bottom line to open it; up to four can be open.
 
 It is an unofficial personal project. It is styled like a broadcast but uses no ESPN logo, name or artwork on screen.
 
@@ -20,7 +20,7 @@ It is an unofficial personal project. It is styled like a broadcast but uses no 
 | Rough logos and text | 500 px logos shrunk by skipping pixels | Smooth scaling at the real pixel density |
 | Settings are lost on exit, and each click opens another settings window | Not saved; no check for an open window | Saved to disk; one settings window |
 | Typing a space in settings pauses the bar | Key bound to the whole app | Keys belong to the bar only |
-| No NBA, no situation, no way to pick teams | Feature gap | Six leagues, live situation, favourite teams |
+| No NBA, no situation, no way to pick teams | Feature gap | Seven leagues, live situation, favourite teams |
 | Three overlapping versions of the app | Python, HTML and PowerShell copies | One app; the old files are kept in `legacy\` |
 
 ## 2. Structure
@@ -28,7 +28,7 @@ It is an unofficial personal project. It is styled like a broadcast but uses no 
 ```
 scorebug/
   model.py      Game, Team, Situation, Snapshot        (no other imports from the app)
-  leagues.py    the six leagues and their addresses
+  leagues.py    the seven leagues and their addresses
   espn.py       ESPN JSON -> Game objects              (pure, no network)
   apisports.py  API-Sports JSON -> Game objects, the user's key, and pacing
   sources.py    which of the two each league uses
@@ -81,6 +81,8 @@ class Settings:
     scroll_speed: int      # 1 to 5
     show_odds: bool; score_alerts: bool; use_24h: bool
     close_alerts: bool; auto_open: bool
+    splash: bool; horn: bool   # scoring animation; its sound, off unless switched on
+    bug_layout: str        # "row" | "block", for several score bugs
     reserve_space: bool    # keep maximized windows clear of the bar
     day: str               # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None

@@ -107,7 +107,7 @@ for i, (t, lines, kind) in enumerate(wrong):
     if i == 1:
         pass
 s.arrow([(438, 796), (462, 796)]); s.arrow([(838, 796), (862, 796)])
-s.notes(['The 15 s, 3 min and 4 s figures are settings in the program, not measurements.',
+s.notes(['The 15 s, 3 min and 4 s figures are settings. In one live game Jake judged the whole delay at about 1 min behind the broadcast.',
          'A flash waits up to 20 s for its page to come round. Basketball has no alerts. The full-screen animation is SB-SYS-009.',
          'Refresh timing in full: SB-SYS-005. Data shapes: SB-SYS-006.'])
 HL.append(s)

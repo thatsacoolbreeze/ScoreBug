@@ -20,20 +20,21 @@ def pages(number):
 y, m, d = map(int, CFG['date'].split('-'))
 month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]
 text = f"""SCOREBUG - ENGINEERING PORTFOLIO DELIVERABLES
-Issued {d} {month} {y}. Revision {CFG['rev']}, build {CFG['build']}. Pending Jake's review.
+Issued {d} {month} {y}. Revision {CFG['rev']}, build {CFG['build']}. Jake approved the program;
+Jake's review of these documents is pending. Revision A is in _superseded_2026-12-23.
 =============================================
 
 Start here: 01_Documents\\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PDF).
 
 01_Documents
   SB-DOC-001  Engineering case study            .docx + .pdf  ({pages('001')} pages)
-  SB-DOC-003  System architecture and drawings  .docx + .pdf  ({pages('003')} pages, all 8 drawings)
+  SB-DOC-003  System architecture and drawings  .docx + .pdf  ({pages('003')} pages, all 9 drawings)
   SB-DOC-004  Screenshots                       .docx + .pdf  ({pages('004')} pages)
   Numbers 002 and 005 to 007 (timeline, feasibility study and model, slide deck)
   are not issued for this project.
 
 02_System_Drawings
-  ScoreBug_System_Drawings.pdf   all 8 sheets, 17 x 11 in, with title blocks
+  ScoreBug_System_Drawings.pdf   all 9 sheets, 17 x 11 in, with title blocks
   png\\  and  svg\\                each sheet on its own (SVG scales without blur)
 
   SB-SYS-001  How ScoreBug works (plain-language functional schematic)
@@ -44,18 +45,21 @@ Start here: 01_Documents\\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PD
   SB-SYS-006  Data model
   SB-SYS-007  Screen logic (flow chart)
   SB-SYS-008  Error handling (flow chart)
+  SB-SYS-009  Scoring animation (flow chart)
 
 03_Images
   screenshots\\  version 2 screens drawn from made-up games, with letter badges in place
                 of team logos. 00_before_v1_bar.png is version 1.
 
-Verification: {CFG['tests']} automated tests. Not tested: a real live game, 125 to 200% scaling on
-real screens, more than one monitor, removing a monitor, a full disk, sleep and resume.
+Verification: {CFG['tests']} automated tests, and live scores checked against ESPN in an NBA and a college
+football game on 23 December 2026. Not yet seen live: the full-screen scoring animation,
+close-game alerts, NHL and World Juniors. Not tested: 150 to 200% scaling on real screens,
+removing a monitor, full-screen programs, a full disk, sleep and resume.
 
 Who made this: Jake (product owner and project lead) with Claude (Anthropic) as AI coworker.
-Requirements by Jake; decisions by Claude under his instruction; code by Claude.
-Claude also wrote the tests, drawings and documents. Jake has not yet tried or approved
-version 2. Each decision is in docs\\03_Decision_Log.md and Jake can reverse any of them.
+Requirements by Jake; design decisions by both, each logged; code by Claude.
+Claude also wrote the tests, drawings and documents. Jake tested version 2
+during live games and approved it. Each decision is in docs\\03_Decision_Log.md and Jake can reverse any of them.
 Drawings are marked "Drawn: Claude (AI), Approved: {CFG['approved']}".
 
 Professional status: Jake is not yet a licensed engineer (P.Eng.). ScoreBug is a personal

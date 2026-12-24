@@ -17,7 +17,7 @@ ScoreBug is Jake's Windows desktop overlay that shows live scores the way a spor
 
 ## How to work on the app
 1. The data side (`model`, `leagues`, `espn`, `service`, `logos`, `settings`, `demo`) never imports Qt.
-2. Test: `.venv\Scripts\python -m pytest`. No test uses the network.
+2. Test: `.venv\Scripts\python -m pytest`. No test uses the network. Tests run on this PC only: no GitHub Actions (D-021).
 3. Look at it: `.venv\Scripts\python tools\render_shots.py <folder>` draws every state to images. `ScoreBug.cmd --demo` runs it with made-up live games.
 4. A fault that is found becomes a test.
 5. Record decisions in the decision log: options, reasons, who decided.
@@ -26,4 +26,6 @@ ScoreBug is Jake's Windows desktop overlay that shows live scores the way a spor
 ## Rules
 - The repository is public: no real names of other people, keys, private paths beyond those above, or team logos.
 - No ESPN logo or name in the interface.
+- No sound unless the user switches the horn on (D-022).
+- The API-Sports key stays encrypted on the PC. Never print it, ask for it or put it in the repository.
 - Jake is not a licensed engineer and is never given that title. Claude is credited as AI coworker.
