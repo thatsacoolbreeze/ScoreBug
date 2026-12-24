@@ -1,39 +1,79 @@
-# ScoreBug
+<p align="center">
+  <img src="docs/images/hero.png" alt="ScoreBug: four score bugs above the bottom line of NFL games" width="100%">
+</p>
 
-Live scores on your Windows desktop, styled like a sports broadcast.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-2.1.0-2D6A4F" alt="Version 2.1.0">
+  <img src="https://img.shields.io/badge/platform-Windows-1F4E9E" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/python-3.11%2B-C98A1B" alt="Python 3.11 or newer">
+  <img src="https://img.shields.io/badge/display-Qt%20%28PySide6%29-4F5E55" alt="Display: Qt, PySide6">
+</p>
 
-![The bottom line, showing NFL games](Deliverables/03_Images/screenshots/01_bar_nfl.png)
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="Deliverables/01_Documents/SB-DOC-001_ScoreBug_Engineering_Case_Study.pdf">Case study</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-![The score bug, for one game](Deliverables/03_Images/screenshots/20_bug_football.png)
+ScoreBug puts today's games on your Windows desktop. A thin **bottom line** pages through every league you follow, and a floating **score bug** shows the clock, the situation and the score of any game you click.
 
-*Screenshots use made-up games and letter badges. The app shows real games with team logos.*
+*Pictures on this page use made-up games and letter badges. The app shows real games with team logos.*
 
-## Start it
+## Get started
 
-1. Install [Python](https://www.python.org/downloads/) 3.11 or newer, if you don't have it.
+You need Windows and [Python](https://www.python.org/downloads/) 3.11 or newer.
+
+1. Get the files: **Code > Download ZIP** and unzip it, or
+
+   ```powershell
+   git clone https://github.com/thatsacoolbreeze/ScoreBug.git
+   ```
+
 2. Double-click **`ScoreBug.cmd`**. The first start sets it up, which takes a minute or two.
 
-To try it with made-up live games:
+No games on right now? Try it with made-up live ones:
 
 ```powershell
 .\ScoreBug.cmd --demo
 ```
 
-## What it does
+## Features
 
-- **Bottom line:** a thin strip just above the taskbar that pages through today's games, league by league. It can scroll instead, or sit at the top.
-- **Keeps out of the way:** maximized windows stop at the bar, as they do at the taskbar. Settings can turn this off.
-- **Any screen:** pick one from the right-click menu.
-- **Score bug:** click a game for a floating panel with the clock, the situation and the score by period. Drag it anywhere. Up to four can be open side by side, in a row or two by two.
-- **Leagues:** NFL, NHL, NBA, MLB, college football and men's college basketball. Also the World Juniors, with a free key (see below).
-- **Live detail:** down and distance, possession, timeouts, red zone, bases, count and outs, power play.
-- **Score alerts:** the game lights up in the team's colour for a touchdown, goal or run.
-- **Close games:** the bar turns to any game that is close near the end and lights it up in gold.
-- **Your games stay in view:** games of your favourite teams, and any single game you follow, are pinned at the front of the bar beside a gold star. Their score bug opens by itself when they start.
-- **Scoring animation:** a goal, touchdown, field goal or run in one of your games flashes on the score bug at once. When ESPN says who scored, it crosses the screen in the team's colours for ten seconds. There is no sound unless you switch on the horn for your own teams in Settings. It never takes a click. Other games show it on the score bug only.
-- **My teams:** a card with each favourite's last result, next game, start time and channel.
-- **Players and scorers:** open the drawer under the score bug.
-- **Honest about old data:** if the feed stops, the last scores stay and are marked as delayed.
+### Every game along the edge of your screen
+
+![The bottom line showing NFL, NHL, NBA and MLB games](docs/images/bottom-line.png)
+
+- **Seven leagues:** NFL, NHL, NBA, MLB, college football, men's college basketball and the [World Juniors](#world-juniors).
+- **Live detail:** down and distance, possession, red zone, bases, count, outs and power play.
+- **Out of the way:** maximized windows stop at the bar, as they do at the taskbar. Put it at the top or bottom of any screen.
+
+### A score bug for the games you care about
+
+![Two score bugs with players and scoring open](Deliverables/03_Images/screenshots/23_players_and_scorers.png)
+
+- Click a game to open its score bug, and drag it anywhere. Up to four line up in a row or two by two.
+- Open the drawer for the score by period, the best players and who scored.
+
+### Scoring animation
+
+![A touchdown animation crossing the screen above the bottom line](docs/images/scoring.gif)
+
+- A score in a game you follow flashes at once, then crosses the screen in the team's colours when ESPN names the scorer. It stays for ten seconds (shortened here) and never takes a click.
+- Other games show it on the score bug only. There is no sound unless you switch it on.
+
+### Your teams first
+
+<p align="center">
+  <img src="Deliverables/03_Images/screenshots/26_my_teams.png" alt="The My teams card with each team's last result and next game" width="520">
+</p>
+
+- Favourite teams, and any single game you follow, stay pinned at the front of the bar.
+- **My teams** shows each favourite's last result, next game and channel.
+- When any game is close near the end, the bar turns to it and lights it up in gold.
+- If the feed stops, the last scores stay up and are clearly marked as delayed.
 
 ## Controls
 
@@ -43,13 +83,17 @@ To try it with made-up live games:
 | Move the mouse over the bar | Show the buttons and hold the page, until the mouse has not moved for 15 seconds |
 | Scroll the wheel over the bar | Change page |
 | Right-click a game | Follow it, or stop following it |
-| Click the gold star, or right-click > My teams | See your teams' last and next games |
+| Click the gold star | See your teams' last and next games |
 | Click the arrow on the score bug | See the periods, players and scorers |
 | Right-click the bar, the score bug or the tray icon | My teams, Settings, Pause, Day, Screen, Score bugs, Refresh now, Hide, Quit |
 
 Settings and saved scores are kept in `%LOCALAPPDATA%\ScoreBug`.
 
-## World Juniors
+<a id="world-juniors"></a>
+<details>
+<summary><b>Setting up the World Juniors</b> (needs a free key)</summary>
+
+<br>
 
 ESPN does not carry this tournament, so its scores come from [API-Sports](https://api-sports.io/), which needs your own free key. Save the key with this line in PowerShell. It is encrypted for your Windows account and stays out of this folder:
 
@@ -59,13 +103,26 @@ New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\ScoreBug" | Out-Null; Rea
 
 Then switch on World Juniors in Settings. The free plan allows 100 requests a day, so most of them are spent on your favourite team's games.
 
-## Limits
+</details>
 
-- Scores come from an ESPN web address with no published terms or guarantee for this use. It can change or stop at any time.
-- Scores lag the live event: ESPN's own delay, plus up to 15 seconds.
-- Unofficial personal project, not connected with ESPN or any league. Team names and logos belong to their owners.
+## How it works
 
-## For development
+[![Plain-language schematic of ScoreBug: ask, tidy up, decide, show](Deliverables/02_System_Drawings/png/SB-SYS-001_how_it_works.png)](Deliverables/02_System_Drawings/ScoreBug_System_Drawings.pdf)
+
+Fetching, reading and deciding are plain Python with no display code. The display is Qt. Each league refreshes on its own timer: every 15 seconds while a game is live, and much less often when nothing is on.
+
+| Read | For |
+|---|---|
+| [Case study](Deliverables/01_Documents/SB-DOC-001_ScoreBug_Engineering_Case_Study.pdf) | The problem, the decisions and the results, in 10 pages |
+| [System drawings](Deliverables/02_System_Drawings/ScoreBug_System_Drawings.pdf) | Nine drawings and flow charts |
+| [Screenshot book](Deliverables/01_Documents/SB-DOC-004_ScoreBug_Screenshots.pdf) | Every screen and state |
+| [Design specification](docs/02_ScoreBug_Design_Spec.md) | How it looks, behaves and is built |
+| [Decision log](docs/03_Decision_Log.md) | What was decided, what else was considered, and why |
+| [Status](docs/04_Status_and_Next_Steps.md) | What has been checked in live games, and what has not |
+
+## Development
+
+After the first start, from the project folder:
 
 ```powershell
 .venv\Scripts\python -m pip install -r requirements-dev.txt
@@ -75,17 +132,27 @@ Then switch on World Juniors in Settings. The free plan allows 100 requests a da
 .venv\Scripts\python -m pytest
 ```
 
+There are 396 automated tests, and none of them uses the network.
+
 | Folder | What is in it |
 |---|---|
-| `scorebug/` | The app |
-| `tests/` | Automated tests. None of them uses the network. |
-| `tools/` | Screenshot maker, and the document and drawing kit |
-| `docs/` | Design specification, decision log, status, project rules |
-| `Deliverables/` | Case study, drawings and flow charts, screenshots |
-| `legacy/` | Version 1, kept for reference |
+| [`scorebug/`](scorebug) | The app |
+| [`tests/`](tests) | Automated tests |
+| [`docs/`](docs) | Specification, decisions, status and the pictures on this page |
+| [`Deliverables/`](Deliverables) | Case study, drawings and screenshots |
+| [`tools/`](tools) | Screenshot maker, and the document and drawing kit |
+| [`legacy/`](legacy) | Version 1, kept for reference |
 
-Start with [the design specification](docs/02_ScoreBug_Design_Spec.md) and [the decision log](docs/03_Decision_Log.md).
+## Limits
+
+- Scores come from an ESPN web address with no published terms or guarantee for this use. It can change or stop at any time.
+- Scores lag the live event: ESPN's own delay, plus up to 15 seconds.
+- Some parts have not been seen in a live game yet, including NHL, the World Juniors and the full-screen animation. The [status page](docs/04_Status_and_Next_Steps.md) keeps the list.
 
 ## Credits
 
-Jake (product owner and project lead), with Claude (Anthropic) as AI coworker. Claude wrote the code, tests and drafts. Jake set the requirements. Font: Barlow Condensed, under the SIL Open Font License.
+**Jake**, product owner and project lead, set the requirements, made decisions and tested it in live games. **Claude** (Anthropic), AI coworker, wrote the code, tests and drafts.
+
+Font: Barlow Condensed, under the [SIL Open Font License](scorebug/assets/fonts/OFL.txt).
+
+ScoreBug is an unofficial personal project, not connected with ESPN or any league. Team names and logos belong to their owners.

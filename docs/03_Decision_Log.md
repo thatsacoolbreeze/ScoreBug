@@ -4,6 +4,7 @@ One entry for each decision that shapes the product: what was decided, what else
 
 | No. | Date | Decision | Options considered | Why | Decided by | Status |
 |---|---|---|---|---|---|---|
+| D-024 | 24 Dec 2026 | New front page on GitHub: lead with pictures drawn by the app itself, then install steps; add a changelog and a documents index. No license chosen yet. | Leave it as text; photograph a real screen | Jake wants it to look like a professional repository. Pictures from the demo games show no team logos. A license is for Jake to choose. | Jake asked; Claude chose the layout | In use; license open |
 | D-023 | 23 Dec 2026 | Number this build 2.1.0 and issue the documents and drawings again as revision B | Leave them at revision A until the hockey games on 26 December | Jake asked for the documents to be brought up to date. Revision A said Jake had not tried the program. It is kept in `Deliverables\_superseded_2026-12-23\`. | Jake asked; Claude chose the number | Done |
 | D-022 | 23 Dec 2026 | No sound: the horn is off unless switched on | Horn on for favourite teams | Jake wants only the visuals. | Jake | In use |
 | D-021 | 23 Dec 2026 | No GitHub Actions; all tests run on the PC before each push | Automatic tests on every push | Jake asked for it to stop. | Jake | In use |

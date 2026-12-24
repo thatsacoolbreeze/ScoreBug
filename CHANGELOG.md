@@ -1,0 +1,31 @@
+# Changelog
+
+## 2.1.0 (23 December 2026)
+
+**Added**
+- Favourite teams and followed games, pinned at the front of the bar.
+- My teams card: last result, next game and channel.
+- Scoring animation across the screen, with the scorer's name.
+- Players and scorers in the score bug's drawer.
+- Up to four score bugs at once, in a row or two by two.
+- Close-game alerts.
+- World Juniors, from a second score source with your own free key.
+- Screen menu, to move the bar to any screen.
+
+**Changed**
+- Maximized windows now stop at the bar instead of being covered by it.
+- A mouse left lying on the bar no longer holds the page for good.
+- No sound unless it is switched on.
+
+## 2.0.0 (23 December 2026)
+
+Rebuilt from the start.
+
+- New bottom line and score bug, drawn with Qt.
+- Each league refreshes on its own timer, so scores no longer stop updating.
+- NBA, live situation, settings that are saved, and a demo mode.
+- Old scores are kept and marked as delayed when the feed fails.
+
+## 1 (September 2026)
+
+First version, with Tkinter, HTML and PowerShell copies. Kept in [`legacy/`](legacy).
