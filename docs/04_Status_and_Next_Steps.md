@@ -34,7 +34,7 @@
 1. **25 December:** check that API-Sports lists the first World Juniors games. The free plan answers for yesterday, today and tomorrow only.
 2. **26 December:** watch the first live World Juniors and NHL games: clock, power play, score alerts and the animation. Look at the `timer` values in the log.
 3. Fix what those find, with a test for each fault.
-4. Jake confirms the project code SB (D-010).
+4. At the next revision of the case study, drop its last next step: Jake confirmed the project code SB on 24 December 2026 (D-010).
 
 ## Ideas, not started
 
