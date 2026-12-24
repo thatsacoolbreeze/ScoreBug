@@ -21,8 +21,7 @@ y, m, d = map(int, CFG['date'].split('-'))
 month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]
 text = f"""SCOREBUG - ENGINEERING PORTFOLIO DELIVERABLES
 Issued {d} {month} {y}. Revision {CFG['rev']}, build {CFG['build']}. Jake approved the program;
-Jake approved the drawings on 24 December 2026. Jake's review of the case study and the
-screenshot book is pending. Revision A is in _superseded_2026-12-23.
+Jake approved the drawings and documents on 24 December 2026. Revision A is in _superseded_2026-12-23.
 =============================================
 
 Start here: 01_Documents\\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PDF).

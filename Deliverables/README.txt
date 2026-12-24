@@ -1,7 +1,6 @@
 ﻿SCOREBUG - ENGINEERING PORTFOLIO DELIVERABLES
 Issued 23 December 2026. Revision B, build 2.1.0. Jake approved the program;
-Jake approved the drawings on 24 December 2026. Jake's review of the case study and the
-screenshot book is pending. Revision A is in _superseded_2026-12-23.
+Jake approved the drawings and documents on 24 December 2026. Revision A is in _superseded_2026-12-23.
 =============================================
 
 Start here: 01_Documents\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PDF).

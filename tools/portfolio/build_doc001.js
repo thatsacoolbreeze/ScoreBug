@@ -145,7 +145,7 @@ const body = [
   N('See the scoring animation and the close-game alert play on a real score.'),
   N('Try 150% scaling or more, sleep and resume, and full-screen programs.'),
   N('Leave it running for several hours and record memory use.'),
-  N('Jake reviews this document set and confirms the project code SB.'),
+  N('Jake confirms the project code SB.'),
 ];
 makeDoc({ file: `${no}_ScoreBug_Engineering_Case_Study.docx`, docNo: no, title: 'Engineering case study',
   coverOpts: { subtitle: 'Rebuilding a live score overlay for the Windows desktop so that it works', hero: img('cs_bar') }, body });
