@@ -1,9 +1,7 @@
-# ScoreBug: automatic tests on every push. No secrets and no calls to ESPN.
+# ScoreBug: switched off on 23 Dec 2026 at Jake's request. Tests run on the PC before each push.
+# Nothing starts this by itself; it can only be started by hand.
 name: Tests
 on:
-  push:
-    paths-ignore: ["docs/**", "Deliverables/**", "**.md"]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
