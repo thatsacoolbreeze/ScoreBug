@@ -41,6 +41,12 @@ No games on right now? Try it with made-up live ones:
 .\ScoreBug.cmd --demo
 ```
 
+## See it in 30 seconds
+
+[![Watch the demo video: a touchdown crosses the screen](docs/images/demo-video.png)](docs/demo.mp4)
+
+Made-up games and players, no sound. Press the picture to play it on GitHub.
+
 ## Features
 
 ### Every game along the edge of your screen
@@ -64,6 +70,11 @@ No games on right now? Try it with made-up live ones:
 
 - A score in a game you follow flashes at once, then crosses the screen in the team's colours when ESPN names the scorer. It stays for ten seconds (shortened here) and never takes a click.
 - Other games show it on the score bug only. There is no sound unless you switch it on.
+
+### Replay a finished game
+
+- Right-click the bar, choose **Replay** and pick a finished NHL, NFL, NBA or college game. It plays in its own score bug at 10, 30 or 60 times speed, marked REPLAY, with the scoring animations. The bar keeps showing live scores.
+- Games of your teams are also recorded on your PC while ScoreBug runs, so you can replay those of any league later. The newest 30 are kept.
 
 ### Your teams first
 
