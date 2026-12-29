@@ -5,6 +5,8 @@
 **Added**
 - Replay mode, for finished games and for recordings of your own teams' games.
 - World Juniors goals name the scorer and the assists, in the animation and in the drawer.
+- The minute of a World Juniors game, and close-game alerts for it.
+- A setup file that needs no Python.
 - A 30-second demo video, and the MIT License.
 
 **Changed**

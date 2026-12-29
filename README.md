@@ -25,7 +25,9 @@ ScoreBug puts today's games on your Windows desktop. A thin **bottom line** page
 
 ## Get started
 
-You need Windows and [Python](https://www.python.org/downloads/) 3.11 or newer.
+**Easiest:** download **`ScoreBug-…-Setup.exe`** from the [latest release](https://github.com/thatsacoolbreeze/ScoreBug/releases/latest) and open it. It needs 64-bit Windows 10 or 11, and nothing else. The file is not signed, so Windows may warn about an unknown publisher: choose **More info**, then **Run anyway**. Remove it under Settings > Apps.
+
+**From the source,** with [Python](https://www.python.org/downloads/) 3.11 or newer:
 
 1. Get the files: **Code > Download ZIP** and unzip it, or
 
@@ -152,7 +154,7 @@ There are 396 automated tests, and none of them uses the network.
 | [`tests/`](tests) | Automated tests |
 | [`docs/`](docs) | Specification, decisions, status and the pictures on this page |
 | [`Deliverables/`](Deliverables) | Case study, drawings and screenshots |
-| [`tools/`](tools) | Screenshot maker, and the document and drawing kit |
+| [`tools/`](tools) | Screenshot, video and installer makers, and the document and drawing kit |
 | [`legacy/`](legacy) | Version 1, kept for reference |
 
 ## Limits
