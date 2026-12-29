@@ -152,7 +152,8 @@ class BugGroup(QObject):
     # -------------------------------------------------------------- for all of them
     def apply_snapshot(self, snapshot: Snapshot, alerts: bool = True) -> None:
         for bug in self:
-            bug.apply_snapshot(snapshot, alerts)
+            if not bug.game.replay:         # a replay is fed by the Replayer
+                bug.apply_snapshot(snapshot, alerts)
 
     def play_splash(self, event: ScoreEvent) -> None:
         if bug := self.find(event.game.key):

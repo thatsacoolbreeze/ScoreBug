@@ -42,6 +42,7 @@ class Settings:
     splash: bool = True            # scoring animation in my teams' games, and on the bug
     horn: bool = False             # with a horn when one of my teams scores
     reserve_space: bool = True     # keep maximized windows clear of the bar
+    replay_speed: int = 30         # 10, 30 or 60 times
     day: str = "today"             # "today" | "yesterday" | "tomorrow"; never saved
     bug_pos: list[int] | None = None
 
@@ -126,6 +127,8 @@ def validate(raw: dict) -> Settings:
                  "close_alerts", "auto_open", "splash", "horn"):
         if isinstance(raw.get(name), bool):
             setattr(out, name, raw[name])
+    if raw.get("replay_speed") in (10, 30, 60):
+        out.replay_speed = int(raw["replay_speed"])
     pos = raw.get("bug_pos")
     if isinstance(pos, (list, tuple)) and len(pos) == 2:
         numbers = [_number(p) for p in pos]

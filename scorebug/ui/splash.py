@@ -105,6 +105,8 @@ class Splash:
     def _paint_words(self, p: QPainter, team, game: Game, ctx: paint.Ctx) -> None:
         w, h = self.w, self.h
         name = (team.full_name or team.name).upper()
+        if game.replay:
+            name = f"REPLAY   •   {name}"
         score = f"{game.away.abbr} {game.away_score}   {game.home.abbr} {game.home_score}"
         if status := paint.status_words(game):
             score += f"   •   {status}"

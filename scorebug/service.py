@@ -83,6 +83,8 @@ def score_events(league: League, before: dict[str, Game], games: Iterable[Game])
             continue
         if league.sport == "basketball":  # a score every few seconds is not news
             continue
+        if league.sport == "hockey" and game.status in ("SO", "FINAL/SO"):
+            continue                    # the goal added for winning a shootout has no scorer
         for side in ("away", "home"):
             was, now = getattr(old, f"{side}_score"), getattr(game, f"{side}_score")
             if was is None or now is None or now <= was:

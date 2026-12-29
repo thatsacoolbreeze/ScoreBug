@@ -347,7 +347,8 @@ class SettingsDialog(QDialog):
                 self.monitor.addItem(label, name)
             self.monitor.setCurrentIndex(self.monitor.findData(settings.monitor))
         self._base = replace(self._base, bug_pos=settings.bug_pos, monitor=settings.monitor,
-                             followed=list(settings.followed), bug_layout=settings.bug_layout)
+                             followed=list(settings.followed), bug_layout=settings.bug_layout,
+                             replay_speed=settings.replay_speed)
         self.day.setCurrentIndex(self.day.findData(settings.day))
 
     def apply(self) -> None:

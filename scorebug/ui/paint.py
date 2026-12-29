@@ -987,6 +987,10 @@ def _paint_centre(p: QPainter, rect: QRectF, game: Game, ctx: Ctx, drawer: bool,
             outs_dots(p, cx + u(14), u(65), u(4), sit.outs or 0, u(3))
         elif live and not stale:          # a power play is shown on the team's panel
             line(58, channel, "semibold", 16, theme.DIM)
+    if game.replay:
+        strip = QRectF(rect.left(), rect.top(), rect.width(), u(13))
+        p.fillRect(strip, qc(theme.GOLD))
+        draw_text(p, strip, "REPLAY", ctx.font("bold", 12, 2.2), theme.INK, ctx, "center")
     if stale:
         pill(p, cx, u(72), "DELAYED", ctx.font("bold", 13, 0.8), theme.INK, theme.GOLD, ctx,
              w, u(15))

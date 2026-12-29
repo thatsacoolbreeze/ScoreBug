@@ -72,6 +72,7 @@ class Game:
     headline: str = ""              # one-line recap for finals
     odds: str = ""                  # "HOU -7  O/U 36.5", shown only if switched on
     situation: Situation = field(default_factory=Situation)
+    replay: bool = False            # a finished game being played back, never live
 
     @property
     def key(self) -> str:

@@ -13,13 +13,14 @@ import threading
 import time
 import traceback
 from datetime import date, timedelta
+from pathlib import Path
 
 from PySide6.QtCore import QLockFile, QObject, QPoint, QPointF, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 
-from . import apisports, details, teams
+from . import apisports, details, replay, teams
 from . import settings as settings_io
 from .closegames import CloseWatch
 from .leagues import LEAGUES
@@ -32,12 +33,14 @@ from .ui.appbar import ReservedStrip
 from .ui.bar import BarModel, BarWidget, keep_on_top, score_taken_back
 from .ui.bugs import BugGroup
 from .ui.myteams import TeamsWindow
+from .ui.replayer import Replayer
 from .ui.settings_dialog import SettingsDialog, screen_choices
 from .ui.splash import SplashWindow
 from .ui.tray import OverlayMenu, Tray, app_icon
 
 log = logging.getLogger("scorebug")
 TEAM_EVERY, DETAILS_EVERY = 15 * 60, 45     # seconds before asking ESPN again
+REPLAYS_LISTED = 12
 
 
 def day_value(day: str, today: date | None = None) -> date | None:
@@ -151,6 +154,8 @@ class Controller(QObject):
         self.splash = SplashWindow(self._bug_ctx)
         self.teams = TeamsWindow(self._bug_ctx, lambda: (self._areas()[0],
                                                          self.settings.edge == "top"))
+        self.replay_fetch = lambda game: replay.rebuild(replay.ask_summary(game), game)
+        self._wanted_replay = ""
         self.team_fetch = self.detail_fetch = None      # set by build(); None asks nobody
         self._lookup = Lookup(self.answered.emit)
         self._scorers = ScorerWatch(self._show_score)
@@ -161,7 +166,11 @@ class Controller(QObject):
         self._asked: dict[object, tuple[float, object]] = {}    # when, and the game's state then
         self.menu = OverlayMenu(lambda: (self.paused, self.settings.day, self.hidden,
                                          self.settings.bug_layout),
-                                self._screen_menu)
+                                self._screen_menu, self._replay_menu)
+        self.recorder: replay.Recorder | None = None    # set by build(); the demo has none
+        self.replayer = Replayer(self.bugs, self._replay_score, lambda: self.splash.isVisible(),
+                                 self)
+        self.replayer.speed = settings.replay_speed
         self.tray = Tray(self.menu, self) if tray else None
 
         self.snapshot_ready.connect(self.on_snapshot, Qt.ConnectionType.QueuedConnection)
@@ -187,6 +196,9 @@ class Controller(QObject):
         self.menu.follow_toggled.connect(self.toggle_follow)
         self.menu.refresh_requested.connect(self.refresh_now)
         self.menu.visibility_toggled.connect(lambda: self.set_hidden(not self.hidden))
+        self.menu.replay_requested.connect(self.start_replay)
+        self.menu.replay_stopped.connect(self.stop_replay)
+        self.menu.speed_chosen.connect(self.set_replay_speed)
         self.menu.quit_requested.connect(self.quit)
 
         self._set_focus()
@@ -244,7 +256,7 @@ class Controller(QObject):
         self._stopped = True
         for timer in (self._scorer_timer, self._topmost, self._housekeeping, self._placer):
             timer.stop()
-        for step in (self.feed.stop, getattr(self.logo_store, "close", None),
+        for step in (self.replayer.stop, self.feed.stop, getattr(self.logo_store, "close", None),
                      self._lookup.close, self.splash.stop, splash.silence, self.teams.hide,
                      self._server.close if self._server else None,
                      self.tray.hide if self.tray else None,
@@ -266,6 +278,8 @@ class Controller(QObject):
         if close and self.settings.close_alerts:
             snapshot = dataclasses.replace(snapshot, events=snapshot.events + close)
         self._snapshot = snapshot
+        if self.recorder and self.settings.day == "today":
+            self.recorder.note(snapshot, self.model.mine)
         self.bar.apply_snapshot(snapshot)
         self.bugs.apply_snapshot(snapshot, self.settings.score_alerts)
         if self.dialog:
@@ -310,6 +324,53 @@ class Controller(QObject):
         self._scorers.held.clear()
         self._scorer_timer.stop()
         self.splash.stop()
+
+    # -------------------------------------------------------------- replay
+    def _replay_menu(self):
+        """What the Replay menu offers: my games first, then the rest, then recordings."""
+        done = [g for g in (self._snapshot.games if self._snapshot else ()) if replay.can_rebuild(g)]
+        done.sort(key=lambda g: not is_favourite(g, self.model.mine))
+        finished = [(f"{g.away.abbr} {g.away_score}  {g.home.abbr} {g.home_score}", g.key)
+                    for g in done[:REPLAYS_LISTED]]
+        files = replay.recordings(self.recorder.folder)[:REPLAYS_LISTED] if self.recorder else []
+        recorded = [(name, str(path)) for path in files if (name := replay.title(path))]
+        return finished, recorded, self.settings.replay_speed, bool(self.replayer.key)
+
+    def start_replay(self, what: str) -> None:
+        """Fetch a finished game by its key, or read a recording by its path."""
+        game = self.model.games.get(what)
+        self._wanted_replay = what
+        self._lookup.ask(("replay", what), (lambda: self.replay_fetch(game)) if game
+                         else (lambda: replay.load(Path(what))))
+
+    def _replay_ready(self, what: str, found) -> None:
+        if what != self._wanted_replay:
+            return
+        self._wanted_replay = ""
+        if found is None:
+            if self.tray:
+                self.tray.icon.showMessage("ScoreBug", "That game could not be loaded for a replay.")
+            return
+        if self.hidden:
+            self.set_hidden(False)
+        self.replayer.play(found)
+
+    def stop_replay(self) -> None:
+        if key := self.replayer.key:
+            self.splash.drop(lambda e: e.game.key == key)
+            self.replayer.stop()
+
+    def set_replay_speed(self, speed: int) -> None:
+        self.settings = dataclasses.replace(self.settings, replay_speed=speed)
+        self.model.settings = self.settings
+        self.replayer.speed = speed
+        self._save()
+        if self.dialog:
+            self.dialog.rebase(self.settings)
+
+    def _replay_score(self, event: ScoreEvent, line: str) -> None:
+        if self.settings.splash and splash.deserves_splash(event):
+            self.splash.play(event, self._bug_screen(), False, line)
 
     def _mine_scored(self, event: ScoreEvent) -> bool:
         team = splash.scorer(event)
@@ -417,6 +478,9 @@ class Controller(QObject):
             self._asked[key] = time.monotonic(), mark
 
     def _on_answer(self, key, value) -> None:
+        if isinstance(key, tuple) and key[0] == "replay":
+            self._replay_ready(key[1], value)
+            return
         if isinstance(key, tuple):
             if value is not None:
                 self._scorers.learn(key[1], value)
@@ -746,6 +810,7 @@ def build(settings, *, demo: bool, screen: str = "", tray: bool = True) -> Contr
         controller.team_fetch, controller.detail_fetch = teams.fetch_card, details.fetch_details
         store = _logo_store(controller.logo_ready)
         controller.logo_store = controller.logos.store = store
+        controller.recorder = replay.Recorder(settings_io.data_dir() / "recordings")
     return controller
 
 

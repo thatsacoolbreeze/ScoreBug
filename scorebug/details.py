@@ -49,7 +49,7 @@ class Details:
 
 def available(game: Game) -> bool:
     league = LEAGUES.get(game.league)
-    return league is not None and league.source == "espn"
+    return league is not None and league.source == "espn" and not game.replay
 
 
 def fetch_details(game: Game) -> Details:
@@ -62,7 +62,7 @@ def fetch_details(game: Game) -> Details:
     return parse_details(espn.read_json(request, 10)[0], game)
 
 
-def parse_details(data: dict, game: Game) -> Details:
+def parse_details(data: dict, game: Game, shown: int = SHOWN) -> Details:
     league = LEAGUES[game.league]
     sides = {game.away.id: "away", game.home.id: "home"}
     leaders: dict[str, tuple[Leader, ...]] = {"away": (), "home": ()}
@@ -73,8 +73,8 @@ def parse_details(data: dict, game: Game) -> Details:
         if side:
             leaders[side] = (find or _leaders)(block)
     plays = [] if league.sport == "basketball" else _scoring(data, league, sides)
-    return Details(leaders["away"], leaders["home"], tuple(plays[::-1][:SHOWN]),
-                   max(0, len(plays) - SHOWN))
+    return Details(leaders["away"], leaders["home"], tuple(plays[::-1][:shown]),
+                   max(0, len(plays) - shown))
 
 
 def _name(athlete) -> str:

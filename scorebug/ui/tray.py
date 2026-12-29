@@ -5,6 +5,7 @@ from PySide6.QtCore import QObject, QRectF, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
+from ..replay import SPEEDS
 from . import theme
 
 MENU_STYLE = f"""
@@ -54,17 +55,22 @@ class OverlayMenu(QMenu):
     visibility_toggled = Signal()
     layout_chosen = Signal(str)
     close_bugs_requested = Signal()
+    replay_requested = Signal(str)      # a finished game's key, or a recording's path
+    replay_stopped = Signal()
+    speed_chosen = Signal(int)
     quit_requested = Signal()
 
-    def __init__(self, state, screens, parent=None):
+    def __init__(self, state, screens, replays=None, parent=None):
         """Both are read as the menu opens.
 
         ``state()`` returns (paused, day, hidden, layout of the score bugs); ``screens()`` returns the
-        (label, name) choices and the name of the one in use.
+        (label, name) choices and the name of the one in use. ``replays()`` returns the games
+        that can be replayed as (label, key or path), the speed, and whether one is playing.
         """
         super().__init__(parent)
         self._state = state
         self._screens = screens
+        self._replays = replays or (lambda: ([], [], 30, False))
         self.setStyleSheet(MENU_STYLE)
         self.target: tuple[str, str, bool] | None = None    # (key, name, followed) under the mouse
         self._follow_key = ""
@@ -102,6 +108,8 @@ class OverlayMenu(QMenu):
             self.shapes[key] = action
         self.bug_menu.addSeparator()
         self.bug_menu.addAction("Close all").triggered.connect(self.close_bugs_requested)
+        self.replay_menu = self.addMenu("Replay")
+        self.replay_menu.setStyleSheet(MENU_STYLE)
         self.addAction("Refresh now").triggered.connect(self.refresh_requested)
         self.addSeparator()
         self.hide_show = self.addAction("Hide")
@@ -112,6 +120,7 @@ class OverlayMenu(QMenu):
     def sync(self) -> None:
         paused, day, hidden, layout = self._state()
         self.shapes[layout].setChecked(True)
+        self._fill_replays()
         target, self.target = self.target, None     # the tray opens this menu with no game
         self.follow.setVisible(target is not None)
         if target:
@@ -132,6 +141,29 @@ class OverlayMenu(QMenu):
             action.setChecked(name == current)
             self._screen_group.addAction(action)
             action.triggered.connect(lambda _=False, n=name: self.screen_chosen.emit(n))
+
+
+    def _fill_replays(self) -> None:
+        menu = self.replay_menu
+        menu.clear()
+        finished, recorded, speed, playing = self._replays()
+        if playing:
+            menu.addAction("Stop the replay").triggered.connect(self.replay_stopped)
+            menu.addSeparator()
+        for heading, games in (("Finished games", finished), ("Recorded games", recorded)):
+            if games:
+                menu.addAction(heading).setEnabled(False)
+            for label, what in games:
+                menu.addAction(label).triggered.connect(
+                    lambda _=False, w=what: self.replay_requested.emit(w))
+        if not finished and not recorded:
+            menu.addAction("No finished games yet").setEnabled(False)
+        menu.addSeparator()
+        for each in SPEEDS:
+            action = menu.addAction(f"{each}× speed")
+            action.setCheckable(True)
+            action.setChecked(each == speed)
+            action.triggered.connect(lambda _=False, s=each: self.speed_chosen.emit(s))
 
 
 class Tray(QObject):
