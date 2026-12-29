@@ -1,0 +1,16 @@
+ScoreBug is under the MIT License (LICENSE.txt). It comes with these, unchanged:
+
+Qt 6 and Qt for Python (PySide6, Shiboken6), (C) The Qt Company Ltd. and contributors
+    GNU Lesser General Public License, version 3 (LGPL-3.0.txt and GPL-3.0.txt)
+    Source: https://code.qt.io and https://download.qt.io/official_releases/
+    They are separate DLL and PYD files in _internal\PySide6 and _internal\shiboken6,
+    which you may replace with your own build of the same version.
+
+Python, (C) Python Software Foundation
+    PSF License Version 2 (PYTHON.txt), which also covers the libraries inside it
+
+Barlow Condensed, (C) The Barlow Project Authors
+    SIL Open Font License 1.1 (OFL.txt)
+
+PyInstaller's starter, (C) PyInstaller Development Team
+    GPL 2 with an exception that allows any program to be packed with it

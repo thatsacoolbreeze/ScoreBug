@@ -19,3 +19,6 @@ desktop.ini
 
 # Copied from a private project: kept on this PC only
 docs/Portfolio_Design_Standard.md
+
+# Built installers go on the Releases page
+dist/

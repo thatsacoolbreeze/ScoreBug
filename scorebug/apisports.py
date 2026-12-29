@@ -198,6 +198,7 @@ def next_delay(games: Sequence[Game], failures: int, now: datetime,
 _LIVE = {"P1": 1, "P2": 2, "P3": 3, "OT": 4, "PT": 5}
 _FINAL = {"FT": "FINAL", "AOT": "FINAL/OT", "AP": "FINAL/SO", "AW": "FINAL"}
 _OFF = {"POST": "PPD", "CANC": "CANC", "ABD": "CANC", "INTR": "SUSP"}
+PERIOD_MINUTES = 20
 _PERIODS = ("first", "second", "third", "overtime", "penalties")
 
 
@@ -231,14 +232,17 @@ def _parse_game(raw: dict, league: League) -> Game:
         raise ValueError("game without an id")
     code = _text(_dict(raw.get("status")).get("short")).upper()
     away_line, home_line = _lines(_dict(raw.get("periods")))
-    period = _LIVE.get(code, 0)
+    period, clock = _LIVE.get(code, 0), ""
     if period or code == "BT":
         state = State.LIVE
         period = period or max(1, len(home_line))
         name = "SO" if period == 5 else "OT" if period == 4 else f"P{period}"
         status = f"END {name}" if code == "BT" else name
-        # whether this counts up or down is not known yet, so it is not shown
-        log.info("%s %s timer: %r", league.key, code, raw.get("timer"))
+        # whole minutes played in this period, seen live on 29 December 2026
+        minute = _int(raw.get("timer"), 0, PERIOD_MINUTES)
+        if minute is not None and code in ("P1", "P2", "P3", "OT"):
+            status += f" {minute}'"
+            clock = f"{PERIOD_MINUTES - minute}:00"
     elif code in _FINAL:
         state, status, period = State.FINAL, _FINAL[code], len(home_line)
     elif code in _OFF:
@@ -256,7 +260,7 @@ def _parse_game(raw: dict, league: League) -> Game:
         away=_team(_dict(teams.get("away"))), home=_team(_dict(teams.get("home"))),
         away_score=points["away"] if played else None,
         home_score=points["home"] if played else None,
-        status=status, period=period,
+        status=status, period=period, clock=clock,
         away_line=away_line if played else (), home_line=home_line if played else ())
 
 

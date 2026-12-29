@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from scorebug import apisports, details, espn, sources
+from scorebug.closegames import CLOSE, drama
 from scorebug.leagues import LEAGUES
 from scorebug.model import State
 from scorebug.service import ScoreService
@@ -54,6 +55,16 @@ def test_statuses(code, state, status):
     g = one(code=code)
     assert (g.state, g.status) == (state, status)
     assert (g.home_score is None) == (state in (State.PRE, State.OFF))
+
+
+def test_the_minute_counts_up():
+    late = one(code="P3", score=(2, 1), timer="15")
+    assert (late.status, late.clock, drama(late)) == ("P3 15'", "5:00", CLOSE)
+    assert not drama(one(code="P3", score=(2, 1), timer="14"))
+    assert not drama(one(code="P3", score=(3, 1), timer="19"))
+    for timer in (None, "", "x", "45", -1):
+        assert (one(code="P3", timer=timer).status, one(code="P3", timer=timer).clock) == ("P3", "")
+    assert one(code="BT", timer="20").status == "END P2"
 
 
 def test_odd_data_costs_one_game_at_most():
