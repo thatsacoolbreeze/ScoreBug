@@ -118,6 +118,17 @@ def test_other_games_leave_room_for_canada(monkeypatch):
     assert apisports.next_delay([other], 0, first, 7500) == apisports.OTHERS
 
 
+def test_a_canada_game_across_the_reset_does_not_starve_the_afternoon():
+    # 29 December 2026: Canada at 6 PM Eastern, one hour before the count starts again
+    first = datetime(2026, 12, 29, 18, 0, tzinfo=timezone.utc)
+    other = one(code="P1", start=first.isoformat())
+    other = replace(other, home=replace(other.home, abbr="CZE"))
+    canada = one(code="NS", game_id=2, start=(first + timedelta(hours=5)).isoformat())
+    spent, longest = play([other, canada], first, first + timedelta(minutes=160), 97)
+    assert longest < 6 and longest * 60 < WJC.stale_after
+    assert 97 - spent >= 25                 # for Canada's first hour
+
+
 def test_a_whole_day_of_games_stays_inside_the_limit():
     first = datetime(2026, 12, 26, 18, 0, tzinfo=timezone.utc)
     games = [one(code="P1", game_id=i, start=(first + timedelta(hours=2 * i)).isoformat())

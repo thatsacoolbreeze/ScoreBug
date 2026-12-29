@@ -155,7 +155,7 @@ The free plan allows 100 requests a day, counted from midnight UTC (7 PM Eastern
 | A favourite or followed game, first two periods | About 2 to 2.5 minutes |
 | The same, third period and overtime | 75 seconds |
 | Intermission | At least 4 minutes |
-| Other games | 2 to 20 minutes, by what is left |
+| Other games | 2 to 11 minutes, by what is left. Only the part of a favourite's game before midnight UTC is saved for |
 | No game on | When the next one starts, or 3 hours |
 
 About 20 requests are kept for the next afternoon. These are design figures from a simulated game, not yet from a real one. The game clock is not shown, because how the source counts it has not been seen yet; so there is no close-game alert either, only overtime. Scores count as delayed after 12 minutes.

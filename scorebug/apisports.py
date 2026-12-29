@@ -29,7 +29,7 @@ EASTERN = timezone(timedelta(hours=-5))     # the tournaments here are played in
 DAY_TURNS = timedelta(hours=4)              # late games still belong to the day before
 GAME_LENGTH = timedelta(hours=2, minutes=45)
 # seconds between requests
-FASTEST, OTHERS, SLOWEST, INTERMISSION = 20, 120, 20 * 60, 4 * 60
+FASTEST, OTHERS, SLOWEST, INTERMISSION = 20, 120, 11 * 60, 4 * 60     # slowest is under stale_after
 # requests kept back: always, for the next afternoon, and for my game later on
 SPARE, TOMORROW, TOMORROW_QUIET, MY_GAME = 3, 20, 40, 75
 THIRD_SHARE, LAST_PERIOD = 32, 75           # requests and pace for the third period
@@ -152,12 +152,15 @@ def next_delay(games: Sequence[Game], failures: int, now: datetime,
         return min([3 * 3600.0] + [seconds(g.start) + 20 for g in ahead])
 
     mine = [g for g in playing if is_favourite(g, focus)]
-    counted = mine or playing + ahead
+    my_later = [g for g in ahead if is_favourite(g, focus) and g.start < reset]
+    counted = mine or playing + [g for g in ahead if g not in my_later]
     busy = max((seconds(g.start + GAME_LENGTH) for g in counted if g.start), default=0.0)
     busy = max(1200.0, busy)
     keep = SPARE if busy >= to_reset else TOMORROW if mine else TOMORROW_QUIET
-    if not mine and any(is_favourite(g, focus) and g.start < reset for g in ahead):
-        keep = max(keep, MY_GAME)
+    if not mine and my_later:
+        # only the part of my game before the reset needs saving for
+        part = (reset - min(g.start for g in my_later)) / GAME_LENGTH
+        keep = max(SPARE, round(MY_GAME * min(1.0, part)))
     pace = min(busy, to_reset) / max(1, left - keep)
     if mine and busy < to_reset:            # my game gets its fastest updates at the end
         if any(g.period >= 3 for g in mine):
