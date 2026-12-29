@@ -14,23 +14,34 @@ FOR_ASSISTS = 20.0          # a goal may be posted before its assists, or have n
 EVERY = 5.0                 # seconds between looks
 
 
-def find_play(event: ScoreEvent, details: Details) -> ScoringPlay | None:
-    """The scoring play behind this event, or None if it is not posted yet."""
+def find_plays(event: ScoreEvent, details: Details) -> list[ScoringPlay]:
+    """The scoring plays behind this event, oldest first; none if they are not all posted.
+
+    There are several when a team scored twice between two updates.
+    """
     after = getattr(event.game, f"{event.side}_score")
     before = after - event.points
     # ESPN may count the extra point in with its touchdown
     most = after + (2 if LEAGUES[event.game.league].sport == "football" else 0)
+    found = []
     for play in details.scoring:
         away, dash, home = play.score.partition("-")
         if play.side == event.side and dash:
             total = int(away if event.side == "away" else home)
             if before < total <= most:
-                return play
-    return None
+                found.insert(0, play)
+    if LEAGUES[event.game.league].sport == "hockey":
+        return found if len(found) == event.points else []
+    return found[-1:]
 
 
-def story(play: ScoringPlay, sport: str) -> str:
+def story(plays: list[ScoringPlay], sport: str) -> str:
     """The line under GOAL or TOUCHDOWN."""
+    if not plays:
+        return ""
+    if len(plays) > 1:
+        return "   •   ".join(p.text.partition(" (")[0] for p in plays)
+    play = plays[0]
     if sport == "hockey":
         name, _, helpers = play.text.partition(" (")
         return f"{name}   •   ASSISTS  {helpers.rstrip(')')}" if helpers else name
@@ -58,14 +69,18 @@ class ScorerWatch:
     def games(self) -> list[Game]:
         return list({h.event.game.key: h.event.game for h in self.held}.values())
 
+    def unnamed(self, key: str) -> bool:
+        """Is a score of this game still without any scorer?"""
+        return any(h.event.game.key == key and h.found is None for h in self.held)
+
     def learn(self, key: str, details: Details) -> None:
         for held in [h for h in self.held if h.event.game.key == key]:
-            play = find_play(held.event, details)
-            if play is None:
+            plays = find_plays(held.event, details)
+            if not plays:
                 continue
             sport = LEAGUES[held.event.game.league].sport
-            held.line = story(play, sport)
-            if sport == "hockey" and "(" not in play.text:
+            held.line = story(plays, sport)
+            if sport == "hockey" and any("(" not in p.text for p in plays):
                 held.found = self.clock() if held.found is None else held.found
             else:
                 self._release(held)

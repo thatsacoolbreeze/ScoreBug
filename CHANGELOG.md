@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-- Added the MIT License.
+**Added**
+- Replay mode, for finished games and for recordings of your own teams' games.
+- World Juniors goals name the scorer and the assists, in the animation and in the drawer.
+- A 30-second demo video, and the MIT License.
+
+**Changed**
+- Games of your teams refresh every 8 seconds instead of 15.
+- Scores catch up at once when the PC wakes or comes back online.
+- A failed World Juniors request is tried again after 1 minute instead of 5.
+- Two goals between two updates are shown as "2 GOALS" with both scorers.
 
 ## 2.1.0 (23 December 2026)
 

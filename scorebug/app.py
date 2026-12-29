@@ -17,7 +17,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QLockFile, QObject, QPoint, QPointF, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtNetwork import QLocalServer, QLocalSocket
+from PySide6.QtNetwork import QLocalServer, QLocalSocket, QNetworkInformation
 from PySide6.QtWidgets import QApplication, QMessageBox, QSystemTrayIcon
 
 from . import apisports, details, replay, teams
@@ -40,6 +40,8 @@ from .ui.tray import OverlayMenu, Tray, app_icon
 
 log = logging.getLogger("scorebug")
 TEAM_EVERY, DETAILS_EVERY = 15 * 60, 45     # seconds before asking ESPN again
+SCARCE_EVERY, SCARCE_AGAIN = 60 * 60, 25    # the same for API-Sports; again while a goal waits
+ASLEEP = 60                                 # a longer gap between checks: the PC was asleep
 REPLAYS_LISTED = 12
 
 
@@ -224,6 +226,7 @@ class Controller(QObject):
         self._housekeeping.setInterval(15_000)
         self._housekeeping.timeout.connect(self.housekeeping)
 
+        self._checked = time.time()     # the wall clock, which goes on while the PC sleeps
         self._server: QLocalServer | None = None
 
     # -------------------------------------------------------------- life
@@ -236,6 +239,16 @@ class Controller(QObject):
         self._topmost.start()
         self._housekeeping.start()
         self.feed.start()
+        self._watch_network()
+
+    def _watch_network(self) -> None:
+        """Fetch as soon as Windows is online again, not when the next retry is due."""
+        if QNetworkInformation.loadDefaultBackend() and (net := QNetworkInformation.instance()):
+            net.reachabilityChanged.connect(self._network_changed)
+
+    def _network_changed(self, reach) -> None:
+        if reach == QNetworkInformation.Reachability.Online and not self._stopped:
+            self.feed.catch_up()
 
     def listen(self, name: str) -> None:
         self._server = QLocalServer(self)
@@ -316,7 +329,11 @@ class Controller(QObject):
         """Every few seconds while a score waits to hear who scored."""
         self._scorers.tick()
         for game in self._scorers.games():
-            self._lookup.ask(("details", game.key), lambda g=game: self.detail_fetch(g))
+            if details.scarce(game):
+                if self._scorers.unnamed(game.key):
+                    self._ask_details(game, SCARCE_AGAIN, (game.away_score, game.home_score))
+            else:
+                self._lookup.ask(("details", game.key), lambda g=game: self.detail_fetch(g))
         if not self._scorers.held:
             self._scorer_timer.stop()
 
@@ -468,11 +485,18 @@ class Controller(QObject):
                 self._want_game_details(bug.game)
 
     def _want_game_details(self, game: Game) -> None:
-        key = ("details", game.key)
+        if details.scarce(game):
+            self._ask_details(game, SCARCE_EVERY, (game.away_score, game.home_score))
+            return
         every = DETAILS_EVERY if game.state is State.LIVE else TEAM_EVERY
         mark = game.state, game.away_score, game.home_score
         if LEAGUES[game.league].sport == "basketball":
             mark = game.state                       # there is always a new score
+        self._ask_details(game, every, mark)
+
+    def _ask_details(self, game: Game, every: float, mark) -> None:
+        """Unless the same question was asked less than ``every`` seconds ago."""
+        key = ("details", game.key)
         if self._due(key, every, mark) \
                 and self._lookup.ask(key, lambda: self.detail_fetch(game)):
             self._asked[key] = time.monotonic(), mark
@@ -520,7 +544,11 @@ class Controller(QObject):
         self.feed.refresh_now()
 
     def housekeeping(self) -> None:
-        """Every few seconds: age the scores, and notice a new day."""
+        """Every few seconds: age the scores, and notice a new day or a PC that slept."""
+        before, self._checked = self._checked, time.time()
+        if self._checked - before > ASLEEP:
+            self.feed.catch_up()
+            self.place()
         if self.strip.lost():
             self.place()
         if self.model.refresh_delayed():

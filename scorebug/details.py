@@ -1,7 +1,8 @@
 """Who scored, and each team's best players, for the drawer of the score bug. No Qt.
 
 ESPN's game summary is a large answer (about 50 KB compressed), so it is only asked
-for while the drawer is open.
+for while the drawer is open, or while a goal waits for its scorer. API-Sports allows
+few requests, so its goals are asked for once a score has changed.
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
-from . import espn
+from . import apisports, espn
 from .espn import _dict, _int, _list, _text
 from .leagues import BASE, LEAGUES, League
 from .model import Game
@@ -49,17 +50,45 @@ class Details:
 
 def available(game: Game) -> bool:
     league = LEAGUES.get(game.league)
-    return league is not None and league.source == "espn" and not game.replay
+    return league is not None and not game.replay
+
+
+def scarce(game: Game) -> bool:
+    """Each question about this game uses up part of a small daily allowance."""
+    return LEAGUES[game.league].source == "apisports"
 
 
 def fetch_details(game: Game) -> Details:
     league = LEAGUES[game.league]
+    if scarce(game):
+        return goal_details(apisports.fetch_goals(game.id), game)
     query = urllib.parse.urlencode({"region": "us", "lang": "en", "event": game.id})
     request = urllib.request.Request(
         f"{BASE}/{league.path}/summary?{query}",
         headers={"User-Agent": espn.USER_AGENT, "Accept": "application/json",
                  "Accept-Encoding": "gzip"})
     return parse_details(espn.read_json(request, 10)[0], game)
+
+
+def goal_details(goals: list[dict], game: Game) -> Details:
+    """API-Sports lists the goals in order but without the score, so they are counted."""
+    sides = {game.away.id: "away", game.home.id: "home"}
+    count, plays = {"away": 0, "home": 0}, []
+    for goal in goals:
+        side = sides.get(_text(_dict(goal.get("team")).get("id")))
+        period = _text(goal.get("period"), 4).upper()
+        if not side or period in ("PT", "SO"):      # attempts in a shootout are not goals
+            continue
+        count[side] += 1
+        people = [[n for n in (_text(p, 40) for p in _list(goal.get(k))) if n]
+                  for k in ("players", "assists")]
+        if not people[0]:
+            continue                                # counted, but the scorer is not known yet
+        text = people[0][0] + (f" ({', '.join(people[1])})" if people[1] else "")
+        minute = _int(goal.get("minute"), 0, 200)
+        when = period if minute is None else f"{period} {minute}'"
+        plays.append(ScoringPlay(side, when, text, f"{count['away']}-{count['home']}"))
+    return Details(scoring=tuple(plays[::-1][:SHOWN]), more=max(0, len(plays) - SHOWN))
 
 
 def parse_details(data: dict, game: Game, shown: int = SHOWN) -> Details:

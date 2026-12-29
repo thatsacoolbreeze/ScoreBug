@@ -451,6 +451,8 @@ class DemoFeed:
     def refresh_now(self) -> None:
         self._wake.set()
 
+    catch_up = refresh_now
+
     def configure(self, *, leagues=None, day=None) -> None:
         if leagues is not None:
             self._leagues = [k for k in leagues if k in LEAGUES]

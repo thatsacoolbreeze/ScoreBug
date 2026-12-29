@@ -121,7 +121,7 @@ Then switch on World Juniors in Settings. The free plan allows 100 requests a da
 
 [![Plain-language schematic of ScoreBug: ask, tidy up, decide, show](Deliverables/02_System_Drawings/png/SB-SYS-001_how_it_works.png)](Deliverables/02_System_Drawings/ScoreBug_System_Drawings.pdf)
 
-Fetching, reading and deciding are plain Python with no display code. The display is Qt. Each league refreshes on its own timer: every 15 seconds while a game is live, and much less often when nothing is on.
+Fetching, reading and deciding are plain Python with no display code. The display is Qt. Each league refreshes on its own timer: every 8 seconds while one of your teams plays, every 15 seconds while another game is live, and much less often when nothing is on.
 
 | Read | For |
 |---|---|
@@ -158,7 +158,7 @@ There are 396 automated tests, and none of them uses the network.
 ## Limits
 
 - Scores come from an ESPN web address with no published terms or guarantee for this use. It can change or stop at any time.
-- Scores lag the live event: ESPN's own delay, plus up to 15 seconds.
+- Scores lag the live event: ESPN's own delay, plus up to 8 seconds for your teams and 15 for other games. World Juniors scores can be a minute or more behind, because of the request limit.
 - Some parts have not been seen in a live game yet, including NHL, the World Juniors and the full-screen animation. The [status page](docs/04_Status_and_Next_Steps.md) keeps the list.
 
 ## Credits

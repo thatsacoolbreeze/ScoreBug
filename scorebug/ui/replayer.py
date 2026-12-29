@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from .. import replay
 from ..closegames import CLOSE, OVERTIME
 from ..model import LeagueStatus, Snapshot
-from ..scorers import find_play, story
+from ..scorers import find_plays, story
 from ..leagues import LEAGUES
 from .bugs import BugGroup
 
@@ -75,8 +75,8 @@ class Replayer(QObject):
                 continue
             rest = max(rest, AFTER_SCORE_MS if event.label else 0)
             if event.label:
-                found = find_play(event, step.details) if step.details else None
-                self._animate(event, story(found, LEAGUES[step.game.league].sport) if found else "")
+                found = find_plays(event, step.details) if step.details else []
+                self._animate(event, story(found, LEAGUES[step.game.league].sport))
         self._next = next(self._steps, None)
         if self._next is None:
             self.stop()

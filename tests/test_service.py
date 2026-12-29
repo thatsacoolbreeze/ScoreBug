@@ -41,6 +41,13 @@ def test_next_delay(games, failing, expected):
     assert next_delay(games, failing, NOW) == expected
 
 
+def test_my_games_are_fetched_more_often():
+    assert next_delay([game()], 0, NOW, {"NFL:AAA"}) == 8
+    assert next_delay([game()], 0, NOW, {"NFL:BBB"}) == 15
+    assert next_delay([game()], 1, NOW, {"NFL:AAA"}) == 15
+    assert next_delay([game(State.PRE, NOW + timedelta(days=3))], 0, NOW, {"NFL:AAA"}) == 900
+
+
 # -- a feed we control ---------------------------------------------------------
 
 def event(away=0, home=0, state="in", last_play="", eid="1"):
@@ -100,6 +107,29 @@ def harness():
         item.service.stop()
 
 
+def test_catching_up_after_a_break(harness):
+    h = harness(["NFL", "WJC"])
+    h.answers["WJC"] = {"events": []}
+    h.service.start()
+    while len(h.calls) < 2 or any(f.fetching for f in h.service._feeds.values()):
+        time.sleep(0.01)
+
+    def due():
+        h.service.catch_up()
+        now = {k: f.due <= h.time or f.fetching for k, f in h.service._feeds.items()}
+        return now
+    h.service.stop()                                # only the plan is looked at
+    assert due() == {"NFL": False, "WJC": False}    # nothing is old yet
+    h.time += 14
+    h.service._feeds["NFL"].failures = 1
+    assert due() == {"NFL": True, "WJC": False}
+    h.time += 300
+    assert due() == {"NFL": True, "WJC": True}
+    h.service._feeds["WJC"].good_at, h.service._feeds["WJC"].due = h.time - 5, h.time + 99
+    h.service.refresh_now()                         # asked by hand, but it is new enough
+    assert h.service._feeds["WJC"].due == h.time + 99
+
+
 def test_first_load_then_score(harness):
     h = harness()
     h.answers["NFL"] = board(event(away=7))
@@ -120,7 +150,8 @@ def test_first_load_then_score(harness):
 
 @pytest.mark.parametrize("league,points,play,label", [
     ("NFL", 2, "Sacked in end zone, SAFETY", "SAFETY"), ("NFL", 2, "pass complete", ""), ("NFL", 1, "", ""),
-    ("NHL", 1, "", "GOAL"), ("MLB", 1, "Judge homered to left", "HOME RUN"),
+    ("NHL", 1, "", "GOAL"), ("NHL", 2, "", "2 GOALS"),
+    ("MLB", 1, "Judge homered to left", "HOME RUN"),
     ("MLB", 1, "Judge singled", "RUN SCORES"), ("MLB", 3, "Judge doubled", "3 RUNS SCORE")])
 def test_labels(harness, league, points, play, label):
     h = harness([league])

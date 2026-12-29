@@ -99,11 +99,13 @@ class DemoFeed:                # same start/stop/refresh_now/configure as ScoreS
 
 | Situation in a league | Next fetch |
 |---|---|
-| A game is live | 15 s |
+| A game of a favourite team, or a followed game, is live | 8 s |
+| Another game is live | 15 s |
 | A game starts within 15 minutes, or should have started | 30 s |
 | Games later today | 5 min |
 | Nothing left today | 15 min |
 | The last fetch failed | 15 s, doubling each time, at most 5 min |
+| The PC wakes, or Windows is online again | At once, for a league that failed or whose scores are old |
 
 The last good scores stay on screen when a fetch fails. After 3 minutes without a good fetch of a league with a live game, its games are marked as delayed. Leagues are independent: one failing never affects another.
 
@@ -188,10 +190,10 @@ Clicking a game opens its score bug beside those already open, up to four (`ui/b
 ### Scoring animation, My teams, players
 
 - **Scoring animation** (`ui/splash.py`): a named score plays at once on its own score bug, if that is open, for 3 seconds. In one of my games it then crosses the screen the score bug is on, or the bar's screen while the bug is closed, for 10 seconds, with who scored and how. Either team's score counts. Other games stop at the score bug. Extra points and baskets have no animation. The window lets every click through and never takes the focus. At most two wait their turn.
-- **Waiting for the scorer** (`scorers.py`): the game summary is asked for every 5 seconds until the scoring play is in it. A goal posted without assists waits 20 seconds more for them. After 60 seconds the animation plays without the details. A score called back while it waits is dropped, and one on screen is taken away. World Juniors goals do not wait, because that source has no scorers.
+- **Waiting for the scorer** (`scorers.py`): the game summary is asked for every 5 seconds until the scoring play is in it. A goal posted without assists waits 20 seconds more for them. After 60 seconds the animation plays without the details. A score called back while it waits is dropped, and one on screen is taken away. A World Juniors goal is looked up at most three times, 25 seconds apart, because each look costs one of the 100 daily requests. Two goals between two updates share one animation that names both scorers.
 - **Horn:** off unless it is switched on in Settings; ScoreBug makes no other sound. It plays with the full-screen animation, only when a favourite team scores a goal, touchdown or home run. The sound is made by `tools/make_horn.py` from plain tones, so no recording is used. Both have a switch in Settings, and **Show me** plays a preview.
 - **My teams** (`teams.py`, `ui/myteams.py`): opened from the gold star or the menu. Two to four ESPN requests for each team, only when it is opened and at most every 15 minutes. Games on the bar replace older schedule data. Out of season it looks back to last season's final game. World Juniors teams show only games already on the bar.
-- **Players and scorers** (`details.py`): ESPN's game summary, about 50 KB, asked for only while the drawer is open: every 45 seconds, and at once after a score except in basketball. Up to three players for each team and the last six scoring plays. Not available for the World Juniors.
+- **Players and scorers** (`details.py`): ESPN's game summary, about 50 KB, asked for only while the drawer is open: every 45 seconds, and at once after a score except in basketball. Up to three players for each team and the last six scoring plays. For the World Juniors the goals are listed without players, and are asked for once after each score.
 
 ## 6. Acceptance checks
 

@@ -9,7 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from scorebug import apisports, espn, sources
+from scorebug import apisports, details, espn, sources
 from scorebug.leagues import LEAGUES
 from scorebug.model import State
 from scorebug.service import ScoreService
@@ -144,7 +144,7 @@ def test_quiet_times_cost_little():
     assert apisports.next_delay([soon], 0, soon.start, 90) < 180         # late to start
     used_up = apisports.next_delay([one()], 0, NOW, 3)
     assert used_up == 23 * 3600 + 5                                       # until midnight UTC
-    assert [apisports.next_delay([], n, NOW, 90) for n in (1, 2, 9)] == [300, 600, 3600]
+    assert [apisports.next_delay([], n, NOW, 90) for n in (1, 2, 9)] == [60, 120, 3600]
 
 
 def test_a_bigger_plan_is_used():
@@ -186,6 +186,31 @@ def test_refusals_and_a_missing_key_are_failures(monkeypatch):
     monkeypatch.setattr(apisports, "read_key", lambda: "")
     with pytest.raises(ValueError, match="no API-Sports key"):
         apisports.fetch(WJC, None)
+
+
+def goal(team, *names, period="P1", minute="11", kind="goal"):
+    return {"period": period, "minute": minute, "team": {"id": team}, "type": kind,
+            "players": list(names[:1]), "assists": list(names[1:])}
+
+
+def test_who_scored_is_counted_from_the_goals(monkeypatch):
+    asked = []
+    events = [goal(1549, "A", "B", "C"), goal(1549, "X", kind="penalty"), goal(1595, "D"),
+              goal(1549, period="P2"), goal(1549, "E", period="P3", minute=None),
+              goal(1595, "F", period="PT"), goal(7, "G"), None]
+    monkeypatch.setattr(apisports, "read_key", lambda: KEY)
+    monkeypatch.setattr(apisports, "_left", 50)
+    monkeypatch.setattr(apisports, "_open", lambda r, timeout: asked.append(r) or Answer(
+        {"errors": [], "response": events}))
+    found = details.fetch_details(one())
+    assert [(p.side, p.when, p.text, p.score) for p in found.scoring] == [
+        ("home", "P3", "E", "1-3"), ("away", "P1 11'", "D", "1-1"),
+        ("home", "P1 11'", "A (B, C)", "0-1")]
+    assert asked[0].full_url.endswith("/games/events?game=1") and KEY not in asked[0].full_url
+    monkeypatch.setattr(apisports, "_left", apisports.FOR_GOALS)    # the scores come first
+    with pytest.raises(ValueError, match="kept for the scores"):
+        details.fetch_details(one())
+    assert len(asked) == 1
 
 
 def test_the_key_never_follows_a_redirect():

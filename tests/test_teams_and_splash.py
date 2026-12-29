@@ -19,7 +19,7 @@ from scorebug import details, teams
 from scorebug.demo import DemoFeed, demo_card, demo_details
 from scorebug.lookup import Lookup
 from scorebug.model import LeagueStatus, ScoreEvent, Snapshot, State, Team
-from scorebug.scorers import FOR_ASSISTS, LONGEST, ScorerWatch, find_play
+from scorebug.scorers import FOR_ASSISTS, LONGEST, ScorerWatch, find_plays, story
 from scorebug.settings import Settings, validate
 from scorebug.teams import TeamCard
 from scorebug.ui import myteams, paint, splash
@@ -377,12 +377,21 @@ def test_the_right_play_is_found():
     g = game("NFL", score=(3, 13))
     touchdown = ScoreEvent(g, "home", 6, "TOUCHDOWN")
     older = ("home", "Q1 5:00", "old", "3-7")
-    assert find_play(touchdown, posted(older)) is None
-    assert find_play(touchdown, posted(("away", "Q2 1:00", "x", "3-13"))) is None
+    assert not find_plays(touchdown, posted(older))
+    assert not find_plays(touchdown, posted(("away", "Q2 1:00", "x", "3-13")))
     for total in ("3-13", "3-14", "3-15"):          # with or without the kick
-        assert find_play(touchdown, posted(("home", "Q2 1:00", "new", total), older)).text == "new"
+        (play,) = find_plays(touchdown, posted(("home", "Q2 1:00", "new", total), older))
+        assert play.text == "new"
     goal = ScoreEvent(game(score=(2, 3)), "home", 1, "GOAL")
-    assert find_play(goal, posted(("home", "P3 1:00", "later", "2-4"))) is None
+    assert not find_plays(goal, posted(("home", "P3 1:00", "later", "2-4")))
+
+
+def test_two_goals_between_updates_name_both_scorers():
+    both = ScoreEvent(game(score=(2, 3)), "home", 2, "2 GOALS")
+    first, second = ("home", "P3 1:00", "A (B, C)", "2-2"), ("home", "P3 2:00", "D", "2-3")
+    assert not find_plays(both, posted(second))                 # one is not posted yet
+    plays = find_plays(both, posted(second, first))
+    assert story(plays, "hockey") == "A   •   D" and story([], "hockey") == ""
 
 
 def test_waits_for_assists_but_never_for_ever():
@@ -426,6 +435,46 @@ def test_a_score_is_held_until_its_details_arrive(controller, quiet):
     assert c.splash.splash.line == "A   •   ASSISTS  B" and quiet == [1]
     c._ask_scorers()
     assert not c._scorer_timer.isActive() and len(asked) == 1
+
+
+def test_a_scarce_source_is_asked_little_about_a_goal(controller, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(application.time, "monotonic", lambda: now[0])
+    g = replace(game("NHL", score=(2, 3)), league="WJC")
+    c = controller(leagues=["WJC"], favourites=[f"WJC:{g.home.abbr}"], auto_open=False)
+    c._scorers.clock = lambda: now[0]
+    asked = []
+    c.detail_fetch = lambda wanted: asked.append(now[0])
+    c._lookup.ask = lambda k, work: (work(), True)[1]
+    c.on_snapshot(snap(g, events=[scored(g)]))
+    for _ in range(14):                             # nobody knows who scored
+        now[0] += 5
+        c._ask_scorers()
+    assert asked == [1000, 1025, 1050] and c.splash.splash.line == ""
+    c.splash.stop()
+    more = replace(g, home_score=4)
+    c.on_snapshot(snap(more, events=[scored(more)]))
+    c._on_answer(("details", g.key), posted(("home", "P3 1'", "A", "2-4")))
+    for _ in range(4):
+        now[0] += 5
+        c._ask_scorers()
+    assert len(asked) == 4 and c.splash.splash.line == "A"      # the name is enough
+
+
+def test_waking_up_fetches_at_once(controller, monkeypatch):
+    c = controller()
+    calls = []
+    c.feed.catch_up = lambda: calls.append(1)
+    c.housekeeping()
+    assert not calls
+    c._checked -= 3600                              # the wall clock moved on without us
+    c.housekeeping()
+    c.housekeeping()
+    assert calls == [1]
+    reach = application.QNetworkInformation.Reachability
+    c._network_changed(reach.Disconnected)
+    c._network_changed(reach.Online)
+    assert calls == [1, 1]
 
 
 def test_a_goal_called_back_is_never_shown(controller, quiet):

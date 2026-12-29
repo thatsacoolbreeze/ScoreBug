@@ -23,7 +23,7 @@ from scorebug.demo import DemoFeed
 from scorebug.details import ScoringPlay
 from scorebug.model import Situation, Snapshot
 from scorebug.replay import Replay, steps
-from scorebug.scorers import find_play, story
+from scorebug.scorers import find_plays, story
 from scorebug.ui import paint, splash, theme
 
 W, H, FPS, SECONDS = 1920, 1080, 30, 30.0
@@ -101,7 +101,7 @@ class Film:
                                 leagues=["NFL"])
         flash.tick_alerts()
         self.flash = shots.bar_image(flash)
-        line = story(find_play(self.scored, self.steps[-1].details), "football")
+        line = story(find_plays(self.scored, self.steps[-1].details), "football")
         self.splash = splash.Splash(event, W, 290, paint.Ctx(dpr=1.0), 4.9, line)
         self.bugs = [shots.bug_image(g, False) for g in self.live]
         self.bug_flash = shots.bug_image(self.live[-1], False, alert=event)

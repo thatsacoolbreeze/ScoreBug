@@ -23,6 +23,7 @@ from .slate import is_favourite
 log = logging.getLogger(__name__)
 
 URL = "https://v1.hockey.api-sports.io/games"
+FOR_GOALS = 8               # who scored is only asked for while more requests than this are left
 KEY_FILE = "api-sports.key"
 ZONE = "America/Toronto"
 EASTERN = timezone(timedelta(hours=-5))     # the tournaments here are played in winter
@@ -31,6 +32,7 @@ GAME_LENGTH = timedelta(hours=2, minutes=45)
 # seconds between requests
 FASTEST, OTHERS, SLOWEST, INTERMISSION = 20, 120, 11 * 60, 4 * 60     # slowest is under stale_after
 # requests kept back: always, for the next afternoon, and for my game later on
+FIRST_RETRY = 60            # after a failure; each one after it waits twice as long
 SPARE, TOMORROW, TOMORROW_QUIET, MY_GAME = 3, 20, 40, 75
 THIRD_SHARE, LAST_PERIOD = 32, 75           # requests and pace for the third period
 THIRD_BEGINS = timedelta(minutes=110)
@@ -105,24 +107,39 @@ def match_day(now: datetime) -> date:
 
 def fetch(league: League, day: date | None, timeout: float = 10) -> dict:
     """One day's games of one tournament. Raises OSError or ValueError."""
+    day = day or match_day(datetime.now(timezone.utc))
+    games = _ask(f"{URL}?date={day.isoformat()}&timezone={ZONE}", timeout)
+    return {"events": [g for g in map(_dict, games)
+                       if _text(_dict(g.get("league")).get("id")) == league.path]}
+
+
+def fetch_goals(game_id: str, timeout: float = 10) -> list[dict]:
+    """The goals of one game, oldest first. It costs one request."""
+    if not game_id.isdecimal():
+        raise ValueError("unusual game id")
+    if _left is not None and _left <= FOR_GOALS:
+        raise ValueError("the last requests are kept for the scores")
+    return [e for e in map(_dict, _ask(f"{URL}/events?game={game_id}", timeout))
+            if _text(e.get("type")).lower() == "goal"]
+
+
+def _ask(url: str, timeout: float) -> list:
     global _left
     key = read_key()
     if not key:
         raise ValueError("no API-Sports key")
-    day = day or match_day(datetime.now(timezone.utc))
     request = urllib.request.Request(
-        f"{URL}?date={day.isoformat()}&timezone={ZONE}",
+        url,
         headers={"User-Agent": USER_AGENT, "Accept": "application/json", "x-apisports-key": key})
     data, headers = read_json(request, timeout, _open)
     _left = _int(headers.get("x-ratelimit-requests-remaining"), 0, 10_000_000)
     if data.get("errors"):      # a refusal comes back as a normal answer
         kinds = data["errors"]
         raise ValueError(f"refused: {', '.join(map(str, kinds)) if isinstance(kinds, dict) else 'error'}")
-    games = data.get("response")
-    if not isinstance(games, list):
-        raise ValueError("not a list of games")
-    return {"events": [g for g in map(_dict, games)
-                       if _text(_dict(g.get("league")).get("id")) == league.path]}
+    answer = data.get("response")
+    if not isinstance(answer, list):
+        raise ValueError("not a list")
+    return answer
 
 
 def next_delay(games: Sequence[Game], failures: int, now: datetime,
@@ -134,7 +151,7 @@ def next_delay(games: Sequence[Game], failures: int, now: datetime,
     """
     left = _left if left is None else left
     if failures:
-        return min(300 * 2 ** min(failures - 1, 5), 3600)
+        return min(FIRST_RETRY * 2 ** min(failures - 1, 6), 3600)
     left = UNKNOWN_LEFT if left is None else left
     reset = datetime.combine(now.astimezone(timezone.utc).date() + timedelta(days=1), time(),
                              timezone.utc)

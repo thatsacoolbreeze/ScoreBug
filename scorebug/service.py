@@ -22,15 +22,19 @@ from . import apisports
 from .leagues import LEAGUES, League
 from .model import Game, LeagueStatus, ScoreEvent, Situation, Snapshot, State, Team
 from .settings import atomic_write
+from .slate import is_favourite
 from .sources import fetch, parse
 
 log = logging.getLogger(__name__)
 
 LIVE_DELAY = 15
+MINE_DELAY = 8                    # while a game of mine is on; ESPN renews its answers this often
 SOON_DELAY = 30
 LATER_DELAY = 5 * 60
 IDLE_DELAY = 15 * 60
 MAX_BACKOFF = 5 * 60
+# for a source with few requests: too new to refresh by hand, and old enough after a break
+SCARCE_FRESH, CATCH_UP_SCARCE = 20, 5 * 60
 
 CACHE_VERSION = 1
 CACHE_MAX_AGE = timedelta(hours=36)
@@ -42,12 +46,14 @@ _HOMER = re.compile(r"\bhomer(s|ed)?\b|\bhome run\b|\bgrand slam\b", re.IGNORECA
 _UNSET = object()
 
 
-def next_delay(games: Sequence[Game], failing_count: int, now: datetime) -> int:
+def next_delay(games: Sequence[Game], failing_count: int, now: datetime,
+               mine: Iterable[str] = ()) -> int:
     """Seconds until a league should be fetched again (design spec section 3)."""
     if failing_count > 0:
         return min(LIVE_DELAY * 2 ** min(failing_count - 1, 10), MAX_BACKOFF)
-    if any(g.state is State.LIVE for g in games):
-        return LIVE_DELAY
+    live = [g for g in games if g.state is State.LIVE]
+    if live:
+        return MINE_DELAY if any(is_favourite(g, mine) for g in live) else LIVE_DELAY
     delay = IDLE_DELAY
     for game in games:
         if game.state is not State.PRE:
@@ -101,7 +107,7 @@ def _label(sport: str, points: int, last_play: str) -> str:
             return "SAFETY" if "safety" in last_play.lower() else ""
         return {3: "FIELD GOAL", 6: "TOUCHDOWN", 7: "TOUCHDOWN", 8: "TOUCHDOWN"}.get(points, "")
     if sport == "hockey":
-        return "GOAL"
+        return "GOAL" if points == 1 else f"{points} GOALS"
     if sport == "baseball":
         if _HOMER.search(last_play):
             return "HOME RUN"
@@ -274,11 +280,26 @@ class ScoreService:
     def refresh_now(self) -> None:
         with self._lock:
             for feed in self._feeds.values():
+                if feed.league.source == "apisports" and self._age(feed) < SCARCE_FRESH:
+                    continue                # its few requests are not spent on impatience
                 if feed.fetching:
                     feed.again = True
                 else:
                     feed.due = self._clock()
         self._wake.set()
+
+    def catch_up(self) -> None:
+        """The PC woke up or is online again: fetch what failed or has grown old."""
+        with self._lock:
+            for feed in self._feeds.values():
+                limit = CATCH_UP_SCARCE if feed.league.source == "apisports" else LIVE_DELAY
+                if not feed.fetching and (feed.failures or self._age(feed) > limit):
+                    feed.due = self._clock()
+        self._wake.set()
+
+    def _age(self, feed: _Feed) -> float:
+        """Seconds since the last good fetch. Lock held."""
+        return float("inf") if feed.good_at is None else self._clock() - feed.good_at
 
     def configure(self, *, leagues: Iterable[str | League] | None = None,
                   day: date | None = _UNSET) -> None:  # type: ignore[assignment]
@@ -426,8 +447,11 @@ class ScoreService:
                         games != feed.saved_games or clock - feed.saved_at >= CACHE_REWRITE_SECONDS):
                     feed.saved_games, feed.saved_at = games, clock
                     writes.append((_cache_path(self._cache_dir, key, day), key, games))
-            pace = apisports.next_delay if feed.league.source == "apisports" else next_delay
-            feed.due = clock if feed.again else clock + pace(feed.games, feed.failures, moment)
+            if feed.league.source == "apisports":
+                wait = apisports.next_delay(feed.games, feed.failures, moment)
+            else:
+                wait = next_delay(feed.games, feed.failures, moment, apisports.focus)
+            feed.due = clock if feed.again else clock + wait
             feed.again = False
 
     def _snapshot(self, events: list[ScoreEvent]) -> Snapshot:
