@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import os
 import threading
-import wave
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
@@ -37,7 +36,7 @@ def app():
 def quiet(monkeypatch):
     """No test may make a noise."""
     played = []
-    monkeypatch.setattr(splash, "sound_horn", lambda: played.append(1))
+    monkeypatch.setattr(QApplication, "beep", lambda: played.append(1))
     return played
 
 
@@ -293,16 +292,16 @@ def scored(g, side="home", label="GOAL"):
 def test_my_games_cross_the_screen_and_others_stay_on_the_bug(controller, quiet):
     mine, other = [g for g in SNAP.games if g.league == "NHL"][:2]
     mine, other = (replace(g, state=State.LIVE, away_score=1, home_score=1) for g in (mine, other))
-    c = controller(horn=True, favourites=[key(mine)], auto_open=False)
+    c = controller(favourites=[key(mine)], auto_open=False)
     c.on_snapshot(snap(mine, other))
     c.toggle_bug(other.key)
     c.on_snapshot(snap(mine, other, events=[scored(other)]))
     assert c.bug.splash is not None and c.splash.splash is None and not quiet
     c.on_snapshot(snap(mine, other, events=[scored(mine, "away")]))
-    assert c.splash.isVisible() and not quiet           # the other team: colours, no horn
+    assert c.splash.isVisible() 
     c.splash.stop()
     c.on_snapshot(snap(mine, other, events=[scored(mine)]))
-    assert c.splash.splash.event.side == "home" and quiet == [1]
+    assert c.splash.splash.event.side == "home" and not quiet
     c.set_hidden(False)
     c.toggle_bug(other.key)
     assert c.bug.splash is None
@@ -317,7 +316,7 @@ def test_followed_game_counts_and_the_switches_work(controller, quiet):
     assert c.splash.splash is None
     c.on_snapshot(snap(g, events=[scored(g)]))
     assert c.splash.splash is None
-    c.apply_settings(replace(c.settings, splash=True, horn=False, favourites=[key(g)]))
+    c.apply_settings(replace(c.settings, splash=True, favourites=[key(g)]))
     c.on_snapshot(snap(g, events=[scored(g), scored(g, "home", ""), ScoreEvent(g, "", 0, "CLOSE GAME")]))
     assert c.splash.splash is not None and not c.splash._queue and not quiet
 
@@ -325,10 +324,10 @@ def test_followed_game_counts_and_the_switches_work(controller, quiet):
 def test_overlay_never_takes_input_and_goes_away(controller, quiet, monkeypatch):
     g = game()
     c = controller()
-    c.preview_splash(True)
+    c.preview_splash()
     flags = c.splash.windowFlags()
     assert flags & Qt.WindowType.WindowTransparentForInput and flags & Qt.WindowType.WindowDoesNotAcceptFocus
-    assert quiet == [1] and c.splash.isVisible()
+    assert not quiet and c.splash.isVisible()
     for _ in range(9):
         c.splash.play(scored(g), c._bug_screen())
     assert len(c.splash._queue) == splash.WAITING
@@ -359,13 +358,6 @@ def test_every_moment_can_be_drawn_and_words_fit(size):
         p.end()
         return image.pixelColor(w // 2, h // 8).alpha()
     assert [middle(t) for t in (0, seconds / 2, seconds)] == [0, 255, 0]
-
-
-def test_horn_is_a_short_quiet_sound_file():
-    with wave.open(str(splash.HORN)) as f:
-        assert 1 < f.getnframes() / f.getframerate() < 3
-        data = memoryview(f.readframes(f.getnframes())).cast("h")
-    assert 3000 < max(data) < 14000 and data[0] == 0
 
 
 # ------------------------------------------------------------- waiting for the scorer
@@ -427,7 +419,7 @@ def test_waits_for_assists_but_never_for_ever():
 
 def test_a_score_is_held_until_its_details_arrive(controller, quiet):
     g = game(score=(2, 3))
-    c = controller(horn=True, favourites=[key(g)], auto_open=False)
+    c = controller(favourites=[key(g)], auto_open=False)
     asked = []
     c.detail_fetch = lambda wanted: asked.append(wanted.key)
     c._lookup.ask = lambda k, work: (work(), True)[1]
@@ -440,7 +432,7 @@ def test_a_score_is_held_until_its_details_arrive(controller, quiet):
     asked = asked[:1]
     assert asked == [g.key] and c.splash.splash is None and c._scorer_timer.isActive()
     c._on_answer(("details", g.key), posted(("home", "P3 1:00", "A (B)", "2-3")))
-    assert c.splash.splash.line == "A   •   ASSISTS  B" and quiet == [1]
+    assert c.splash.splash.line == "A   •   ASSISTS  B" and not quiet
     c._ask_scorers()
     assert not c._scorer_timer.isActive() and len(asked) == 1
 
@@ -504,9 +496,9 @@ def test_a_goal_called_back_is_never_shown(controller, quiet):
 
 # ------------------------------------------------------------- the rest
 def test_new_settings_are_checked_and_kept():
-    assert (Settings().splash, Settings().horn) == (True, False)
-    kept = validate({"splash": False, "horn": "yes"})
-    assert (kept.splash, kept.horn) == (False, False)
+    assert Settings().splash is True
+    kept = validate({"splash": False, "horn": True})     # a setting of version 2.2.0
+    assert kept.splash is False and not hasattr(kept, "horn")
 
 
 def test_lookup_asks_once_and_survives_a_failure():

@@ -94,18 +94,8 @@ def test_down_distance_fallbacks(load_fixture):
 
 def test_live_hockey(load_fixture):
     second, end, shootout = parse(load_fixture, "live_nhl", NHL)
-    assert (second.status, second.situation.power_play) == ("P2 11:05", "home")
+    assert second.status == "P2 11:05"
     assert end.status == "END P1" and shootout.status == "SO"
-
-
-@pytest.mark.parametrize("shape,expected", [
-    ({"powerPlay": "away"}, "away"), ({"powerPlay": {"team": {"id": "1"}}}, "away"),
-    ({"powerPlayTeam": "10"}, "home"), ({"homePowerPlay": True}, "home"),
-    ({"powerPlay": True}, ""), ({"powerPlay": [1]}, ""), ({"powerPlay": "999"}, "")])
-def test_power_play_shapes(load_fixture, shape, expected):
-    raw = load_fixture("live_nhl")
-    raw["events"][0]["competitions"][0]["situation"] = shape
-    assert espn.parse_scoreboard(raw, NHL)[0].situation.power_play == expected
 
 
 def test_playoff_overtime_is_not_a_shootout(load_fixture):

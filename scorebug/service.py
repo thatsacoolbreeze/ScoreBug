@@ -173,6 +173,7 @@ def _decode_game(raw: dict) -> Game:
     values["away"], values["home"] = _decode_team(values["away"]), _decode_team(values["home"])
     situation = dict(values["situation"])
     situation["bases"] = _tuple(situation["bases"])
+    situation.pop("power_play", None)       # saved by version 2.2.0 and older
     values["situation"] = _checked(Situation(**situation))
     values["away_line"], values["home_line"] = _tuple(values["away_line"]), _tuple(values["home_line"])
     return _checked(Game(**values))

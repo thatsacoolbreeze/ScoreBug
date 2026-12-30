@@ -44,11 +44,11 @@ const body = [
     ['Approved version 2. Can reverse any decision', 'Merged version 2 after that approval and kept version 1 in legacy\\']], [W / 2, W / 2]),
 
   H1('What was built'),
-  B('**Bottom line:** game cells with team colours, rank for college teams, clock, situation (down and distance, bases and outs, power play) and start time or result. It flips pages or scrolls. Maximized windows stop at the bar, so it covers nothing.'),
+  B('**Bottom line:** game cells with team colours, rank for college teams, clock, situation (down and distance, bases and outs) and start time or result. It flips pages or scrolls. Maximized windows stop at the bar, so it covers nothing.'),
   B('**Score bugs:** click a game for a floating panel with both teams, the clock and situation. A drawer shows the score by period, the best players and who scored. Up to four line up in a row or two by two, and move as one.'),
   B('**My games:** games of favourite teams, and any single game that is followed, stay pinned at the front of the bar. Their score bug opens when the game starts.'),
   B('**Alerts:** when a team scores in football, hockey or baseball, its cell fills with the team’s colour for 4 s. Basketball is left out, because its scores change too often to be news. A close game near its end turns the bar to it, once.'),
-  B('**Scoring animation:** in one of my games, a banner in the team’s colours crosses the screen for 10 s once ESPN says who scored. It waits 60 s at most. There is no sound unless it is switched on.'),
+  B('**Scoring animation:** in one of my games, a banner in the team’s colours crosses the screen for 10 s once ESPN says who scored. It waits 60 s at most. There is no sound.'),
   B('**Replay:** a finished game, or a recording of one of my games, plays again in its own score bug, marked as a replay, while the bar stays live.'),
   B('**Setup file:** one download for one Windows user, with no Python needed. It is not signed, so Windows may warn about it.'),
   B('**My teams:** a card with each favourite team’s last result and next game.'),
@@ -77,7 +77,7 @@ const body = [
   ...FIG('Deliverables/02_System_Drawings/png/SB-SYS-001_how_it_works.png', PX, 'How ScoreBug works (drawing SB-SYS-001). All nine drawings are in SB-DOC-003.'),
 
   H1('Key decisions'),
-  P('The decision log holds 31 decisions, each with the options and who decided. These shaped the product most. Claude decided unless Jake is named; Jake can reverse any of them.'),
+  P('The decision log holds 33 decisions, each with the options and who decided. These shaped the product most. Claude decided unless Jake is named; Jake can reverse any of them.'),
   T([['No. and decision', 'Why', 'Instead of, or at what cost'],
     ['D-002 Start the code again', 'Fetching, timing and drawing were in one block, so faults could not be fixed or tested apart', 'Patching version 1'],
     ['D-003 Qt (PySide6) in Python', 'Smooth scaling and transparency, which the old toolkit lacked', 'Tkinter, Electron or C#. Costs one library to install'],
@@ -92,7 +92,7 @@ const body = [
     ['D-018 Flash first, then say who scored (Jake)', 'The score shows at once, and the animation can name the scorer', 'Playing at once without names. 60 s limit, so no goal is missed'],
     ['D-019 Up to four score bugs in line (asked for by Jake)', 'Follow several games at once with nothing to arrange', 'Placing each one by hand'],
     ['D-021 Tests on the PC only (Jake)', 'Jake asked for the automatic runs on GitHub to stop', 'Automatic runs on every upload'],
-    ['D-022 No sound (Jake)', 'Jake wants only the visuals', 'A horn, which is still there but switched off'],
+    ['D-022 No sound (Jake)', 'Jake wants only the visuals', 'A horn when a favourite team scores, removed again (D-032)'],
     ['D-027 Replay mode (approved by Jake)', 'The animation can be tested on any day with real game data', 'Waiting for a live game'],
     ['D-029 One setup file (approved by Jake)', 'Nobody has to install Python first', 'A paid certificate. Costs a Windows warning']], [3000, 4280, 2800]),
 
@@ -141,7 +141,6 @@ const body = [
   P('**What held up:** damaged and hostile feed data, the logo address rules, hostile settings files, bar widths from 800 to 7680, 5,000 updates in a row with steady memory, and 246 simulated hours of running.'),
 
   H1('Limits'),
-  B('**Power plays** show only in made-up games: ESPN’s scores do not say when there is one.'),
   B('Scores come from an ESPN web address with no published terms or guarantee for this use. ESPN can change or close it at any time. It is fine for personal use; a public release would need a licensed feed.'),
   B('ESPN’s data runs behind the live event, and the program adds up to 8 s for my games and 15 s for others. The World Juniors are slower: 40 to 75 s for a favourite team’s game.'),
   B('**Not tested:** 150% to 200% scaling on real screens, a restart of the Windows desktop, removing a monitor, full-screen programs and a full disk.'),
@@ -149,7 +148,6 @@ const body = [
   B('The processor figures come from one PC and a 1920 px bar. The independent review covers build 2.0.0; what was added after it has automated tests but no second review.'),
 
   H1('Next steps'),
-  N('Decide on power plays: take them from NHL.com, or remove the mark.'),
   N('Try 150% scaling or more, and full-screen programs.'),
   N('Try the setup file on another PC.'),
 ];

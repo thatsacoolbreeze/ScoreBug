@@ -259,5 +259,5 @@ s.step(580, 798, 300, ['Forget it', 'or take it off the screen'], kind='warn', h
 s.legend(1420, 560, KEY + [('box', 'Side path'), ('warn', 'Safety check')])
 s.notes(['Basketball has no alerts. Extra points have no animation. World Juniors: up to 3 requests for each goal, none when few are left.',
          'Measured in college football on 23 December 2026: who scored was posted 0, 6, 17, 17 and 22 s after five scores.',
-         'No sound unless the horn is switched on. The 5, 10, 20 and 60 s figures are settings in the program.'])
+         'There is no sound. The 5, 10, 20 and 60 s figures are settings in the program.'])
 FLOW.append(s)

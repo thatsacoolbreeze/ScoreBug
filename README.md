@@ -56,7 +56,7 @@ Made-up games and players, no sound. Press the picture to play it on GitHub.
 ![The bottom line showing NFL, NHL, NBA and MLB games](docs/images/bottom-line.png)
 
 - **Seven leagues:** NFL, NHL, NBA, MLB, college football, men's college basketball and the [World Juniors](#world-juniors).
-- **Live detail:** down and distance, possession, red zone, bases, count, outs and power play.
+- **Live detail:** down and distance, possession, red zone, bases, count and outs.
 - **Out of the way:** maximized windows stop at the bar, as they do at the taskbar. Put it at the top or bottom of any screen.
 
 ### A score bug for the games you care about
@@ -146,7 +146,7 @@ After the first start, from the project folder:
 .venv\Scripts\python -m pytest
 ```
 
-There are 420 automated tests, and none of them uses the network.
+There are 413 automated tests, and none of them uses the network.
 
 | Folder | What is in it |
 |---|---|
@@ -161,7 +161,7 @@ There are 420 automated tests, and none of them uses the network.
 
 - Scores come from an ESPN web address with no published terms or guarantee for this use. It can change or stop at any time.
 - Scores lag the live event: ESPN's own delay, plus up to 8 seconds for your teams and 15 for other games. World Juniors scores can be a minute or more behind, because of the request limit.
-- Real games never show a power play yet: ESPN's scores do not say when there is one. The [status page](docs/04_Status_and_Next_Steps.md) lists what has not been seen live.
+- The [status page](docs/04_Status_and_Next_Steps.md) lists what has not been seen live.
 
 ## Credits
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Removed**
+- The horn and its setting. ScoreBug makes no sound.
+- The power play mark. ESPN's scores never say when there is one.
+
 ## 2.2.0 (29 December 2026)
 
 **Added**

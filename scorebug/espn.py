@@ -256,23 +256,7 @@ def _side(team_id: Any, away: Team, home: Team) -> str:
     return ""
 
 
-def _power_play(situation: dict, rivals: dict[str, dict], away: Team, home: Team) -> str:
-    """ESPN has no single documented shape for this, so try the plausible ones."""
-    value = situation.get("powerPlay")
-    if isinstance(value, str) and value.lower() in ("away", "home"):
-        return value.lower()
-    if isinstance(value, dict):
-        value = value.get("teamId") or value.get("team") or value.get("id")
-    for candidate in (value, situation.get("powerPlayTeam"), situation.get("powerPlayTeamId")):
-        if not isinstance(candidate, bool) and (side := _side(candidate, away, home)):
-            return side
-    for side in ("away", "home"):
-        if situation.get(f"{side}PowerPlay") is True or rivals[side].get("powerPlay") is True:
-            return side
-    return ""
-
-
-def _situation(raw: dict, rivals: dict[str, dict], league: League,
+def _situation(raw: dict, league: League,
                away: Team, home: Team) -> Situation:
     last_play = _text(_dict(raw.get("lastPlay")).get("text"))
     if league.sport == "football":
@@ -303,7 +287,7 @@ def _situation(raw: dict, rivals: dict[str, dict], league: League,
             last_play=last_play,
         )
     if league.sport == "hockey":
-        return Situation(power_play=_power_play(raw, rivals, away, home), last_play=last_play)
+        return Situation(last_play=last_play)
     return Situation(possession=_side(raw.get("possession"), away, home), last_play=last_play)
 
 
@@ -378,7 +362,7 @@ def _parse_event(event: dict, league: League) -> Game:
     played = state in (State.LIVE, State.FINAL) or (text == "SUSP" and has_points)
     situation = Situation()
     if state is State.LIVE:
-        situation = _situation(_dict(competition.get("situation")), rivals, league, away, home)
+        situation = _situation(_dict(competition.get("situation")), league, away, home)
 
     return Game(
         id=game_id,

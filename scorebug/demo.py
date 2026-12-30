@@ -180,7 +180,7 @@ def base_games() -> tuple[Game, ...]:
 
         g("NHL", 1, ("BOS", "20-13-3"), ("PIT", "16-12-7"), L, "P2 8:41", (2, 2), period=2,
           clock="8:41", broadcast="TNT", **_lines("1 1", "0 2"),
-          situation=Situation(power_play="home", last_play="Penalty: Boston, hooking, 2 minutes")),
+          situation=Situation(last_play="Penalty: Boston, hooking, 2 minutes")),
         g("NHL", 2, ("TOR", "17-14-5"), ("DET", "21-13-3"), L, "P3 0:58", (4, 3), period=3,
           clock="0:58", broadcast="ESPN", **_lines("1 2 1", "2 0 1")),
         g("NHL", 3, ("MTL", "19-12-4"), ("CBJ", "15-15-5"), L, "END P1", (1, 0), period=1,
@@ -306,9 +306,6 @@ def _advance_timed(game: Game, rng: random.Random) -> tuple[Game, ScoreEvent | N
         if rng.random() < 0.02:
             game = _scored(game, side, 1)
             event = ScoreEvent(game, side, 1, "GOAL")
-        elif rng.random() < 0.03:
-            game = replace(game, situation=replace(
-                game.situation, power_play="" if game.situation.power_play else side))
     else:
         sit = game.situation
         if rng.random() < 0.025:

@@ -16,6 +16,7 @@ from scorebug import replay
 from scorebug.demo import DemoFeed
 from scorebug.leagues import LEAGUES
 from scorebug.model import LeagueStatus, Situation, Snapshot, State
+from scorebug import service
 from scorebug.service import score_events
 from scorebug.settings import Settings, validate
 from scorebug.ui import splash
@@ -61,7 +62,6 @@ def test_a_finished_game_is_rebuilt_play_by_play():
     games = [g for _, g in made.frames]
     assert [g.status for g in games] == ["P1 20:00", "P1 14:30", "END P1", "P2 16:30", "P2 16:00",
                                          "P3 4:00", "P3 3:00", "FINAL"]
-    assert [g.situation.power_play for g in games[3:6]] == ["home", "home", ""]
     assert games[-2].away_line == FINAL.away_line and games[-2].home_line == FINAL.home_line
     assert games[-1] == FINAL and len(made.scoring) == 3
 
@@ -152,14 +152,19 @@ def test_a_full_disk_does_not_disturb_the_scores(tmp_path, monkeypatch):
     recorder.note(snap(hockey()), {hockey().key})
 
 
+def test_saved_games_of_an_older_version_still_open():
+    old = json.loads(json.dumps(service._encode_game(hockey())))
+    old["situation"]["power_play"] = "home"
+    assert service._decode_game(old) == hockey()
+
+
 # ------------------------------------------------------------------ on screen
 @pytest.fixture
 def controller(monkeypatch):
-    monkeypatch.setattr(splash, "sound_horn", lambda: pytest.fail("a replay made a sound"))
     monkeypatch.setattr(splash, "SCREEN_SECONDS", 0.05)
     monkeypatch.setattr("scorebug.ui.replayer.AFTER_SCORE_MS", 5)
     monkeypatch.setattr("scorebug.ui.replayer.AFTER_CLOSE_MS", 5)
-    c = application.Controller(Settings(leagues=["NHL"], horn=True),
+    c = application.Controller(Settings(leagues=["NHL"]),
                                feed_factory=lambda *a: DemoFeed(lambda s: None), tray=False)
     c.persist = False
     yield c
@@ -179,8 +184,8 @@ def test_replay_plays_in_its_own_bug_with_the_animation(controller, monkeypatch)
     c.replay_fetch = lambda game: replay.rebuild({"plays": PLAYS}, game)
     lines = []
     real = c.splash.play
-    monkeypatch.setattr(c.splash, "play", lambda e, s, horn=False, line="": (
-        lines.append(line), real(e, s, horn, line)))
+    monkeypatch.setattr(c.splash, "play", lambda e, s, line="": (
+        lines.append(line), real(e, s, line)))
     c.replayer.speed = 100_000
     finished, _, speed, playing = c._replay_menu()
     assert finished[0][1] == FINAL.key and speed == 30 and not playing

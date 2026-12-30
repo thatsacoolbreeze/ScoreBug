@@ -396,7 +396,7 @@ def status_words(game: Game) -> str:
 
 
 def situation_kind(game: Game) -> str:
-    """Which live detail this game has to show: down, bases, power or ''."""
+    """Which live detail this game has to show: down, bases or ''."""
     if game.state is not State.LIVE:
         return ""
     sit = game.situation
@@ -405,8 +405,6 @@ def situation_kind(game: Game) -> str:
         return "down"
     if sport == "baseball" and sit.outs is not None:
         return "bases"
-    if sport == "hockey" and sit.power_play:
-        return "power"
     return ""
 
 
@@ -562,10 +560,6 @@ def _paint_status(p: QPainter, x: float, w: float, rows, game: Game, ctx: Ctx,
                 draw_text(p, line2, label, ctx.font("bold", 15, 0.3), theme.GOLD, ctx, "center")
         elif kind == "bases":
             _paint_count(p, cx, bottom, game, ctx)
-        elif kind == "power":
-            team = game.away if sit.power_play == "away" else game.home
-            pill(p, cx, bottom, f"PP  {team.abbr}", ctx.font("bold", 14, 0.4), theme.INK,
-                 theme.GOLD, ctx, w, u(17))
         else:
             draw_text(p, line2, channel_name(game.broadcast, small, w), small, theme.DIM, ctx,
                       "center")
@@ -917,10 +911,6 @@ def _paint_panel(p: QPainter, rect: QRectF, game: Game, side: str, color: str, c
 
     if _possession(game) == side:
         p.fillRect(QRectF(rect.left(), rect.top(), rect.width(), u(4)), qc(theme.GOLD))
-    if situation_kind(game) == "power" and sit.power_play == side:
-        strip = QRectF(rect.left(), rect.bottom() - u(15), rect.width(), u(15))
-        p.fillRect(strip, qc(theme.GOLD))
-        draw_text(p, strip, "POWER PLAY", ctx.font("bold", 13, 1.6), theme.INK, ctx, "center")
     if alert is not None and alert.side == side:
         p.setPen(QPen(qc(theme.GOLD), u(3)))
         p.setBrush(Qt.BrushStyle.NoBrush)
@@ -985,7 +975,7 @@ def _paint_centre(p: QPainter, rect: QRectF, game: Game, ctx: Ctx, drawer: bool,
                 draw_text(p, box(cx + u(6), u(47), u(46), u(22)), f"{sit.balls}-{sit.strikes}",
                           ctx.font("bold", 23, 0.4), theme.TEXT, ctx, "center")
             outs_dots(p, cx + u(14), u(65), u(4), sit.outs or 0, u(3))
-        elif live and not stale:          # a power play is shown on the team's panel
+        elif live and not stale:
             line(58, channel, "semibold", 16, theme.DIM)
     if game.replay:
         strip = QRectF(rect.left(), rect.top(), rect.width(), u(13))

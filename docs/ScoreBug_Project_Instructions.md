@@ -27,6 +27,6 @@ ScoreBug is Jake's Windows desktop overlay that shows live scores the way a spor
 ## Rules
 - The repository is public: no real names of other people, keys, private paths beyond those above, or team logos.
 - No ESPN logo or name in the interface.
-- No sound unless the user switches the horn on (D-022).
+- No sound (D-032).
 - The API-Sports key stays encrypted on the PC. Never print it, ask for it or put it in the repository.
 - Jake is not a licensed engineer and is never given that title. Claude is credited as AI coworker.

@@ -43,7 +43,7 @@ def test_every_state_is_covered():
     assert any(s.startswith("OT ") for s in statuses)
     sits = [g.situation for g in games]
     assert any(s.down_distance == "3rd & 7" for s in sits)
-    assert any(s.red_zone for s in sits) and any(s.power_play for s in sits)
+    assert any(s.red_zone for s in sits)
     assert any(s.bases == (True, True, True) and (s.balls, s.strikes, s.outs) == (3, 2, 2)
                for s in sits)
     assert any(g.away.rank for g in games)

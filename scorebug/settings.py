@@ -40,7 +40,6 @@ class Settings:
     auto_open: bool = True         # open the score bug when one of my games starts
     bug_layout: str = "row"        # "row" | "block", for several score bugs
     splash: bool = True            # scoring animation in my teams' games, and on the bug
-    horn: bool = False             # with a horn when one of my teams scores
     reserve_space: bool = True     # keep maximized windows clear of the bar
     replay_speed: int = 30         # 10, 30 or 60 times
     day: str = "today"             # "today" | "yesterday" | "tomorrow"; never saved
@@ -124,7 +123,7 @@ def validate(raw: dict) -> Settings:
         if (number := _number(raw.get(name))) is not None:
             setattr(out, name, int(min(high, max(low, round(number)))))
     for name in ("show_odds", "score_alerts", "use_24h", "reserve_space",
-                 "close_alerts", "auto_open", "splash", "horn"):
+                 "close_alerts", "auto_open", "splash"):
         if isinstance(raw.get(name), bool):
             setattr(out, name, raw[name])
     if raw.get("replay_speed") in (10, 30, 60):

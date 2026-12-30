@@ -7,8 +7,8 @@
 - **Version 2.2.0** adds replay mode, World Juniors scorers, faster updates for your own teams, a setup file and a demo video. Jake approved its scope on 29 December 2026 and said of that evening's games, "it seemed to work nicely".
 - Jake published [release 2.2.0](https://github.com/thatsacoolbreeze/ScoreBug/releases/tag/v2.2.0) on 29 December 2026. Its setup file is the one that was built and tested (SHA-256 `57bb0c96…dcbe46`).
 - The documents and drawings are at revision D, for Jake's review. Older revisions are in `Deliverables\_superseded_…`.
-- All 420 tests pass. They run on the PC only; GitHub Actions is off (D-021).
-- ScoreBug is silent (D-022).
+- All 413 tests pass. They run on the PC only; GitHub Actions is off (D-021).
+- The horn setting and the power play mark were removed after release 2.2.0, on Jake's go-ahead (D-032, D-033). They come out of the setup file at the next release.
 - An independent review of version 2.0.0 found 19 faults, all dealt with. See `05_Independent_Review_2026-12-23.md`. What was added later has tests but no second review.
 
 ## Checked live on 29 December 2026
@@ -41,13 +41,11 @@ The copy Jake was using was compared with other sources every 30 seconds, by rea
 
 ## Not yet seen live
 
-- A power play. ESPN's scores do not say when there is one, so the mark never shows in a real game. NHL.com's do.
 - Pinned games and four score bugs over a whole evening.
 
-## To do next, in order
+## To do next
 
-1. Jake reviews revision D of the documents.
-2. Jake decides on the power play: take it from NHL.com, or remove the mark.
+- Jake reviews revision D of the documents.
 
 ## Ideas, not started
 

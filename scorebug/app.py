@@ -270,7 +270,7 @@ class Controller(QObject):
         for timer in (self._scorer_timer, self._topmost, self._housekeeping, self._placer):
             timer.stop()
         for step in (self.replayer.stop, self.feed.stop, getattr(self.logo_store, "close", None),
-                     self._lookup.close, self.splash.stop, splash.silence, self.teams.hide,
+                     self._lookup.close, self.splash.stop, self.teams.hide,
                      self._server.close if self._server else None,
                      self.tray.hide if self.tray else None,
                      self.strip.release, self.bar.hide,
@@ -322,8 +322,7 @@ class Controller(QObject):
             self._ask_scorers()
 
     def _show_score(self, event: ScoreEvent, line: str = "") -> None:
-        self.splash.play(event, self._bug_screen(), self.settings.horn
-                         and event.label in splash.HORN_FOR and self._mine_scored(event), line)
+        self.splash.play(event, self._bug_screen(), line)
 
     def _ask_scorers(self) -> None:
         """Every few seconds while a score waits to hear who scored."""
@@ -387,11 +386,7 @@ class Controller(QObject):
 
     def _replay_score(self, event: ScoreEvent, line: str) -> None:
         if self.settings.splash and splash.deserves_splash(event):
-            self.splash.play(event, self._bug_screen(), False, line)
-
-    def _mine_scored(self, event: ScoreEvent) -> bool:
-        team = splash.scorer(event)
-        return f"{event.game.league}:{team.abbr.upper()}" in self.settings.favourites
+            self.splash.play(event, self._bug_screen(), line)
 
     def _bug_screen(self):
         """The screen the score bugs are on, or the bar's while none is open."""
@@ -401,7 +396,7 @@ class Controller(QObject):
                 return found
         return self._screens()[0]
 
-    def preview_splash(self, horn: bool) -> None:
+    def preview_splash(self) -> None:
         """Settings > Show me: with one of my teams if one is known."""
         from .demo import base_games
         games = list(self._snapshot.games if self._snapshot else ()) \
@@ -423,7 +418,7 @@ class Controller(QObject):
         line = {"football": "A. Sample 12 yd pass from B. Sample",
                 "baseball": "A. Sample homered to left (401 feet)", "basketball": "A. Sample"}.get(
                     sport, "A. Sample   •   ASSISTS  B. Sample, C. Sample")
-        self.splash.play(ScoreEvent(shown, side, 1, label), self._bug_screen(), horn, line)
+        self.splash.play(ScoreEvent(shown, side, 1, label), self._bug_screen(), line)
 
     # -------------------------------------------------------------- my teams and details
     def toggle_teams(self) -> None:
@@ -656,7 +651,6 @@ class Controller(QObject):
             self.bugs.set_visible(False)
             self.teams.hide()
             self._forget_scores()
-            splash.silence()
         else:
             self.hidden = False
             self.bar.show()

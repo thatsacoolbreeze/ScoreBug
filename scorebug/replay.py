@@ -244,7 +244,6 @@ def _time_left(elapsed: str, short: bool) -> str:
 
 def _situation(play: dict, league, game: Game) -> Situation:
     text = _text(play.get("text"), 200)
-    side = espn._side(_dict(play.get("team")).get("id"), game.away, game.home)
     if league.sport == "football":
         start = _dict(play.get("start"))
         to_go = _int(start.get("yardsToEndzone"), 0, 100)
@@ -254,11 +253,6 @@ def _situation(play: dict, league, game: Game) -> Situation:
             ball_on=_text(start.get("possessionText"), 20) if down else "",
             possession=espn._side(_dict(start.get("team")).get("id"), game.away, game.home),
             red_zone=bool(down) and to_go is not None and to_go <= 20)
-    if league.sport == "hockey" and side:
-        strength = _text(_dict(play.get("strength")).get("abbreviation"))
-        other = "home" if side == "away" else "away"
-        return Situation(last_play=text, power_play={"power-play": side,
-                                                     "short-handed": other}.get(strength, ""))
     return Situation(last_play=text)
 
 

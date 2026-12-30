@@ -52,7 +52,7 @@ s.table(498, 164, 420, 'Game', [('ID', 'id', 'str'), ('FK', 'league', 'League ke
 s.table(1000, 164, 300, 'Team', [('ID', 'id', 'str'), ('', 'abbr, name', 'str'), ('', 'full_name', 'str'), ('', 'color, alt_color', '#RRGGBB'),
     ('', 'logo_url', 'str'), ('', 'record', 'str'), ('', 'rank', 'int or none')], note='rank: college top 25 only')
 s.table(1000, 448, 300, 'Situation', [('', 'down_distance', 'str'), ('', 'ball_on', 'str'), ('', 'possession', 'side'), ('', 'red_zone', 'bool'),
-    ('', 'away/home_timeouts', 'int'), ('', 'balls, strikes, outs', 'int'), ('', 'bases', '3 x bool'), ('', 'power_play', 'side'),
+    ('', 'away/home_timeouts', 'int'), ('', 'balls, strikes, outs', 'int'), ('', 'bases', '3 x bool'),
     ('', 'last_play', 'str')], note='every field is optional')
 s.table(1000, 730, 300, 'ScoringPlay', [('', 'side', 'away | home'), ('', 'when', '"Q2 11:27"'), ('', 'text', 'who and how'), ('', 'score', '"7-14"')],
     note='from the game summary, newest first')
@@ -61,7 +61,7 @@ s.table(1360, 164, 276, 'League', [('ID', 'key', 'str'), ('', 'label', 'str'), (
 s.table(1360, 418, 276, 'Settings', [('', 'leagues', 'list'), ('', 'favourites', '"NFL:BUF"'), ('', 'followed', 'game keys'), ('', 'motion', 'pages|scroll'),
     ('', 'edge', 'bottom|top'), ('', 'monitor', 'str'), ('', 'scale', '0.8 to 1.6'), ('', 'page_seconds', '4 to 30'),
     ('', 'scroll_speed', '1 to 5'), ('', 'show_odds', 'bool'), ('', 'score_alerts', 'bool'), ('', 'use_24h', 'bool'),
-    ('', 'close_alerts', 'bool'), ('', 'auto_open', 'bool'), ('', 'bug_layout', 'row|block'), ('', 'splash, horn', 'bool'),
+    ('', 'close_alerts', 'bool'), ('', 'auto_open', 'bool'), ('', 'bug_layout', 'row|block'), ('', 'splash', 'bool'),
     ('', 'reserve_space', 'bool'), ('', 'day', 'not saved'), ('', 'bug_pos', 'x, y')], note='saved to disk on the PC', kind='store')
 s.arrow([(408, 207), (494, 207)])                                  # Snapshot.games -> Game
 s.arrow([(236, 265), (236, 352)])                                  # Snapshot.leagues -> LeagueStatus

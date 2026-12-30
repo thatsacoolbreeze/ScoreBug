@@ -1,8 +1,6 @@
 """The scoring animation: across the screen for my games, on the score bug for others."""
 from __future__ import annotations
 
-import logging
-import sys
 import time
 
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt, QTimer
@@ -13,14 +11,10 @@ from ..model import Game, ScoreEvent
 from . import paint, theme
 from .bar import keep_on_top
 
-log = logging.getLogger(__name__)
-
 SCREEN_SECONDS, BUG_SECONDS = 10.0, 3.0
 SWEEP = 0.45                    # seconds for the colours to cross, in and out
 FRAME_MS = 16
 WAITING = 2                     # splashes that may queue up
-HORN = theme.FONT_DIR.parent / "horn.wav"
-HORN_FOR = ("GOAL", "TOUCHDOWN", "HOME RUN")
 
 
 def deserves_splash(event: ScoreEvent) -> bool:
@@ -30,27 +24,6 @@ def deserves_splash(event: ScoreEvent) -> bool:
 
 def scorer(event: ScoreEvent):
     return event.game.away if event.side == "away" else event.game.home
-
-
-def sound_horn() -> None:
-    """Play the horn without waiting for it."""
-    if sys.platform != "win32":
-        return
-    import winsound
-    try:
-        winsound.PlaySound(str(HORN), winsound.SND_FILENAME | winsound.SND_ASYNC
-                           | winsound.SND_NODEFAULT)
-    except RuntimeError:                # no sound device
-        log.info("could not play the horn")
-
-
-def silence() -> None:
-    if sys.platform == "win32":
-        import winsound
-        try:
-            winsound.PlaySound(None, 0)
-        except RuntimeError:
-            pass
 
 
 class Splash:
@@ -186,7 +159,7 @@ class SplashWindow(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setWindowTitle("ScoreBug score")
         self._ctx_source = ctx_source
-        self._queue: list[tuple[ScoreEvent, object, bool, str]] = []
+        self._queue: list[tuple[ScoreEvent, object, str]] = []
         self.splash: Splash | None = None
         self._began = 0.0
         self._timer = QTimer(self)
@@ -194,8 +167,8 @@ class SplashWindow(QWidget):
         self._timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._timer.timeout.connect(self._tick)
 
-    def play(self, event: ScoreEvent, screen, horn: bool = False, line: str = "") -> None:
-        self._queue = (self._queue + [(event, screen, horn, line)])[-WAITING:]
+    def play(self, event: ScoreEvent, screen, line: str = "") -> None:
+        self._queue = (self._queue + [(event, screen, line)])[-WAITING:]
         if self.splash is None:
             self._next()
 
@@ -203,7 +176,7 @@ class SplashWindow(QWidget):
         if not self._queue:
             self.stop()
             return
-        event, screen, horn, line = self._queue.pop(0)
+        event, screen, line = self._queue.pop(0)
         area = screen.geometry()
         height = round(min(300, max(150, area.height() * 0.2)))
         self.setScreen(screen)
@@ -216,8 +189,6 @@ class SplashWindow(QWidget):
         self.show()
         keep_on_top(self)
         self._timer.start()
-        if horn:
-            sound_horn()
 
     def _tick(self) -> None:
         if time.monotonic() - self._began >= SCREEN_SECONDS:
@@ -228,7 +199,6 @@ class SplashWindow(QWidget):
         """Take away a score that was called back, shown or still in the queue."""
         self._queue = [q for q in self._queue if not gone(q[0])]
         if self.splash and gone(self.splash.event):
-            silence()
             self._next()
 
     def stop(self) -> None:

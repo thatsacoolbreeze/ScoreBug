@@ -31,9 +31,8 @@ Start here: 01_Documents\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PDF
   screenshots\  version 2 screens drawn from made-up games, with letter badges in place
                 of team logos. 00_before_v1_bar.png is version 1.
 
-Verification: 420 automated tests, and live scores checked against ESPN on 23 December 2026 and
-against NHL.com, NCAA data, CBS and news reports on 29 December 2026. Power plays show only in
-made-up games. Not tested: 150 to 200% scaling on real screens, removing a monitor,
+Verification: 413 automated tests, and live scores checked against ESPN on 23 December 2026 and
+against NHL.com, NCAA data, CBS and news reports on 29 December 2026. Not tested: 150 to 200% scaling on real screens, removing a monitor,
 full-screen programs, a full disk, the setup file on another PC.
 
 Who made this: Jake (product owner and project lead) with Claude (Anthropic) as AI coworker.

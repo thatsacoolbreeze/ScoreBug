@@ -46,8 +46,6 @@ class Situation:
     strikes: int | None = None
     outs: int | None = None
     bases: tuple[bool, bool, bool] = (False, False, False)   # first, second, third
-    # hockey
-    power_play: str = ""            # "away", "home" or ""
     # any sport
     last_play: str = ""
 

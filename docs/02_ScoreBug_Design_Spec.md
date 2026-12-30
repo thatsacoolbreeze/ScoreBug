@@ -81,7 +81,7 @@ class Settings:
     scroll_speed: int      # 1 to 5
     show_odds: bool; score_alerts: bool; use_24h: bool
     close_alerts: bool; auto_open: bool
-    splash: bool; horn: bool   # scoring animation; its sound, off unless switched on
+    splash: bool           # scoring animation
     bug_layout: str        # "row" | "block", for several score bugs
     reserve_space: bool    # keep maximized windows clear of the bar
     day: str               # "today" | "yesterday" | "tomorrow"; never saved
@@ -130,7 +130,7 @@ Type: Barlow Condensed (Medium, SemiBold, Bold), bundled under the Open Font Lic
 
 - League tab at the left: white text on red, slanted right edge. It changes with the league on screen.
 - Game cells about 210 px wide, filling the strip evenly. Two rows, away above home: a slim bar in team colour, logo, abbreviation (rank before it for college), possession marker, score.
-- Status column at the right of the cell: period and clock for live games with a red dot, start time and channel before the game, FINAL after. A second gold line shows the situation: `3RD & 7`, bases and outs, `PP`.
+- Status column at the right of the cell: period and clock for live games with a red dot, start time and channel before the game, FINAL after. A second gold line shows the situation: `3RD & 7`, bases and outs.
 - The winner is bright; the loser is dim.
 - Pages change with a 350 ms vertical flip. In scroll mode the strip moves at a constant speed with no visible seam.
 - Score alert: the cell fills with the scoring team's colour and shows the label for 4 s.
@@ -191,7 +191,7 @@ Clicking a game opens its score bug beside those already open, up to four (`ui/b
 
 - **Scoring animation** (`ui/splash.py`): a named score plays at once on its own score bug, if that is open, for 3 seconds. In one of my games it then crosses the screen the score bug is on, or the bar's screen while the bug is closed, for 10 seconds, with who scored and how. Either team's score counts. Other games stop at the score bug. Extra points and baskets have no animation. The window lets every click through and never takes the focus. At most two wait their turn.
 - **Waiting for the scorer** (`scorers.py`): the game summary is asked for every 5 seconds until the scoring play is in it. A goal posted without assists waits 20 seconds more for them. After 60 seconds the animation plays without the details. A score called back while it waits is dropped, and one on screen is taken away. A World Juniors goal is looked up at most three times, 25 seconds apart, because each look costs one of the 100 daily requests. Two goals between two updates share one animation that names both scorers.
-- **Horn:** off unless it is switched on in Settings; ScoreBug makes no other sound. It plays with the full-screen animation, only when a favourite team scores a goal, touchdown or home run. The sound is made by `tools/make_horn.py` from plain tones, so no recording is used. Both have a switch in Settings, and **Show me** plays a preview.
+- **No sound:** ScoreBug has none (D-032). **Show me** in Settings plays a preview of the animation.
 - **My teams** (`teams.py`, `ui/myteams.py`): opened from the gold star or the menu. Two to four ESPN requests for each team, only when it is opened and at most every 15 minutes. Games on the bar replace older schedule data. Out of season it looks back to last season's final game. World Juniors teams show only games already on the bar.
 - **Players and scorers** (`details.py`): ESPN's game summary, about 50 KB, asked for only while the drawer is open: every 45 seconds, and at once after a score except in basketball. Up to three players for each team and the last six scoring plays. For the World Juniors the goals are listed without players, and are asked for once after each score.
 
