@@ -5,6 +5,7 @@
 ## Where things stand
 
 - **Version 2.2.0** adds replay mode, World Juniors scorers, faster updates for your own teams, a setup file and a demo video. Jake approved its scope on 29 December 2026 and said of that evening's games, "it seemed to work nicely".
+- Jake published [release 2.2.0](https://github.com/thatsacoolbreeze/ScoreBug/releases/tag/v2.2.0) on 29 December 2026. Its setup file is the one that was built and tested (SHA-256 `57bb0c96…dcbe46`).
 - The documents and drawings are at revision D, for Jake's review. Older revisions are in `Deliverables\_superseded_…`.
 - All 420 tests pass. They run on the PC only; GitHub Actions is off (D-021).
 - ScoreBug is silent (D-022).
@@ -46,8 +47,7 @@ The copy Jake was using was compared with other sources every 30 seconds, by rea
 ## To do next, in order
 
 1. Jake reviews revision D of the documents.
-2. Jake uploads the setup file to a GitHub release.
-3. Jake decides on the power play: take it from NHL.com, or remove the mark.
+2. Jake decides on the power play: take it from NHL.com, or remove the mark.
 
 ## Ideas, not started
 
