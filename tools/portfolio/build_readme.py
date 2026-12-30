@@ -21,8 +21,8 @@ y, m, d = map(int, CFG['date'].split('-'))
 month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]
 text = f"""SCOREBUG - ENGINEERING PORTFOLIO DELIVERABLES
 Issued {d} {month} {y}. Revision {CFG['rev']}, build {CFG['build']}. Jake approved the program;
-Revision C has new colours only. Jake approved it on 24 December 2026.
-Revision A is in _superseded_2026-12-23, revision B in _superseded_2026-12-24.
+Revision D brings the documents up to version 2.2.0 and is for Jake's review.
+Revision A is in _superseded_2026-12-23, B in _superseded_2026-12-24, C in _superseded_2026-12-29.
 =============================================
 
 Start here: 01_Documents\\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PDF).
@@ -52,10 +52,10 @@ Start here: 01_Documents\\SB-DOC-001_ScoreBug_Engineering_Case_Study (Word or PD
   screenshots\\  version 2 screens drawn from made-up games, with letter badges in place
                 of team logos. 00_before_v1_bar.png is version 1.
 
-Verification: {CFG['tests']} automated tests, and live scores checked against ESPN in an NBA and a college
-football game on 23 December 2026. Not yet seen live: the full-screen scoring animation,
-close-game alerts, NHL and World Juniors. Not tested: 150 to 200% scaling on real screens,
-removing a monitor, full-screen programs, a full disk, sleep and resume.
+Verification: {CFG['tests']} automated tests, and live scores checked against ESPN on 23 December 2026 and
+against NHL.com, NCAA data, CBS and news reports on 29 December 2026. Power plays show only in
+made-up games. Not tested: 150 to 200% scaling on real screens, removing a monitor,
+full-screen programs, a full disk, the setup file on another PC.
 
 Who made this: Jake (product owner and project lead) with Claude (Anthropic) as AI coworker.
 Requirements by Jake; design decisions by both, each logged; code by Claude.

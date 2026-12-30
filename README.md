@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.1.0-E4002B" alt="Version 2.1.0">
+  <img src="https://img.shields.io/badge/version-2.2.0-E4002B" alt="Version 2.2.0">
   <img src="https://img.shields.io/badge/platform-Windows-1D428A" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/python-3.11%2B-FFC72C" alt="Python 3.11 or newer">
   <img src="https://img.shields.io/badge/display-Qt%20%28PySide6%29-552583" alt="Display: Qt, PySide6">
@@ -146,7 +146,7 @@ After the first start, from the project folder:
 .venv\Scripts\python -m pytest
 ```
 
-There are 396 automated tests, and none of them uses the network.
+There are 420 automated tests, and none of them uses the network.
 
 | Folder | What is in it |
 |---|---|
@@ -161,7 +161,7 @@ There are 396 automated tests, and none of them uses the network.
 
 - Scores come from an ESPN web address with no published terms or guarantee for this use. It can change or stop at any time.
 - Scores lag the live event: ESPN's own delay, plus up to 8 seconds for your teams and 15 for other games. World Juniors scores can be a minute or more behind, because of the request limit.
-- Some parts have not been seen in a live game yet, including NHL, the World Juniors and the full-screen animation. The [status page](docs/04_Status_and_Next_Steps.md) keeps the list.
+- Real games never show a power play yet: ESPN's scores do not say when there is one. The [status page](docs/04_Status_and_Next_Steps.md) lists what has not been seen live.
 
 ## Credits
 

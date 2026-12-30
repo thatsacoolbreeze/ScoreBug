@@ -1,6 +1,6 @@
 # ScoreBug 2 design specification
 
-*Rev B, 23 December 2026, for version 2.1.0. Owner: Jake (project lead). Prepared with Claude (AI coworker, by Anthropic).*
+*Rev C, 29 December 2026, for version 2.2.0. Owner: Jake (project lead). Prepared with Claude (AI coworker, by Anthropic).*
 
 ScoreBug 2 is a Windows desktop overlay that shows live scores the way a sports broadcast does. It has two parts:
 

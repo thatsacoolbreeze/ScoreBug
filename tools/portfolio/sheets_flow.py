@@ -69,7 +69,7 @@ s.arrow([(880, 708), (880, 726)])
 s.diamond(880, 772, 300, 90, ['Another game', 'within 24 hours?'])
 s.arrow([(880, 817), (880, 848)]); s.yn(892, 838, 'No')
 s.step(880, 852, 240, ['Next fetch in 15 min'], h=44)
-for cy, edge, label in [(544, 1010, 'Next fetch in 15 s'), (657, 1060, 'Next fetch in 30 s'), (772, 1030, 'Next fetch in 5 min')]:
+for cy, edge, label in [(544, 1010, 'Next fetch in 8 or 15 s'), (657, 1060, 'Next fetch in 30 s'), (772, 1030, 'Next fetch in 5 min')]:
     s.arrow([(edge, cy), (1176, cy)]); s.yn(edge + 14, cy - 8, 'Yes')
     s.step(1300, cy - 22, 240, [label], h=44)
     s.arrow([(1420, cy), (1470, cy)], head=False)
@@ -93,9 +93,9 @@ s.step(610, 746, 184, ['Mark the league', 'delayed (gold)'], kind='warn', h=60)
 s.arrow([(300, 834), (300, 866)]); s.yn(312, 854, 'No')
 s.term(300, 870, 220, 'No delayed mark')
 s.legend(1520, 640, [('term', 'Start or end'), ('core', 'Action'), ('diamond', 'Decision'), ('warn', 'Warning')])
-s.notes(['Intervals are settings in service.py, not measurements. An answer with games, none readable, counts as a failure.',
-         '"Refresh now" fetches at once. Only one fetch at a time runs for a league and day.',
-         'World Juniors: 100 requests a day, so 2 to 2.5 min for a favourite’s game, 75 s late in it. Delayed after 12 min.'])
+s.notes(['Live: 8 s for my games, 15 s for others. These are settings, not measurements. An answer with no readable game is a failure.',
+         '"Refresh now", waking the PC and coming back online fetch at once. Only one fetch at a time runs for a league and day.',
+         'World Juniors: 100 requests a day. On 29 Dec 2026 a favourite’s game was asked for every 40 to 75 s. Delayed after 12 min.'])
 FLOW.append(s)
 
 # ---------------- 007 SCREEN LOGIC ----------------
@@ -231,7 +231,7 @@ s.diamond(300, 640, 280, 104, ['Can the source say', 'who scored?'])
 s.arrow([(440, 640), (760, 640), (760, 194), (826, 194)]); s.yn(452, 632, 'Yes')
 s.arrow([(300, 692), (300, 730), (1345, 730), (1345, 204), (1366, 204)]); s.yn(312, 712, 'No')
 
-s.step(980, 164, 300, ['Hold the big animation', 'ask ESPN now and every 5 s'], h=60)
+s.step(980, 164, 300, ['Hold the big animation', 'ask the source for the scorer'], h=60)
 s.arrow([(980, 224), (980, 252)])
 s.diamond(980, 304, 240, 104, ['Is the scorer', 'posted?'])
 s.arrow([(1100, 304), (1134, 304)]); s.yn(1104, 296, 'No')
@@ -257,7 +257,7 @@ s.step(214, 798, 300, ['The score is taken back', 'a goal called off'], kind='bo
 s.arrow([(364, 828), (426, 828)])
 s.step(580, 798, 300, ['Forget it', 'or take it off the screen'], kind='warn', h=60)
 s.legend(1420, 560, KEY + [('box', 'Side path'), ('warn', 'Safety check')])
-s.notes(['Basketball has no alerts. Extra points have no animation. World Juniors goals do not wait: that source names no scorers.',
+s.notes(['Basketball has no alerts. Extra points have no animation. World Juniors: up to 3 requests for each goal, none when few are left.',
          'Measured in college football on 23 December 2026: who scored was posted 0, 6, 17, 17 and 22 s after five scores.',
          'No sound unless the horn is switched on. The 5, 10, 20 and 60 s figures are settings in the program.'])
 FLOW.append(s)

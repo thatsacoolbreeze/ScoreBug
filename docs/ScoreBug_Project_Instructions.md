@@ -20,6 +20,7 @@ ScoreBug is Jake's Windows desktop overlay that shows live scores the way a spor
 2. Test: `.venv\Scripts\python -m pytest`. No test uses the network. Tests run on this PC only: no GitHub Actions (D-021).
 3. Look at it: `.venv\Scripts\python tools\render_shots.py <folder>` draws every state to images. `ScoreBug.cmd --demo` runs it with made-up live games.
 4. A fault that is found becomes a test.
+   Setup file: `python tools/installer/build.py <folder>`, with PyInstaller and Inno Setup 6. Demo video: `tools/make_video.py`.
 5. Record decisions in the decision log: options, reasons, who decided.
 6. Follow `docs/Portfolio_Design_Standard.md` for documents and drawings. That copy is on this PC only and is not in GitHub. Its layout applies, but not its green: use ScoreBug's own colours, set in `tools/portfolio/config.json` (D-026).
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (29 December 2026)
 
 **Added**
 - Replay mode, for finished games and for recordings of your own teams' games.
@@ -14,6 +14,11 @@
 - Scores catch up at once when the PC wakes or comes back online.
 - A failed World Juniors request is tried again after 1 minute instead of 5.
 - Two goals between two updates are shown as "2 GOALS" with both scorers.
+
+**Fixed**
+- A World Juniors break could name the wrong period. It says BREAK when the source is not clear.
+- A goal the source took back and returned a moment later played its animation twice.
+- A World Juniors score could drop by one for a minute while the source caught up.
 
 ## 2.1.0 (23 December 2026)
 

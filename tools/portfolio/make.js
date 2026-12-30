@@ -105,8 +105,8 @@ function cover({ docNo, title, subtitle, hero, width, status, rev }) {
 
 function makeDoc({ file, docNo, title, land = false, coverOpts, body }) {
   const margin = 1080, textW = (land ? 15840 : 12240) - 2 * margin;
-  const rev = coverOpts.rev || (CFG.draft ? `${CFG.rev}, draft for first issue` : `${CFG.rev}, replaces Rev B of 23 December 2026. New colours only`);
-  const status = coverOpts.status || (CFG.draft ? 'Draft, not yet issued' : 'Issued for portfolio use. Jake approved the program on 23 December 2026 and this document on 24 December 2026');
+  const rev = coverOpts.rev || (CFG.draft ? `${CFG.rev}, draft for first issue` : `${CFG.rev}, replaces Rev C of 24 December 2026. Updated for version 2.2.0`);
+  const status = coverOpts.status || (CFG.draft ? 'Draft, not yet issued' : 'For Jake’s review. Jake approved the scope of version 2.2 on 29 December 2026');
   const tabs = [{ type: TabStopType.RIGHT, position: textW }];
   const header = new Header({ children: [new Paragraph({ tabStops: tabs, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 4 } },
     children: [new TextRun({ text: NAME, bold: true, size: 16, color: RED_TEXT, characterSpacing: 30 }), new TextRun({ text: '   ' + title, size: 16, color: SOFT }),

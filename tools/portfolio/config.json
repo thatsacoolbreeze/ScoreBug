@@ -1,12 +1,12 @@
 {
   "code": "SB",
   "product": "ScoreBug",
-  "date": "2026-12-24",
-  "rev": "C",
-  "approved": "Jake 2026-12-24",
-  "build": "2.1.0",
+  "date": "2026-12-29",
+  "rev": "D",
+  "approved": "Pending: Jake",
+  "build": "2.2.0",
   "draft": false,
-  "tests": 396,
+  "tests": 420,
   "colors": {
     "panel": "161D24",
     "red": "E4002B",

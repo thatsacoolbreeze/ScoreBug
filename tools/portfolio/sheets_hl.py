@@ -37,7 +37,7 @@ col(464, [('4  Read the answer', ['Pull out teams, score, clock and', 'situation
           ('5  Skip broken or far-off games', ['A damaged or far-away game is left', 'out; the others still come through'], 'core'),
           ('6  Keep the last good scores', ['If a fetch fails, what was on screen', 'stays on screen'], 'core')])
 col(864, [('7  Spot new scores', ['Compare with the last answer: who', 'scored (not tracked for basketball)'], 'core'),
-          ('8  Set the next check', ['Every 15 s while a game is live;', 'much less often when nothing is on'], 'core'),
+          ('8  Set the next check', ['8 s for my games, 15 s for others;', 'much less often when nothing is on'], 'core'),
           ('9  Be honest about old data', ['No good fetch for 3 minutes during a', 'live game: mark it as delayed'], 'warn')])
 col(1264, [('10  Bottom line', ['A thin strip that pages through', 'today’s games'], 'core'),
            ('11  Score alert', ['The cell fills with the team’s colour;', 'my games then cross the whole screen'], 'core'),
@@ -65,7 +65,7 @@ s = Sheet(2, 'life_of_a_score_change', 'Life of a score change',
 steps = [
     ('the play', 'Team scores', ['At the game.', 'ScoreBug knows', 'nothing yet.'], 'box'),
     ('not measured', 'ESPN updates', ['The new score', 'appears in ESPN’s', 'scoreboard data.'], 'ext'),
-    ('up to 15 s', 'ScoreBug asks', ['A live league is', 'checked every', '15 seconds.'], 'core'),
+    ('up to 15 s', 'ScoreBug asks', ['Every 8 seconds', 'for my games, 15', 'for other games.'], 'core'),
     ('', 'Reads it', ['The data becomes', 'a Game: teams,', 'score, clock.'], 'core'),
     ('', 'Compares', ['Higher than last', 'time? That makes', 'a score event.'], 'core'),
     ('', 'Screen told', ['The new picture', 'of all games is', 'handed to screen.'], 'core'),
@@ -108,7 +108,7 @@ for i, (t, lines, kind) in enumerate(wrong):
     if i == 1:
         pass
 s.arrow([(438, 796), (462, 796)]); s.arrow([(838, 796), (862, 796)])
-s.notes(['The 15 s, 3 min and 4 s figures are settings. In one live game Jake judged the whole delay at about 1 min behind the broadcast.',
+s.notes(['The 8 s, 15 s, 3 min and 4 s figures are settings. In one live game Jake judged the whole delay at about 1 min behind the broadcast.',
          'A flash waits up to 20 s for its page to come round. Basketball has no alerts. The full-screen animation is SB-SYS-009.',
          'Refresh timing in full: SB-SYS-005. Data shapes: SB-SYS-006.'])
 HL.append(s)
