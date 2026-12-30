@@ -21,7 +21,7 @@ y, m, d = map(int, CFG['date'].split('-'))
 month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]
 text = f"""SCOREBUG - ENGINEERING PORTFOLIO DELIVERABLES
 Issued {d} {month} {y}. Revision {CFG['rev']}, build {CFG['build']}. Jake approved the program;
-Revision D brings the documents up to version 2.2.0 and is for Jake's review.
+Revision D brings the documents up to version 2.2.0. Jake approved it on 30 December 2026.
 Revision A is in _superseded_2026-12-23, B in _superseded_2026-12-24, C in _superseded_2026-12-29.
 =============================================
 

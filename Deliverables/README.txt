@@ -1,6 +1,6 @@
 ﻿SCOREBUG - ENGINEERING PORTFOLIO DELIVERABLES
 Issued 29 December 2026. Revision D, build 2.2.0. Jake approved the program;
-Revision D brings the documents up to version 2.2.0 and is for Jake's review.
+Revision D brings the documents up to version 2.2.0. Jake approved it on 30 December 2026.
 Revision A is in _superseded_2026-12-23, B in _superseded_2026-12-24, C in _superseded_2026-12-29.
 =============================================
 
@@ -39,7 +39,7 @@ Who made this: Jake (product owner and project lead) with Claude (Anthropic) as 
 Requirements by Jake; design decisions by both, each logged; code by Claude.
 Claude also wrote the tests, drawings and documents. Jake tested version 2
 during live games and approved it. Each decision is in docs\03_Decision_Log.md and Jake can reverse any of them.
-Drawings are marked "Drawn: Claude (AI), Approved: Pending: Jake".
+Drawings are marked "Drawn: Claude (AI), Approved: Jake 2026-12-30".
 
 Professional status: Jake is not yet a licensed engineer (P.Eng.). ScoreBug is a personal
 project, not professional engineering work. It is unofficial and not affiliated with ESPN.

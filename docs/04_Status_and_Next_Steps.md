@@ -1,12 +1,12 @@
 # ScoreBug: status and next steps
 
-*Updated 29 December 2026.*
+*Updated 30 December 2026.*
 
 ## Where things stand
 
 - **Version 2.2.0** adds replay mode, World Juniors scorers, faster updates for your own teams, a setup file and a demo video. Jake approved its scope on 29 December 2026 and said of that evening's games, "it seemed to work nicely".
 - Jake published [release 2.2.0](https://github.com/thatsacoolbreeze/ScoreBug/releases/tag/v2.2.0) on 29 December 2026. Its setup file is the one that was built and tested (SHA-256 `57bb0c96…dcbe46`).
-- The documents and drawings are at revision D, for Jake's review. Older revisions are in `Deliverables\_superseded_…`.
+- The documents and drawings are at revision D. Jake approved it on 30 December 2026. Older revisions are in `Deliverables\_superseded_…`.
 - All 413 tests pass. They run on the PC only; GitHub Actions is off (D-021).
 - The horn setting and the power play mark were removed after release 2.2.0, on Jake's go-ahead (D-032, D-033). They come out of the setup file at the next release.
 - An independent review of version 2.0.0 found 19 faults, all dealt with. See `05_Independent_Review_2026-12-23.md`. What was added later has tests but no second review.
@@ -45,7 +45,7 @@ The copy Jake was using was compared with other sources every 30 seconds, by rea
 
 ## To do next
 
-- Jake reviews revision D of the documents.
+Nothing is open. The next release takes the horn setting and the power play mark out of the setup file.
 
 ## Ideas, not started
 
