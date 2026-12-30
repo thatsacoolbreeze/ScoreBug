@@ -10,6 +10,7 @@ from .leagues import LEAGUES
 from .model import Game, ScoreEvent
 
 LONGEST = 60.0              # seconds; then it is shown without the details
+RETURNED = 240.0            # the same score by the same player is not shown again within this time
 FOR_ASSISTS = 20.0          # a goal may be posted before its assists, or have none
 EVERY = 5.0                 # seconds between looks
 
@@ -62,6 +63,7 @@ class ScorerWatch:
     show: Callable[[ScoreEvent, str], None]
     clock: Callable[[], float] = time.monotonic
     held: list[_Held] = field(default_factory=list)
+    _shown: dict[tuple, float] = field(default_factory=dict)
 
     def hold(self, event: ScoreEvent) -> None:
         self.held.append(_Held(event, self.clock()))
@@ -99,4 +101,10 @@ class ScorerWatch:
 
     def _release(self, held: _Held) -> None:
         self.held.remove(held)
-        self.show(held.event, held.line)
+        event, now = held.event, self.clock()
+        # a feed can take a goal back and return it a minute later: the same score by the same player
+        same = (event.game.key, event.side, event.game.away_score, event.game.home_score,
+                held.line.partition("   ")[0])
+        last, self._shown[same] = self._shown.get(same), now
+        if last is None or now - last >= RETURNED:
+            self.show(event, held.line)

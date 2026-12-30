@@ -188,7 +188,7 @@ def next_delay(games: Sequence[Game], failures: int, now: datetime,
             pace = max(FASTEST, third / max(1, left - keep - THIRD_SHARE))
         if left > 20 * UNKNOWN_LEFT:        # a paid plan has no need to save
             pace = FASTEST
-    if all(g.status.startswith("END") for g in mine or playing):
+    if all(g.status.startswith(("END", "BREAK")) for g in mine or playing):
         pace = max(pace, INTERMISSION)
     return min(max(FASTEST if mine else OTHERS, pace), SLOWEST, to_reset)
 
@@ -238,11 +238,15 @@ def _parse_game(raw: dict, league: League) -> Game:
         period = period or max(1, len(home_line))
         name = "SO" if period == 5 else "OT" if period == 4 else f"P{period}"
         status = f"END {name}" if code == "BT" else name
+        if code == "BT" and period > 1 and (away_line[-1], home_line[-1]) == ("0", "0"):
+            # the next period is listed, at 0-0, before the break is over: which one ended is unsure
+            status = "BREAK"
         # whole minutes played in this period, seen live on 29 December 2026
         minute = _int(raw.get("timer"), 0, PERIOD_MINUTES)
         if minute is not None and code in ("P1", "P2", "P3", "OT"):
             status += f" {minute}'"
-            clock = f"{PERIOD_MINUTES - minute}:00"
+            if code != "OT":        # its length depends on the round
+                clock = f"{PERIOD_MINUTES - minute}:00"
     elif code in _FINAL:
         state, status, period = State.FINAL, _FINAL[code], len(home_line)
     elif code in _OFF:
@@ -254,7 +258,9 @@ def _parse_game(raw: dict, league: League) -> Game:
     played = state in (State.LIVE, State.FINAL)
     points = {side: _int(scores.get(side)) for side in ("away", "home")}
     if state is State.LIVE:
-        points = {side: value or 0 for side, value in points.items()}
+        # the periods can be a request ahead of the total, or the total can dip for a minute
+        points = {side: max(points[side] or 0, sum(map(int, line[:4])))
+                  for side, line in (("away", away_line), ("home", home_line))}
     return Game(
         id=game_id, league=league.key, state=state, start=_start(raw.get("date")),
         away=_team(_dict(teams.get("away"))), home=_team(_dict(teams.get("home"))),

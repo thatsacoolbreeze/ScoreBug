@@ -19,7 +19,7 @@ from scorebug import details, teams
 from scorebug.demo import DemoFeed, demo_card, demo_details
 from scorebug.lookup import Lookup
 from scorebug.model import LeagueStatus, ScoreEvent, Snapshot, State, Team
-from scorebug.scorers import FOR_ASSISTS, LONGEST, ScorerWatch, find_plays, story
+from scorebug.scorers import FOR_ASSISTS, LONGEST, RETURNED, ScorerWatch, find_plays, story
 from scorebug.settings import Settings, validate
 from scorebug.teams import TeamCard
 from scorebug.ui import myteams, paint, splash
@@ -406,6 +406,14 @@ def test_waits_for_assists_but_never_for_ever():
     assert not shown
     watch.learn(g.key, posted(("home", "P3 1:00", "A (B, C)", "2-3")))
     assert shown == ["A   •   ASSISTS  B, C"] and not watch.held
+    now[0] += 30            # the feed took it back and returned it, as seen live
+    watch.hold(goal)
+    watch.learn(g.key, posted(("home", "P3 1:00", "A (B)", "2-3")))
+    assert len(shown) == 1 and not watch.held
+    watch.hold(goal)        # called back, and someone else scored
+    watch.learn(g.key, posted(("home", "P3 0:40", "D (B)", "2-3")))
+    assert shown.pop() == "D   •   ASSISTS  B"
+    now[0] += RETURNED
     watch.hold(goal)
     watch.learn(g.key, posted(("home", "P3 1:00", "A", "2-3")))
     now[0] += FOR_ASSISTS

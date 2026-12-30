@@ -58,13 +58,31 @@ def test_statuses(code, state, status):
 
 
 def test_the_minute_counts_up():
-    late = one(code="P3", score=(2, 1), timer="15")
+    level = ("1-0", "1-1")
+    late = one(code="P3", score=(2, 1), periods=level, timer="15")
     assert (late.status, late.clock, drama(late)) == ("P3 15'", "5:00", CLOSE)
-    assert not drama(one(code="P3", score=(2, 1), timer="14"))
+    assert not drama(one(code="P3", score=(2, 1), periods=level, timer="14"))
     assert not drama(one(code="P3", score=(3, 1), timer="19"))
     for timer in (None, "", "x", "45", -1):
         assert (one(code="P3", timer=timer).status, one(code="P3", timer=timer).clock) == ("P3", "")
     assert one(code="BT", timer="20").status == "END P2"
+    extra = one(code="OT", score=(1, 1), timer="3")
+    assert (extra.status, extra.clock) == ("OT 3'", "")     # five minutes, or twenty
+
+
+def test_the_break_does_not_name_a_period_it_is_unsure_of():
+    assert one(code="BT", periods=("0-2",)).status == "END P1"
+    canada = one(code="BT", periods=("0-2", "0-0"))         # seen before the second period began
+    assert canada.status == "BREAK"
+    assert apisports.next_delay([canada], 0, canada.start, 99) == apisports.INTERMISSION
+
+
+def test_the_periods_can_know_of_a_goal_first():
+    g = one(code="P2", score=(1, 4), periods=("0-2", "1-3"))    # seen live: the total dipped to 4
+    assert (g.away_score, g.home_score) == (5, 1)
+    assert one(code="P2", score=(1, 5), periods=("0-2", "1-2")).away_score == 5
+    shootout = one(code="PT", score=(1, 1), periods=("1-1", "0-0", "0-0", "0-0", "2-1"))
+    assert (shootout.away_score, shootout.home_score) == (1, 1)     # its shots are not goals
 
 
 def test_odd_data_costs_one_game_at_most():
