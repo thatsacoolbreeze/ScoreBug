@@ -152,6 +152,11 @@ def test_nothing_is_saved_for_an_afternoon_without_games(monkeypatch):
     kept = apisports.next_delay([canada], 0, canada.start, 99)
     monkeypatch.setattr(apisports, "_free", apisports.match_day(canada.start))
     assert apisports.next_delay([canada], 0, canada.start, 99) < kept * 0.85
+    other = replace(one(code="P2"), home=replace(canada.home, abbr="USA"))
+    now = other.start + timedelta(minutes=60)           # after Canada's game, with few left
+    assert apisports.next_delay([other], 0, now, 35) < 240
+    monkeypatch.setattr(apisports, "_free", None)
+    assert apisports.next_delay([other], 0, now, 35) == apisports.SLOWEST
 
 
 @pytest.mark.parametrize("tomorrow,free", [([], True), (["2026-12-28T00:30:00+00:00"], True),
@@ -169,7 +174,7 @@ def test_the_next_day_is_asked_about_once(monkeypatch, tomorrow, free):
         return [raw(code="NS", start=s) for s in tomorrow]
     monkeypatch.setattr(apisports, "_ask", ask)
     apisports._look_ahead(WJC, day, [raw(code="NS")], 1)
-    assert not asked                        # no game of mine is on yet
+    assert not asked                        # no game is on yet
     for _ in range(3):
         apisports._look_ahead(WJC, day, [raw(code="P1")], 1)
     assert len(asked) == 1 and "2026-12-27" in asked[0]

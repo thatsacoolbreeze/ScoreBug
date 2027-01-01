@@ -124,10 +124,10 @@ def _of(league: League, games: list) -> list[dict]:
 
 
 def _look_ahead(league: League, day: date, events: list[dict], timeout: float) -> None:
-    """Ask once, when a game of mine is on, if the next afternoon needs any requests."""
+    """Ask once, when a game is on, if the next afternoon needs any requests."""
     global _free, _looked
     if _looked == day or _left is None or _left <= TOMORROW or not any(
-            g.state is State.LIVE and is_favourite(g, focus) for g in parse({"events": events}, league)):
+            g.state is State.LIVE for g in parse({"events": events}, league)):
         return
     _looked = day
     after = day + timedelta(days=1)
