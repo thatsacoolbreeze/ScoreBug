@@ -154,18 +154,17 @@ The free plan allows 100 requests a day, counted from midnight UTC (7 PM Eastern
 
 | When | Time between updates on the free plan |
 |---|---|
-| A favourite or followed game, first two periods | About 2 to 2.5 minutes |
-| The same, third period and overtime | 75 seconds |
+| A favourite or followed game | 40 seconds to 2 minutes: the requests left, spread evenly over the play left by the game's own clock |
 | Intermission | At least 4 minutes |
 | Other games | 2 to 11 minutes, by what is left. Only the part of a favourite's game before midnight UTC is saved for |
 | No game on | When the next one starts, or 3 hours |
 
-About 20 requests are kept for the next afternoon. These are design figures from a simulated game, not yet from a real one. The game clock is not shown, because how the source counts it has not been seen yet; so there is no close-game alert either, only overtime. Scores count as delayed after 12 minutes.
+About 20 requests are kept for the next afternoon, or none when one look ahead finds no games then. At least 12 are kept for other games that go on after mine. The source is late too: on 31 December 2026 a goal was still missing from it at least 50 seconds after it was scored. Scores count as delayed after 12 minutes.
 
 ## 5. Behaviour
 
 - Order: live favourites, live, favourites, starting soon, finals. Games stay grouped by league.
-- **My games** are those of a favourite team, and single games followed from the right-click menu. Up to three are pinned at the front of the bar after a gold star, on every page and while scrolling, and are not repeated in their league. Fewer are pinned on a narrow bar, so that two other games always fit. Live ones come first, then followed ones. A favourite's game is pinned from 18 hours before its start; any game leaves 12 hours after its start unless it is still live. The rest come first in their league.
+- **My games** are those of a favourite team, and single games followed from the right-click menu. Up to three are pinned at the front of the bar after a gold star, on every page and while scrolling. They also come by with their own league (D-034). Fewer are pinned on a narrow bar, so that two other games always fit. Live ones come first, then followed ones. A favourite's game is pinned from 18 hours before its start; any game leaves 12 hours after its start unless it is still live. The rest come first in their league.
 - The score bug opens by itself, once, when one of my games is under way. It never replaces a live game that is already open, and does nothing while the bar is hidden.
 - **Close finishes:** each game is announced once, and once more if it goes to overtime. The cell turns gold for 8 s. In page mode the bar turns to that game, unless it is paused or under the mouse. Old or cached scores never trigger it.
 

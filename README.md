@@ -84,7 +84,7 @@ Made-up games and players, no sound. Press the picture to play it on GitHub.
   <img src="Deliverables/03_Images/screenshots/26_my_teams.png" alt="The My teams card with each team's last result and next game" width="520">
 </p>
 
-- Favourite teams, and any single game you follow, stay pinned at the front of the bar.
+- Favourite teams, and any single game you follow, stay pinned at the front of the bar, and show in their sport too.
 - **My teams** shows each favourite's last result, next game and channel.
 - When any game is close near the end, the bar turns to it and lights it up in gold.
 - If the feed stops, the last scores stay up and are clearly marked as delayed.
@@ -146,7 +146,7 @@ After the first start, from the project folder:
 .venv\Scripts\python -m pytest
 ```
 
-There are 413 automated tests, and none of them uses the network.
+There are 420 automated tests, and none of them uses the network.
 
 | Folder | What is in it |
 |---|---|

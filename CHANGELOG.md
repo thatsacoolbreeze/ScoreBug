@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Changed**
+- Favourite and followed games show in their own sport too, not only at the front.
+- World Juniors: a favourite's game is checked at a steady pace to its end, at most 2 minutes apart while requests remain.
+
 **Removed**
 - The horn and its setting. ScoreBug makes no sound.
 - The power play mark. ESPN's scores never say when there is one.
