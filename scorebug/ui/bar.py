@@ -182,9 +182,8 @@ class BarModel:
         self.delayed = delayed_leagues(snapshot)
         self._choose_pins()
         for league in self.settings.leagues:
-            games = [g for g in snapshot.games if g.league == league and g.key not in self.pinned]
-            shown = [k for k in self.order.get(league, [])
-                     if k in self.games and k not in self.pinned]
+            games = [g for g in snapshot.games if g.league == league]
+            shown = [k for k in self.order.get(league, []) if k in self.games]
             picked = select_games(league, games, self.mine, keep=shown)
             keys = [g.key for g in picked]
             # games already there stay in their places; newcomers join at the end
@@ -527,10 +526,6 @@ class BarModel:
         paint.paint_bar_background(p, full, ctx, self.settings.edge)
         self.render_pins(p)
         left = self.pin_width
-        if not self.pages and self.pinned:      # every game there is has been pinned
-            paint.paint_filler(p, QRectF(left, 0, self.width - left, self.height),
-                               self._filler_text()[0], ctx)
-            return
         if not self.pages:
             tab = self.u(paint.TAB_W)
             keys = [k for k in self.settings.leagues if k in LEAGUES]

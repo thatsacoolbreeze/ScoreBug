@@ -154,10 +154,10 @@ def pinned_model(width=1920, motion="pages", **settings):
     return model
 
 
-def test_pinned_game_shows_on_every_page_and_only_once():
+def test_pinned_game_shows_on_every_page_and_in_its_own_league():
     model = pinned_model()
     assert model.pinned == ["NHL:1001"]
-    assert all("NHL:1001" not in p.keys for p in model.pages)
+    assert [p.league for p in model.pages if "NHL:1001" in p.keys] == ["NHL"]
     for page in range(len(model.pages)):
         model.page = page
         rects = model.cell_rects()
@@ -178,12 +178,14 @@ def test_pins_leave_room_for_other_games():
 def test_pins_while_scrolling_stay_put_and_take_the_clicks():
     model = pinned_model(motion="scroll")
     bar = BarWidget(model)
+    again = False
     for _ in range(40):
         model.scroll(137)
         rects = model.cell_rects()
         assert rects[0] == ("NHL:1001", rects[0][1]) and rects[0][1].left() == 22
         assert all(r.left() >= model.pin_width for _, r in rects[1:])
-        assert "NHL:1001" not in [k for k, _ in rects[1:]]
+        again |= "NHL:1001" in [k for k, _ in rects[1:]]
+    assert again                            # it also comes by with its league
     assert bar.key_at(QPointF(100, 20)) == "NHL:1001" and bar.key_at(QPointF(5, 20)) == ""
     model.page_pixmap()
 
@@ -193,7 +195,7 @@ def test_everything_pinned_is_not_an_empty_bar():
     model = BarModel(Settings(leagues=["NBA"], followed=[only.key]))
     model.set_size(1280)
     model.apply(snapshot(only))
-    assert model.pinned == [only.key] and not model.pages
+    assert model.pinned == [only.key] and len(model.pages) == 1
     model.page_pixmap()
     model.next_page()
     assert model.visible_keys() == {only.key}

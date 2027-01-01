@@ -121,14 +121,59 @@ def test_canada_is_followed_closely_and_the_next_day_keeps_some():
     while (minute := (now - canada.start).total_seconds() / 60) < 155:
         period = 1 if minute < 40 else 2 if minute < 95 else 3
         resting = 40 <= minute < 55 or 95 <= minute < 110
-        shown = replace(canada, period=period, status=f"END P{period}" if resting else f"P{period}")
+        begun = minute - (0, 55, 110)[period - 1]
+        shown = replace(canada, period=period, status=f"END P{period}" if resting else f"P{period}",
+                        clock="" if resting else f"{max(0, 20 - int(begun / 2.1))}:00")
         wait = apisports.next_delay([shown], 0, now, left)
         if not resting:
             waits[period].append(wait)
         now += timedelta(seconds=wait)
         left -= 1
-    assert max(waits[1] + waits[2]) < 150 and max(waits[3]) == apisports.LAST_PERIOD
-    assert left >= 15                       # for the next afternoon
+    everything = waits[1] + waits[2] + waits[3]
+    assert max(everything) <= 120 and min(everything) >= apisports.USEFUL
+    assert left >= 8                        # for the next afternoon
+
+
+def test_the_end_of_a_period_is_not_slower():
+    # 31 December 2026: late second period, and a goal waited for two and a half minutes
+    canada = one(code="P2", timer="19")
+    now = canada.start + timedelta(minutes=110)
+    assert apisports.next_delay([canada], 0, now, 54) < 100
+
+
+def test_the_count_just_after_the_reset_can_be_yesterdays():
+    canada = one(code="P2", timer="5", start="2026-12-31T23:00:00+00:00")
+    reset = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    assert apisports.next_delay([canada], 0, reset + timedelta(seconds=5), 4) < 150
+
+
+def test_nothing_is_saved_for_an_afternoon_without_games(monkeypatch):
+    canada = one(code="P1", timer="1")
+    kept = apisports.next_delay([canada], 0, canada.start, 99)
+    monkeypatch.setattr(apisports, "_free", apisports.match_day(canada.start))
+    assert apisports.next_delay([canada], 0, canada.start, 99) < kept * 0.85
+
+
+@pytest.mark.parametrize("tomorrow,free", [([], True), (["2026-12-28T00:30:00+00:00"], True),
+                                           (["2026-12-27T18:00:00+00:00"], False), (None, False)])
+def test_the_next_day_is_asked_about_once(monkeypatch, tomorrow, free):
+    asked, day = [], date(2026, 12, 26)
+    monkeypatch.setattr(apisports, "_left", 80)
+    monkeypatch.setattr(apisports, "_free", None)
+    monkeypatch.setattr(apisports, "_looked", None)
+
+    def ask(url, timeout):
+        asked.append(url)
+        if tomorrow is None:
+            raise OSError("offline")
+        return [raw(code="NS", start=s) for s in tomorrow]
+    monkeypatch.setattr(apisports, "_ask", ask)
+    apisports._look_ahead(WJC, day, [raw(code="NS")], 1)
+    assert not asked                        # no game of mine is on yet
+    for _ in range(3):
+        apisports._look_ahead(WJC, day, [raw(code="P1")], 1)
+    assert len(asked) == 1 and "2026-12-27" in asked[0]
+    assert (apisports._free == day) is free
 
 
 def test_an_intermission_is_checked_less_often():

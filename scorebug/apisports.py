@@ -34,8 +34,10 @@ FASTEST, OTHERS, SLOWEST, INTERMISSION = 20, 120, 11 * 60, 4 * 60     # slowest 
 # requests kept back: always, for the next afternoon, and for my game later on
 FIRST_RETRY = 60            # after a failure; each one after it waits twice as long
 SPARE, TOMORROW, TOMORROW_QUIET, MY_GAME = 3, 20, 40, 75
-THIRD_SHARE, LAST_PERIOD = 32, 75           # requests and pace for the third period
-THIRD_BEGINS = timedelta(minutes=110)
+LATER = 12                  # for other games that go on after mine
+USEFUL = 40                 # the source renews its scores every minute or more, so faster is wasted
+PERIOD_TAKES = 42 * 60      # a period with its stoppages, seen live in December 2026
+BREAK_REQUESTS = 5          # for each break still to come
 UNKNOWN_LEFT = 90
 
 focus: frozenset = frozenset()      # favourite teams and followed games, set by the app
@@ -99,6 +101,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 _open = urllib.request.build_opener(_NoRedirect).open
 _left: int | None = None        # requests left today, as the last answer said
+_free: date | None = None       # a day whose next afternoon has no games to save requests for
+_looked: date | None = None     # the day that was last asked about
 
 
 def match_day(now: datetime) -> date:
@@ -109,8 +113,32 @@ def fetch(league: League, day: date | None, timeout: float = 10) -> dict:
     """One day's games of one tournament. Raises OSError or ValueError."""
     day = day or match_day(datetime.now(timezone.utc))
     games = _ask(f"{URL}?date={day.isoformat()}&timezone={ZONE}", timeout)
-    return {"events": [g for g in map(_dict, games)
-                       if _text(_dict(g.get("league")).get("id")) == league.path]}
+    events = _of(league, games)
+    if day == match_day(datetime.now(timezone.utc)):
+        _look_ahead(league, day, events, timeout)
+    return {"events": events}
+
+
+def _of(league: League, games: list) -> list[dict]:
+    return [g for g in map(_dict, games) if _text(_dict(g.get("league")).get("id")) == league.path]
+
+
+def _look_ahead(league: League, day: date, events: list[dict], timeout: float) -> None:
+    """Ask once, when a game of mine is on, if the next afternoon needs any requests."""
+    global _free, _looked
+    if _looked == day or _left is None or _left <= TOMORROW or not any(
+            g.state is State.LIVE and is_favourite(g, focus) for g in parse({"events": events}, league)):
+        return
+    _looked = day
+    after = day + timedelta(days=1)
+    try:
+        games = _of(league, _ask(f"{URL}?date={after.isoformat()}&timezone={ZONE}", timeout))
+    except (OSError, ValueError) as exc:    # then some are kept, to be safe
+        log.info("could not look ahead: %s", exc)
+        return
+    starts = [_start(g.get("date")) for g in games]
+    if all(s is not None and s.astimezone(timezone.utc).date() > after for s in starts):
+        _free = day
 
 
 def fetch_goals(game_id: str, timeout: float = 10) -> list[dict]:
@@ -142,6 +170,17 @@ def _ask(url: str, timeout: float) -> list:
     return answer
 
 
+def _still_to_play(game: Game) -> tuple[float, int]:
+    """(seconds of play, breaks) that a game has left, by its own clock and not the schedule."""
+    if game.period > 3:
+        return 600.0, 0
+    minutes = game.clock.partition(":")[0]
+    part = (0.0 if game.status.startswith("END") else
+            int(minutes) / PERIOD_MINUTES if minutes.isdecimal() else 1.0)
+    breaks = 3 - max(1, game.period)
+    return max(300.0, (breaks + part) * PERIOD_TAKES), breaks
+
+
 def next_delay(games: Sequence[Game], failures: int, now: datetime,
                left: int | None = None) -> float:
     """Seconds until the next request, so that the day's allowance lasts.
@@ -156,6 +195,8 @@ def next_delay(games: Sequence[Game], failures: int, now: datetime,
     reset = datetime.combine(now.astimezone(timezone.utc).date() + timedelta(days=1), time(),
                              timezone.utc)
     to_reset = (reset - now).total_seconds() + 5
+    if to_reset > 86400 - 600:      # just after the reset, the count can still be yesterday's
+        left = max(left, UNKNOWN_LEFT)
     if left <= SPARE:
         return to_reset
 
@@ -173,21 +214,24 @@ def next_delay(games: Sequence[Game], failures: int, now: datetime,
     counted = mine or playing + [g for g in ahead if g not in my_later]
     busy = max((seconds(g.start + GAME_LENGTH) for g in counted if g.start), default=0.0)
     busy = max(1200.0, busy)
-    keep = SPARE if busy >= to_reset else TOMORROW if mine else TOMORROW_QUIET
+    free = _free == match_day(now)
+    keep = SPARE if busy >= to_reset or free else TOMORROW if mine else TOMORROW_QUIET
+    if mine and busy < to_reset and any(g not in mine for g in playing + ahead):
+        keep = max(keep, LATER)
     if not mine and my_later:
         # only the part of my game before the reset needs saving for
         part = (reset - min(g.start for g in my_later)) / GAME_LENGTH
         keep = max(SPARE, round(MY_GAME * min(1.0, part)))
     pace = min(busy, to_reset) / max(1, left - keep)
-    if mine and busy < to_reset:            # my game gets its fastest updates at the end
-        if any(g.period >= 3 for g in mine):
-            pace = LAST_PERIOD if left > keep // 2 else SLOWEST
-        else:
-            third = max(600.0, min(seconds(g.start + THIRD_BEGINS) for g in mine if g.start)) \
-                if any(g.start for g in mine) else busy
-            pace = max(FASTEST, third / max(1, left - keep - THIRD_SHARE))
-        if left > 20 * UNKNOWN_LEFT:        # a paid plan has no need to save
-            pace = FASTEST
+    if mine:
+        if busy < to_reset:                 # one steady pace to the end of my game
+            play, breaks = max(map(_still_to_play, mine))
+            if not breaks:                  # the last period may use some of tomorrow's
+                keep //= 2
+            pace = play / max(1, left - keep - BREAK_REQUESTS * breaks)
+            if left > keep // 2:
+                pace = min(pace, OTHERS)    # the finish matters most
+        pace = FASTEST if left > 20 * UNKNOWN_LEFT else max(USEFUL, pace)   # or a paid plan
     if all(g.status.startswith(("END", "BREAK")) for g in mine or playing):
         pace = max(pace, INTERMISSION)
     return min(max(FASTEST if mine else OTHERS, pace), SLOWEST, to_reset)
